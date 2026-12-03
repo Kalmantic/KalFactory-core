@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>OpenFactoryAI — Agent Squad network board</title>
+    <style>
+      /* Quiet Factory tokens (packages/app/src/styles/theme.ts). One Lemon accent. */
+      :root {
+        --ground: #fafdf7;
+        --panel: #f1f4eb;
+        --hairline: #dee3d5;
+        --fg: #14120d;
+        --body: #41443b;
+        --caption: #666a5c;
+        --lemon: #f5c518;
+        --lemon-side: #d9ad12;
+        --lemon-deep: #c29a0c;
+        --teal: #4f8f93;
+        --amber: #f59e0b;
+        --m-top: #ffffff;
+        --m-left: #e6eadd;
+        --m-right: #d4dac6;
+        --m-off-top: #f3f5ee;
+        --m-off-left: #e3e7d9;
+        --m-off-right: #d9decd;
+        --edge: rgba(20, 18, 13, 0.08);
+        --grid: #e1e5d6;
+        --card: #ffffff;
+        --shadow: rgba(20, 18, 13, 0.08);
+        --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, monospace;
+        --ease: cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      [data-theme="dark"] {
+        --ground: #14120d;
+        --panel: #221e16;
+        --hairline: #3a3628;
+        --fg: #fafdf7;
+        --body: #d2cdbd;
+        --caption: #a39d8a;
+        --teal: #8fc3c6;
+        --m-top: #3a3628;
+        --m-left: #2c281d;
+        --m-right: #232017;
+        --m-off-top: #26221a;
+        --m-off-left: #201d16;
+        --m-off-right: #1b1812;
+        --edge: rgba(250, 253, 247, 0.06);
+        --grid: #2a261c;
+        --card: #221e16;
+        --shadow: rgba(0, 0, 0, 0.35);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--fg);
+        font-family: var(--ui);
+        -webkit-font-smoothing: antialiased;
+      }
+      .proto {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        align-items: center;
+        padding: 10px 16px;
+        font-size: 12px;
+        color: var(--caption);
+      }
+      .proto b {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        background: var(--panel);
+        border-radius: 10px;
+        padding: 2px;
+      }
+      .seg button {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+        padding: 5px 10px;
+        cursor: pointer;
+      }
+      .seg button:hover {
+        color: var(--fg);
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--ground);
+        color: var(--fg);
+        box-shadow: 0 1px 2px var(--shadow);
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        grid-template-rows: auto minmax(0, 1fr);
+        height: calc(100vh - 46px);
+        min-height: 600px;
+      }
+      .app.phone {
+        width: 390px;
+        height: 820px;
+        margin: 8px auto 40px;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        border-radius: 36px;
+        box-shadow:
+          0 0 0 1px var(--hairline),
+          0 30px 60px -30px var(--shadow);
+        overflow: hidden;
+      }
+      .app.hidden {
+        display: none;
+      }
+      header.run {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: flex-end;
+        gap: 24px;
+        padding: 14px 24px 4px;
+      }
+      .app.phone header.run {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 18px 18px 4px;
+      }
+      .goal {
+        min-width: 0;
+        flex: 1;
+      }
+      .kicker {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--caption);
+      }
+      .goal h1 {
+        margin: 2px 0 0;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .meter {
+        display: grid;
+        gap: 6px;
+        min-width: 240px;
+      }
+      .meter .line {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--body);
+      }
+      .bar {
+        display: flex;
+        gap: 3px;
+      }
+      .bar i {
+        flex: 1;
+        height: 5px;
+        border-radius: 3px;
+        background: var(--hairline);
+        transition: background 0.4s var(--ease);
+      }
+      .bar i.done {
+        background: var(--teal);
+      }
+      .bar i.working {
+        background: var(--lemon);
+      }
+      .bar i.waiting {
+        background: var(--amber);
+      }
+      .controls {
+        display: flex;
+        gap: 2px;
+      }
+      .icon-btn {
+        font: inherit;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 10px;
+        border: 0;
+        background: transparent;
+        color: var(--body);
+        cursor: pointer;
+        position: relative;
+        transition: background 0.2s var(--ease);
+      }
+      .icon-btn:hover {
+        background: var(--panel);
+        color: var(--fg);
+      }
+      .icon-btn svg {
+        width: 15px;
+        height: 15px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      [data-tip]:hover::after {
+        content: attr(data-tip);
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: var(--fg);
+        color: var(--ground);
+        pointer-events: none;
+        z-index: 5;
+      }
+      .stage {
+        position: relative;
+        min-height: 0;
+        overflow: hidden;
+      }
+      svg.scene {
+        width: 100%;
+        height: 100%;
+        display: block;
+        user-select: none;
+      }
+      .hint {
+        position: absolute;
+        left: 24px;
+        bottom: 12px;
+        font-size: 12px;
+        color: var(--caption);
+      }
+
+      aside.detail {
+        padding: 8px 24px 24px 8px;
+        overflow: auto;
+        min-height: 0;
+      }
+      .app.phone aside.detail {
+        padding: 12px 16px 20px;
+        max-height: 44%;
+        box-shadow: 0 -10px 30px -20px var(--shadow);
+        border-radius: 22px 22px 0 0;
+      }
+      .card {
+        background: var(--panel);
+        border-radius: 16px;
+        padding: 16px 18px;
+        display: grid;
+        gap: 12px;
+        animation: rise 0.35s var(--ease);
+      }
+      .card + .card {
+        margin-top: 12px;
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+      }
+      .who {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        font-weight: 600;
+        background: var(--ground);
+        flex: none;
+      }
+      .card h2 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .sub,
+      .muted {
+        font-size: 12px;
+        color: var(--caption);
+      }
+      .state {
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--caption);
+      }
+      .dot.working {
+        background: var(--lemon-deep);
+        box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.25);
+      }
+      .dot.done {
+        background: var(--teal);
+      }
+      .dot.waiting {
+        background: var(--amber);
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+      }
+      .goaltext {
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--body);
+        margin: 0;
+      }
+      .plan {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 6px;
+      }
+      .plan li {
+        display: grid;
+        grid-template-columns: 18px 1fr;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--body);
+      }
+      .plan .box {
+        width: 16px;
+        height: 16px;
+        border-radius: 5px;
+        background: var(--ground);
+        display: grid;
+        place-items: center;
+        margin-top: 1px;
+      }
+      .plan li.done {
+        color: var(--caption);
+      }
+      .plan li.done .box {
+        background: var(--teal);
+      }
+      .plan li.done .box::after {
+        content: "";
+        width: 7px;
+        height: 4px;
+        border-left: 2px solid #fff;
+        border-bottom: 2px solid #fff;
+        transform: rotate(-45deg) translate(1px, -1px);
+      }
+      .plan li.now {
+        color: var(--fg);
+      }
+      .plan li.now .box {
+        background: var(--lemon);
+      }
+      .progress {
+        height: 5px;
+        border-radius: 3px;
+        background: var(--ground);
+        overflow: hidden;
+      }
+      .progress span {
+        display: block;
+        height: 100%;
+        background: var(--teal);
+        transition: width 0.5s var(--ease);
+      }
+      .ask {
+        background: var(--ground);
+        border-radius: 12px;
+        padding: 12px;
+        display: grid;
+        gap: 10px;
+      }
+      .ask code {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--body);
+      }
+      .row {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        font: inherit;
+        font-size: 13px;
+        padding: 7px 12px;
+        border-radius: 10px;
+        border: 0;
+        cursor: pointer;
+        background: transparent;
+        color: var(--fg);
+        transition:
+          background 0.2s var(--ease),
+          box-shadow 0.2s var(--ease),
+          transform 0.08s var(--ease);
+      }
+      .btn:hover {
+        background: var(--ground);
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn.primary {
+        background: var(--lemon);
+        color: #14120d;
+        box-shadow: 0 1px 2px var(--shadow);
+      }
+      .btn.primary:hover {
+        box-shadow: 0 6px 14px -6px rgba(20, 18, 13, 0.4);
+      }
+      .report ul {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 13px;
+        color: var(--body);
+        display: grid;
+        gap: 4px;
+      }
+      details.more summary {
+        cursor: pointer;
+        font-size: 12px;
+        color: var(--caption);
+        list-style: none;
+      }
+      details.more summary::before {
+        content: "+ ";
+      }
+      details.more[open] summary::before {
+        content: "– ";
+      }
+
+      /* scene */
+      .node {
+        cursor: pointer;
+      }
+      .node:hover .face {
+        filter: brightness(1.04);
+      }
+      .node:hover .lift {
+        transform: translateY(-2px);
+      }
+      .lift {
+        transition: transform 0.2s var(--ease);
+      }
+      .node.working .blink {
+        animation: blink 1.2s ease-in-out infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0.45;
+        }
+      }
+      .beacon {
+        animation: beacon 1.2s ease-in-out infinite;
+        transform-origin: center;
+        transform-box: fill-box;
+      }
+      @keyframes beacon {
+        50% {
+          transform: scale(1.35);
+          opacity: 0.55;
+        }
+      }
+      .spin {
+        animation: spin 1.6s linear infinite;
+        transform-origin: center;
+        transform-box: fill-box;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .flow {
+        stroke-dasharray: 2 9;
+        animation: flow 0.9s linear infinite;
+      }
+      @keyframes flow {
+        to {
+          stroke-dashoffset: -11;
+        }
+      }
+      .tag {
+        font-size: 11px;
+        fill: var(--caption);
+      }
+      .tag.name {
+        font-size: 12px;
+        fill: var(--fg);
+        font-weight: 600;
+      }
+      .ring {
+        fill: none;
+        stroke: var(--fg);
+        stroke-width: 1.5;
+        stroke-dasharray: 4 4;
+        opacity: 0.45;
+      }
+
+      /* floating mini panel over a chat */
+      .mini-demo {
+        display: none;
+        position: relative;
+        height: calc(100vh - 46px);
+        min-height: 600px;
+      }
+      .mini-demo.on {
+        display: block;
+      }
+      .mini-demo .chat {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 40px 24px;
+        display: grid;
+        gap: 18px;
+        font-size: 14px;
+        color: var(--body);
+        line-height: 1.55;
+      }
+      .bubble {
+        background: var(--panel);
+        border-radius: 14px;
+        padding: 12px 14px;
+        justify-self: end;
+        max-width: 80%;
+        color: var(--fg);
+      }
+      .composer {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 24px;
+        width: min(720px, calc(100% - 48px));
+        border-radius: 14px;
+        padding: 14px 16px;
+        color: var(--caption);
+        box-shadow:
+          0 0 0 1px var(--hairline),
+          0 8px 24px -16px var(--shadow);
+        background: var(--ground);
+      }
+      .mini {
+        position: absolute;
+        right: 24px;
+        top: 24px;
+        width: 300px;
+        border-radius: 16px;
+        background: var(--ground);
+        box-shadow:
+          0 0 0 1px var(--hairline),
+          0 18px 40px -20px rgba(20, 18, 13, 0.35);
+        overflow: hidden;
+        cursor: pointer;
+        transition:
+          transform 0.2s var(--ease),
+          box-shadow 0.2s var(--ease);
+      }
+      .mini:hover {
+        transform: translateY(-2px);
+        box-shadow:
+          0 0 0 1px var(--hairline),
+          0 24px 48px -20px rgba(20, 18, 13, 0.45);
+      }
+      .mini svg {
+        width: 100%;
+        height: 150px;
+        display: block;
+      }
+      .mini .tag {
+        display: none;
+      }
+      .mini .foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px 10px;
+        font-size: 12px;
+        color: var(--body);
+      }
+      .mini .foot b {
+        font-weight: 600;
+        color: var(--fg);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+      .notes {
+        max-width: 980px;
+        margin: 10px auto 48px;
+        padding: 0 16px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--body);
+      }
+      .notes summary {
+        cursor: pointer;
+        color: var(--caption);
+      }
+      .notes td,
+      .notes th {
+        text-align: left;
+        padding: 4px 16px 4px 0;
+        vertical-align: top;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="proto" role="toolbar" aria-label="Prototype controls">
+      <b>Network board</b>
+      <span class="seg" aria-label="Variant">
+        <button data-view="devices" aria-pressed="false">B1 · Devices</button>
+        <button data-view="cards" aria-pressed="true">B2 · Flat cards</button>
+        <button data-view="tiles" aria-pressed="false">B3 · Tiles</button>
+      </span>
+      <span class="seg" aria-label="Team size">
+        <button data-size="2" aria-pressed="false">2 stations</button>
+        <button data-size="3" aria-pressed="false">3</button>
+        <button data-size="5" aria-pressed="true">5</button>
+        <button data-size="8" aria-pressed="false">8</button>
+      </span>
+      <span class="seg" aria-label="Surface">
+        <button data-surface="full" aria-pressed="true">Full</button>
+        <button data-surface="mini" aria-pressed="false">Mini panel</button>
+      </span>
+      <span class="seg" aria-label="Theme">
+        <button data-theme-btn="light" aria-pressed="true">Light</button>
+        <button data-theme-btn="dark" aria-pressed="false">Dark</button>
+      </span>
+      <span class="seg" aria-label="Device">
+        <button data-device="desktop" aria-pressed="true">Desktop</button>
+        <button data-device="phone" aria-pressed="false">Phone</button>
+      </span>
+    </div>
+
+    <div class="app" id="app">
+      <header class="run">
+        <div class="goal">
+          <div class="kicker" id="kicker"></div>
+          <h1 id="goal"></h1>
+        </div>
+        <div class="meter">
+          <div class="line"><span id="progressText"></span><span id="eta"></span></div>
+          <div class="bar" id="bar"></div>
+        </div>
+        <div class="controls">
+          <button class="icon-btn" id="play" data-tip="Play the run">
+            <svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" /></svg><span>Play</span>
+          </button>
+          <button class="icon-btn" id="step" data-tip="Next event">
+            <svg viewBox="0 0 24 24"><path d="M6 4v16l10-8zM18 5v14" /></svg>
+          </button>
+          <button class="icon-btn" id="reset" data-tip="Start over">
+            <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.7 9.7 0 0 0-6.7 2.7L3 8M3 3v5h5" /></svg>
+          </button>
+        </div>
+      </header>
+      <section class="stage">
+        <svg class="scene" id="scene" role="img" aria-label="Agent Squad"></svg>
+        <div class="hint">Click a station for its goal and plan.</div>
+      </section>
+      <aside class="detail" id="detail" aria-live="polite"></aside>
+    </div>
+
+    <div class="mini-demo" id="miniDemo">
+      <div class="chat">
+        <div class="bubble" id="miniGoal"></div>
+        <div>The squad is running. Keep chatting here — the board stays in the corner.</div>
+      </div>
+      <div class="mini" id="mini" title="Open Agent Squad">
+        <svg id="miniScene" aria-label="Agent Squad, mini"></svg>
+        <div class="foot"><span id="miniLine"></span><span class="muted">Open ↗</span></div>
+      </div>
+      <div class="composer">Message the squad, or ask what it is doing</div>
+    </div>
+
+    <details class="notes">
+      <summary>The three variants, and why they stay simple</summary>
+      <table>
+        <tr><th>B1 · Devices</th><td>The isometric board: a device per station, standing on a tile, dotted links. Most character.</td></tr>
+        <tr><th>B2 · Flat cards</th><td>Top-down cards on a dotted grid with right-angle links. Simplest to build in React Native, reads best at 300 px, and lays out like a flow diagram.</td></tr>
+        <tr><th>B3 · Tiles</th><td>Isometric but light: a flat tile with an avatar standing on it and the status lit around the tile's edge.</td></tr>
+      </table>
+      <p>
+        One layout rule for every variant and any team size: a station's column is its dependency depth; stations at
+        the same depth stack. The board frames itself to its own bounds. Every variant draws the same parts — a station,
+        a link, a label, a status badge — so the mini panel is the same board with labels hidden.
+      </p>
+    </details>
+
+    <script>
+      /* ---------------- teams of any size ---------------- */
+      function st(id, role, name, provider, deps, goal, plan) {
+        return { id, role, name, provider, deps, goal, plan };
+      }
+      const TEAMS = {
+        2: {
+          goal: "Verify GET /version returns the app version",
+          kicker: "Pull request · Add GET /version (#1)",
+          stations: [
+            st("maker", "Maker", "Kent", "Pi · MiniMax-M3.1-Flash", [], "Confirm the route and add a repeatable run check.", ["Read the diff", "Add the run check", "Run it"]),
+            st("checker", "Checker", "Lisa", "Goose · GLM-5.3-Flash", ["maker"], "Independently re-run the checks and confirm the diff stays small.", ["Re-run the checks", "Probe neighbours", "Write the verdict"]),
+          ],
+        },
+        3: {
+          goal: "Add a Settings panel that remembers the chosen theme",
+          kicker: "Factory · settings-theme",
+          stations: [
+            st("shape", "Shape", "Julie", "Codex · gpt-6-luna", [], "Choose the persistence boundary and the panel structure.", ["Read the design system", "Pick the storage", "Record the decision"]),
+            st("maker", "Maker", "Kent", "Pi · MiniMax-M3.1-Flash", ["shape"], "Build the panel and the theme round trip, with tests.", ["Settings panel", "Persist the theme", "Round-trip test"]),
+            st("checker", "Checker", "Lisa", "Goose · GLM-5.3-Flash", ["maker"], "Start the app twice and confirm the theme survives.", ["Fresh start", "Second start", "Verdict"]),
+          ],
+        },
+        5: {
+          goal: "Migrate authentication from API keys to per-user sessions",
+          kicker: "Factory · auth-sessions",
+          stations: [
+            st("shape", "Shape", "Julie", "Codex · gpt-6-luna", [], "Split the migration into two non-overlapping modules with a cutover order.", ["Read the auth modules", "Name the write scopes", "Write the cutover order"]),
+            st("sessions", "Maker · sessions", "Kent", "Pi · MiniMax-M3.1-Flash", ["shape"], "Build the session store, sign-in path and middleware.", ["Session store", "Sign-in path", "Middleware", "Round-trip tests"]),
+            st("keys", "Maker · keys", "Martin", "Goose · GLM-5.3-Flash", ["shape"], "Keep existing API keys working for one release.", ["Key lookup shim", "Deprecation header", "Old-key tests"]),
+            st("integrate", "Integrate", "Peter", "Codex · gpt-6-luna", ["sessions", "keys"], "Assemble both modules and run the combined suite.", ["Merge branches", "Shared interface", "Combined suite"]),
+            st("checker", "Checker", "Lisa", "Pi · GLM-5.3-Flash", ["integrate"], "Verify end to end, including that an old key still authenticates.", ["Run the suite", "Sign in with a session", "Old key still works", "Verdict"]),
+          ],
+        },
+        8: {
+          goal: "Ship the booking flow: search, checkout and email receipts",
+          kicker: "Factory · booking-flow",
+          stations: [
+            st("shape", "Shape", "Julie", "Codex · gpt-6-luna", [], "Cut the flow into three modules with one shared contract.", ["Read the brief", "Write the contract", "Assign the modules"]),
+            st("search", "Maker · search", "Kent", "Pi · MiniMax-M3.1-Flash", ["shape"], "Build search and availability.", ["Query API", "Results list", "Tests"]),
+            st("checkout", "Maker · checkout", "Martin", "Goose · GLM-5.3-Flash", ["shape"], "Build the checkout in payment test mode.", ["Cart", "Payment (test mode)", "Tests"]),
+            st("email", "Maker · email", "Ana", "OpenCode · Muse", ["shape"], "Build receipt emails with a local preview.", ["Templates", "Local preview", "Tests"]),
+            st("integrate", "Integrate", "Peter", "Codex · gpt-6-luna", ["search", "checkout", "email"], "Join the three modules on the shared contract.", ["Merge", "Contract checks", "Combined suite"]),
+            st("checker", "Checker", "Lisa", "Pi · GLM-5.3-Flash", ["integrate"], "Book a stay end to end in test mode.", ["Search a stay", "Pay in test mode", "Receive the email", "Verdict"]),
+            st("a11y", "Checker · access", "Jakob", "Goose · GLM-5.3-Flash", ["integrate"], "Keyboard and screen-reader pass on the flow.", ["Keyboard path", "Labels", "Verdict"]),
+            st("docs", "Docs", "Dana", "Pi · MiniMax-M3.1-Flash", ["checker", "a11y"], "Write the handoff and the run notes.", ["Handoff", "Run notes"]),
+          ],
+        },
+      };
+
+      /* One layout rule: column = dependency depth; stations at the same depth stack. */
+      function layout(stations) {
+        const level = {};
+        const byId = (id) => stations.find((s) => s.id === id);
+        const depth = (s) => level[s.id] ?? (level[s.id] = s.deps.length ? 1 + Math.max(...s.deps.map((d) => depth(byId(d)))) : 0);
+        stations.forEach(depth);
+        const columns = [];
+        for (const s of stations) (columns[level[s.id]] ??= []).push(s.id);
+        const grid = {};
+        columns.forEach((ids, col) => ids.forEach((id, i) => (grid[id] = [col, i - (ids.length - 1) / 2])));
+        return { grid, columns };
+      }
+
+      /* The run, generated from the graph. */
+      function buildTimeline(team) {
+        const { columns } = layout(team.stations);
+        const find = (id) => team.stations.find((s) => s.id === id);
+        const children = (id) => team.stations.filter((s) => s.deps.includes(id)).map((s) => s.id);
+        const events = [];
+        let asked = false;
+        for (const ids of columns) {
+          events.push({ set: Object.fromEntries(ids.map((id) => [id, "working"])) });
+          const longest = Math.max(...ids.map((id) => find(id).plan.length));
+          for (let k = 1; k < longest; k++) {
+            for (const id of ids) {
+              if (k < find(id).plan.length) events.push({ plan: [id, k] });
+              if (!asked && (ids.length > 1 ? id === ids[1] : ids === columns[columns.length - 1]) && k === 1) {
+                asked = true;
+                events.push({ set: { [id]: "waiting" }, ask: { station: id, why: "Run this station's tests", command: `npm test -- ${id}` } });
+              }
+            }
+          }
+          for (const id of ids) events.push({ set: { [id]: "done" }, packets: children(id).map((c) => [id, c]) });
+        }
+        events.push({ report: true });
+        return events;
+      }
+
+      const state = {
+        view: "cards", size: 5, surface: "full", selected: null, step: 0, status: {}, planAt: {},
+        ask: null, report: false, packets: [], timer: null, done: 0,
+      };
+      const team = () => TEAMS[state.size];
+      let timeline = [];
+
+      function reset(seed = true) {
+        pause();
+        timeline = buildTimeline(team());
+        Object.assign(state, { step: 0, ask: null, report: false, packets: [], done: 0, status: {}, planAt: {} });
+        for (const s of team().stations) {
+          state.status[s.id] = "pending";
+          state.planAt[s.id] = 0;
+        }
+        state.selected = team().stations[Math.min(1, team().stations.length - 1)].id;
+        if (seed) for (let i = 0; i < Math.min(5, timeline.length - 2); i++) apply(timeline[state.step++]);
+        render();
+      }
+      function apply(ev) {
+        if (!ev) return;
+        if (ev.set) for (const [id, s] of Object.entries(ev.set)) {
+          state.status[id] = s;
+          if (s === "done") {
+            state.planAt[id] = team().stations.find((x) => x.id === id).plan.length;
+            state.done++;
+          }
+        }
+        if (ev.plan) state.planAt[ev.plan[0]] = ev.plan[1];
+        if (ev.packets) for (const [a, b] of ev.packets) state.packets.push({ a, b, t0: performance.now() });
+        if (ev.ask) {
+          state.ask = ev.ask;
+          state.selected = ev.ask.station;
+        }
+        if (ev.report) state.report = true;
+      }
+      function step() {
+        if (state.ask) return; // a decision waits for the user; the run does not guess
+        const ev = timeline[state.step];
+        if (!ev) return pause();
+        state.step++;
+        apply(ev);
+        if (state.report) pause();
+        render();
+      }
+      function play() {
+        if (state.timer) return pause();
+        state.timer = setInterval(step, 850);
+        document.querySelector("#play span").textContent = "Pause";
+      }
+      function pause() {
+        clearInterval(state.timer);
+        state.timer = null;
+        document.querySelector("#play span").textContent = "Play";
+      }
+      function decide() {
+        state.status[state.ask.station] = "working";
+        state.ask = null;
+        render();
+        if (!state.timer) play();
+      }
+
+      /* ---------------- shared drawing parts ---------------- */
+      const NS = "http://www.w3.org/2000/svg";
+      const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+      function el(tag, attrs, parent) {
+        const n = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        if (parent) parent.appendChild(n);
+        return n;
+      }
+      function text(parent, x, y, value, cls, extra = {}) {
+        const t = el("text", { x, y, class: cls, ...extra }, parent);
+        t.textContent = value;
+        return t;
+      }
+      const WORD = { pending: "Queued", working: "Working", waiting: "Needs you", done: "Done" };
+      const tone = (status) => ({ pending: css("--hairline"), working: css("--lemon"), waiting: css("--amber"), done: css("--teal") })[status];
+      const PATHS = {};
+
+      /* isometric helpers for B1 and B3 */
+      const S = 30;
+      const P = (x, y, z = 0) => [(x - y) * 0.866 * S, (x + y) * 0.5 * S - z * S];
+      const pts = (...ps) => ps.map((p) => p.join(",")).join(" ");
+      function box(g, x, y, w, d, h, c, z0 = 0) {
+        const z1 = z0 + h;
+        el("polygon", { points: pts(P(x, y + d, z1), P(x + w, y + d, z1), P(x + w, y + d, z0), P(x, y + d, z0)), fill: c.left }, g);
+        el("polygon", { points: pts(P(x + w, y, z1), P(x + w, y + d, z1), P(x + w, y + d, z0), P(x + w, y, z0)), fill: c.right }, g);
+        el("polygon", { points: pts(P(x, y, z1), P(x + w, y, z1), P(x + w, y + d, z1), P(x, y + d, z1)), fill: c.top, class: "face", stroke: css("--edge"), "stroke-width": 0.8 }, g);
+      }
+      function faces(status) {
+        return status === "pending"
+          ? { top: css("--m-off-top"), left: css("--m-off-left"), right: css("--m-off-right") }
+          : { top: css("--m-top"), left: css("--m-left"), right: css("--m-right") };
+      }
+
+      /* ---------------- the three variants ---------------- */
+      // Each variant answers: where is a station (anchor), how is it drawn, where do links attach.
+      const VARIANTS = {
+        devices: {
+          at: ([c, r]) => [c * 6.2, r * 5.2],
+          out: ([x, y]) => P(x + 2.4, y + 1.2, 0.2),
+          in: ([x, y]) => P(x, y + 1.2, 0.2),
+          bend: (a, b) => [P(b.pos[0] - 1, a.pos[1] + 1.2, 0.2), P(b.pos[0] - 1, b.pos[1] + 1.2, 0.2)],
+          grid: true,
+          draw(g, s, [x, y], status) {
+            const c = faces(status);
+            box(g, x, y, 2.4, 2.4, 0.45, c);
+            el("polygon", { points: pts(P(x + 0.4, y + 1.2, 0.45), P(x + 2, y + 1.2, 0.45), P(x + 2, y + 1.2, 1.9), P(x + 0.4, y + 1.2, 1.9)), fill: c.left }, g);
+            el("polygon", { points: pts(P(x + 0.55, y + 1.2, 0.6), P(x + 1.85, y + 1.2, 0.6), P(x + 1.85, y + 1.2, 1.75), P(x + 0.55, y + 1.2, 1.75)), fill: status === "pending" ? c.right : tone(status), class: "blink" }, g);
+            const [ix, iy] = P(x + 1.2, y + 1.2, 1.18);
+            text(g, ix, iy + 4, s.name[0], "", { "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: status === "pending" ? css("--caption") : "#14120d" });
+            planStripIso(g, s, x, y, 0.22);
+          },
+          badgeAt: ([x, y]) => P(x + 1.2, y + 1.2, 2.6),
+          labelAt: ([x, y]) => P(x + 2.4, y + 2.6),
+          ringAt: ([x, y]) => [...P(x + 1.2, y + 1.2), 56, 28],
+        },
+        cards: {
+          at: ([c, r]) => [c * 236, r * 132],
+          out: ([x, y]) => [x + 172, y + 36],
+          in: ([x, y]) => [x, y + 36],
+          bend: (a, b) => {
+            const mx = (a.out[0] + b.in[0]) / 2;
+            return [[mx, a.out[1]], [mx, b.in[1]]];
+          },
+          dots: true,
+          draw(g, s, [x, y], status) {
+            const lift = el("g", { class: "lift" }, g);
+            el("rect", { x: x + 2, y: y + 4, width: 172, height: 72, rx: 14, fill: css("--shadow") }, lift);
+            el("rect", { x, y, width: 172, height: 72, rx: 14, fill: css("--card"), class: "face" }, lift);
+            // status lives in the avatar ring: lemon working, amber waiting, teal done
+            const cx = x + 26, cy = y + 30;
+            el("circle", { cx, cy, r: 15, fill: css("--panel") }, lift);
+            if (status === "working") el("circle", { cx, cy, r: 18, fill: "none", stroke: tone(status), "stroke-width": 3, "stroke-dasharray": "28 85", class: "spin" }, lift);
+            else el("circle", { cx, cy, r: 18, fill: "none", stroke: tone(status), "stroke-width": status === "pending" ? 1.5 : 3 }, lift);
+            text(lift, cx, cy + 4, s.name[0], "", { "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: css("--fg") });
+            text(lift, x + 52, y + 26, s.name, "tag name");
+            text(lift, x + 52, y + 42, s.role, "tag");
+            const frac = status === "done" ? 1 : state.planAt[s.id] / s.plan.length;
+            el("rect", { x: x + 14, y: y + 58, width: 144, height: 4, rx: 2, fill: css("--panel") }, lift);
+            if (frac > 0) el("rect", { x: x + 14, y: y + 58, width: 144 * frac, height: 4, rx: 2, fill: status === "done" ? css("--teal") : css("--lemon-deep") }, lift);
+          },
+          badgeAt: ([x, y]) => [x + 160, y + 12],
+          labelAt: null, // cards carry their own name
+          providerAt: ([x, y]) => [x + 8, y + 92],
+          ringAt: ([x, y]) => [x + 86, y + 36, 100, 50],
+        },
+        tiles: {
+          at: ([c, r]) => [c * 6, r * 5],
+          out: ([x, y]) => P(x + 2.2, y + 1.1),
+          in: ([x, y]) => P(x, y + 1.1),
+          bend: (a, b) => [P(b.pos[0] - 1, a.pos[1] + 1.1), P(b.pos[0] - 1, b.pos[1] + 1.1)],
+          grid: true,
+          draw(g, s, [x, y], status) {
+            const c = faces(status);
+            box(g, x, y, 2.2, 2.2, 0.16, c);
+            // the status lights the tile's rim
+            if (status !== "pending")
+              el("polygon", { points: pts(P(x, y, 0.16), P(x + 2.2, y, 0.16), P(x + 2.2, y + 2.2, 0.16), P(x, y + 2.2, 0.16)), fill: "none", stroke: tone(status), "stroke-width": 2.5, class: status === "working" ? "blink" : "" }, g);
+            // an avatar stands on the tile
+            const [ax, ay] = P(x + 1.1, y + 1.1, 0.16);
+            el("ellipse", { cx: ax, cy: ay, rx: 12, ry: 6, fill: css("--shadow") }, g);
+            el("rect", { x: ax - 2, y: ay - 22, width: 4, height: 22, fill: css("--m-right") }, g);
+            el("circle", { cx: ax, cy: ay - 30, r: 13, fill: status === "pending" ? css("--m-off-top") : css("--card"), stroke: status === "pending" ? css("--hairline") : tone(status), "stroke-width": 2.5 }, g);
+            text(g, ax, ay - 26, s.name[0], "", { "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: css("--fg") });
+            planStripIso(g, s, x, y, 0.02, 2.2);
+          },
+          badgeAt: ([x, y]) => [P(x + 1.1, y + 1.1, 0.16)[0] + 16, P(x + 1.1, y + 1.1, 0.16)[1] - 44],
+          labelAt: ([x, y]) => P(x + 2.2, y + 2.4),
+          ringAt: ([x, y]) => [...P(x + 1.1, y + 1.1), 50, 25],
+        },
+      };
+      function planStripIso(g, s, x, y, z, w = 2.4) {
+        const status = state.status[s.id];
+        const frac = status === "done" ? 1 : state.planAt[s.id] / s.plan.length;
+        const seg = (a, b, fill) =>
+          el("polygon", { points: pts(P(x + w, y + a, z + 0.14), P(x + w, y + b, z + 0.14), P(x + w, y + b, z), P(x + w, y + a, z)), fill }, g);
+        seg(0.3, w - 0.3, css("--m-off-right"));
+        if (frac > 0) seg(0.3, 0.3 + (w - 0.6) * frac, status === "done" ? css("--teal") : css("--lemon-deep"));
+      }
+
+      function drawBoard(svg, { labels }) {
+        svg.innerHTML = "";
+        const V = VARIANTS[state.view];
+        const t = team();
+        const { grid } = layout(t.stations);
+        const pos = Object.fromEntries(t.stations.map((s) => [s.id, V.at(grid[s.id])]));
+        const ground = el("g", {}, svg);
+        const links = el("g", {}, svg);
+        const nodes = el("g", {}, svg);
+        const tags = el("g", {}, svg);
+        // links: out → bend → in, dotted; flowing when the work has passed along it
+        for (const s of t.stations) for (const d of s.deps) {
+          const a = { pos: pos[d], out: V.out(pos[d]) };
+          const b = { pos: pos[s.id], in: V.in(pos[s.id]) };
+          const path = [a.out, ...V.bend(a, b), b.in];
+          PATHS[`${d}>${s.id}`] = path;
+          const dd = roundedPath(path, state.view === "cards" ? 10 : 0);
+          el("path", { d: dd, stroke: css("--hairline"), "stroke-width": 2, fill: "none", "stroke-dasharray": "3 5", "stroke-linecap": "round" }, links);
+          if (state.status[d] === "done" && ["working", "waiting"].includes(state.status[s.id]))
+            el("path", { d: dd, stroke: css("--lemon-deep"), "stroke-width": 2.5, fill: "none", class: "flow" }, links);
+        }
+        // stations, nearest last in isometric variants
+        const order = [...t.stations].sort((a, b) => (state.view === "cards" ? 0 : pos[a.id][0] + pos[a.id][1] - (pos[b.id][0] + pos[b.id][1])));
+        for (const s of order) {
+          const status = state.status[s.id];
+          const g = el("g", { class: `node ${status}`, "data-id": s.id }, nodes);
+          V.draw(g, s, pos[s.id], status);
+          badge(tags, V.badgeAt(pos[s.id]), status);
+          if (labels && V.labelAt) {
+            const [lx, ly] = V.labelAt(pos[s.id]);
+            text(tags, lx - 8, ly + 16, `${s.name} · ${s.role}`, "tag name");
+            text(tags, lx - 8, ly + 30, WORD[status], "tag");
+          }
+          if (labels && V.providerAt) {
+            const [px, py] = V.providerAt(pos[s.id]);
+            text(tags, px, py, `${WORD[status]} · ${s.provider}`, "tag");
+          }
+          if (labels && state.selected === s.id) {
+            const [cx, cy, rx, ry] = V.ringAt(pos[s.id]);
+            if (state.view === "cards") el("rect", { x: pos[s.id][0] - 6, y: pos[s.id][1] - 6, width: 184, height: 84, rx: 18, class: "ring" }, g);
+            else el("ellipse", { cx, cy, rx, ry, class: "ring" }, g);
+          }
+        }
+        // "You" joins the board only while a decision waits
+        if (state.ask) {
+          const anchor = state.view === "cards" ? [pos[state.ask.station][0] + 86, pos[state.ask.station][1] + 72] : V.labelAt(pos[state.ask.station]);
+          const you = [anchor[0], anchor[1] + (state.view === "cards" ? 70 : 64)];
+          el("path", { d: `M${anchor[0]},${anchor[1]} L${you[0]},${you[1] - 16}`, stroke: css("--amber"), "stroke-width": 2, "stroke-dasharray": "3 5", fill: "none" }, links);
+          el("circle", { cx: you[0], cy: you[1], r: 15, fill: css("--amber"), class: "beacon" }, nodes);
+          text(nodes, you[0], you[1] + 4, "You", "", { "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: "#14120d" });
+          if (labels) text(tags, you[0] + 24, you[1] + 4, "A decision waits for you", "tag name");
+        }
+        // ground: a dotted grid, sized to what is drawn
+        requestAnimationFrame(() => {
+          const b = svg.getBBox();
+          const pad = labels ? 40 : 14;
+          if (V.dots || V.grid) {
+            for (let gx = b.x - 20; gx < b.x + b.width + 20; gx += 22)
+              for (let gy = b.y - 20; gy < b.y + b.height + 20; gy += 22) el("circle", { cx: gx, cy: gy, r: 1.1, fill: css("--grid") }, ground);
+          }
+          svg.setAttribute("viewBox", `${b.x - pad} ${b.y - pad} ${b.width + pad * 2} ${b.height + pad * 2}`);
+        });
+      }
+      function roundedPath(points, r) {
+        if (!r) return "M" + points.map((p) => p.join(",")).join(" L");
+        let d = `M${points[0].join(",")}`;
+        for (let i = 1; i < points.length - 1; i++) {
+          const [px, py] = points[i - 1], [x, y] = points[i], [nx, ny] = points[i + 1];
+          const r1 = Math.min(r, Math.hypot(x - px, y - py) / 2, Math.hypot(nx - x, ny - y) / 2);
+          const ax = x - Math.sign(x - px) * r1, ay = y - Math.sign(y - py) * r1;
+          const bx = x + Math.sign(nx - x) * r1, by = y + Math.sign(ny - y) * r1;
+          d += ` L${ax},${ay} Q${x},${y} ${bx},${by}`;
+        }
+        return d + ` L${points[points.length - 1].join(",")}`;
+      }
+      function badge(tags, [bx, by], status) {
+        if (status === "done") {
+          el("circle", { cx: bx, cy: by, r: 9, fill: css("--teal") }, tags);
+          el("path", { d: `M${bx - 4} ${by} l3 3 l5 -6`, stroke: "#fff", "stroke-width": 2, fill: "none", "stroke-linecap": "round" }, tags);
+        } else if (status === "waiting") {
+          el("circle", { cx: bx, cy: by, r: 9, fill: css("--amber"), class: "beacon" }, tags);
+          text(tags, bx, by + 4, "!", "", { "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#14120d" });
+        }
+      }
+
+      /* packets ride the links */
+      function animatePackets() {
+        for (const svg of document.querySelectorAll("#scene, #miniScene")) {
+          svg.querySelectorAll(".packet").forEach((n) => n.remove());
+          const now = performance.now();
+          for (const p of state.packets) {
+            const path = PATHS[`${p.a}>${p.b}`];
+            const t = (now - p.t0) / 1300;
+            if (!path || t > 1) continue;
+            const [x, y] = along(path, t);
+            el("rect", { class: "packet", x: x - 5, y: y - 5, width: 10, height: 10, rx: 3, fill: css("--lemon"), stroke: css("--lemon-deep") }, svg);
+          }
+        }
+        state.packets = state.packets.filter((p) => performance.now() - p.t0 < 1300);
+        requestAnimationFrame(animatePackets);
+      }
+      function along(path, t) {
+        const lens = path.slice(1).map((p, i) => Math.hypot(p[0] - path[i][0], p[1] - path[i][1]));
+        let d = t * lens.reduce((a, b) => a + b, 0);
+        for (let i = 0; i < lens.length; i++) {
+          if (d <= lens[i]) {
+            const k = lens[i] ? d / lens[i] : 0;
+            return [path[i][0] + (path[i + 1][0] - path[i][0]) * k, path[i][1] + (path[i + 1][1] - path[i][1]) * k];
+          }
+          d -= lens[i];
+        }
+        return path[path.length - 1];
+      }
+
+      /* header, station card, report */
+      function renderHeader() {
+        const t = team();
+        const n = t.stations.length;
+        document.getElementById("goal").textContent = t.goal;
+        document.getElementById("kicker").textContent = t.kicker;
+        document.getElementById("miniGoal").textContent = t.goal;
+        const working = t.stations.find((s) => state.status[s.id] === "working");
+        document.getElementById("progressText").textContent = state.report
+          ? `Delivered · ${n} of ${n} stations`
+          : state.ask
+            ? `${state.done} of ${n} · a decision waits for you`
+            : `${state.done} of ${n} stations${working ? ` · ${working.name} working` : ""}`;
+        document.getElementById("miniLine").innerHTML = state.report
+          ? "<b>Delivered</b> · report in the chat"
+          : state.ask
+            ? `<b>Needs you</b> · ${t.stations.find((s) => s.id === state.ask.station).name}`
+            : `<b>${state.done} of ${n}</b>${working ? ` · ${working.name} working` : ""}`;
+        const left = Math.max(0, (n - state.done) * 18 - (state.step % 3) * 4);
+        document.getElementById("eta").textContent = state.report ? "" : `~${left >= 60 ? Math.floor(left / 60) + "h " : ""}${left % 60}m`;
+        const bar = document.getElementById("bar");
+        bar.innerHTML = "";
+        for (const s of t.stations) {
+          const i = document.createElement("i");
+          i.className = state.status[s.id];
+          bar.appendChild(i);
+        }
+      }
+      function renderDetail() {
+        const box = document.getElementById("detail");
+        box.innerHTML = "";
+        if (state.report) box.appendChild(reportCard());
+        const s = team().stations.find((x) => x.id === state.selected);
+        if (!s) return;
+        const status = state.status[s.id];
+        const at = state.planAt[s.id];
+        const pct = status === "done" ? 100 : Math.round((at / s.plan.length) * 100);
+        const card = document.createElement("section");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="who"><div class="avatar">${s.name[0]}</div><div><h2>${s.name} · ${s.role}</h2><div class="sub">${s.provider}</div></div></div>
+          <span class="state"><i class="dot ${status}"></i>${WORD[status]}</span>
+          ${state.ask?.station === s.id ? `<div class="ask"><div class="muted">${state.ask.why}</div><code>${state.ask.command}</code>
+            <div class="row"><button class="btn primary" data-decide>Allow once</button><button class="btn" data-decide>Always allow</button><button class="btn" data-decide>Deny</button></div></div>` : ""}
+          <p class="goaltext">${s.goal}</p>
+          <div class="progress"><span style="width:${pct}%"></span></div>
+          <ul class="plan">${s.plan.map((p, i) => `<li class="${status === "done" || i < at ? "done" : i === at && status !== "pending" ? "now" : ""}"><span class="box"></span><span>${p}</span></li>`).join("")}</ul>
+          <details class="more"><summary>Charge and handoffs</summary><p class="muted">Pack lens → role library → this goal (wins). Reads from ${s.deps.join(", ") || "the brief"}.</p></details>`;
+        box.appendChild(card);
+        box.querySelectorAll("[data-decide]").forEach((b) => (b.onclick = decide));
+      }
+      function reportCard() {
+        const t = team();
+        const card = document.createElement("section");
+        card.className = "card report";
+        card.innerHTML = `<h2>Run report</h2><div class="muted">Also posted in the conversation.</div>
+          <div><b style="font-size:13px">Done</b><ul>${t.stations.map((s) => `<li>${s.goal.replace(/\.$/, "")} (${s.name} · ${s.provider.split(" · ")[0]})</li>`).join("")}</ul></div>
+          <div><b style="font-size:13px">Not done</b><ul><li>Anything outside the brief stays for the next run</li></ul></div>
+          <div class="row"><button class="btn primary">Open the result</button><button class="btn">Continue in chat</button></div>`;
+        return card;
+      }
+
+      function render() {
+        for (const k of Object.keys(PATHS)) delete PATHS[k];
+        if (state.surface === "full") drawBoard(document.getElementById("scene"), { labels: true });
+        else drawBoard(document.getElementById("miniScene"), { labels: false });
+        document.querySelectorAll("#scene .node").forEach((m) =>
+          m.addEventListener("click", () => {
+            state.selected = m.dataset.id;
+            render();
+          }),
+        );
+        renderHeader();
+        renderDetail();
+      }
+
+      /* wiring */
+      document.getElementById("play").onclick = play;
+      document.getElementById("step").onclick = () => (pause(), step());
+      document.getElementById("reset").onclick = () => reset(false);
+      document.getElementById("mini").onclick = () => document.querySelector('[data-surface="full"]').click();
+      const group = (attr, onPick) =>
+        document.querySelectorAll(`[${attr}]`).forEach((b) =>
+          b.addEventListener("click", () => {
+            document.querySelectorAll(`[${attr}]`).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+            onPick(b.getAttribute(attr));
+          }),
+        );
+      group("data-view", (v) => ((state.view = v), render()));
+      group("data-size", (v) => ((state.size = Number(v)), reset()));
+      group("data-theme-btn", (v) => ((document.documentElement.dataset.theme = v), render()));
+      group("data-device", (v) => (document.getElementById("app").classList.toggle("phone", v === "phone"), render()));
+      group("data-surface", (v) => {
+        state.surface = v;
+        document.getElementById("app").classList.toggle("hidden", v === "mini");
+        document.getElementById("miniDemo").classList.toggle("on", v === "mini");
+        if (v === "mini" && !state.timer) play();
+        render();
+      });
+
+      reset();
+      requestAnimationFrame(animatePackets);
+    </script>
+  </body>
+</html>

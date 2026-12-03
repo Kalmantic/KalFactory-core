@@ -1,0 +1,2835 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>OpenFactoryAI — the Floor: time, flow and conversation</title>
+    <style>
+      :root {
+        --ground: #fafdf7;
+        --panel: #f1f4eb;
+        --hairline: #dee3d5;
+        --fg: #14120d;
+        --body: #41443b;
+        --caption: #666a5c;
+        --lemon: #f5c518;
+        --amber: #f59e0b;
+        --amber-soft: rgba(245, 158, 11, 0.14);
+        --done: #4677c8;
+        --working: #479a67;
+        --off: #e4e8dc;
+        --off-side: #d6dbcb;
+        --off-deep: #c8cebb;
+        --floor: rgba(20, 18, 13, 0.07);
+        --shadow: rgba(20, 18, 13, 0.08);
+        --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, monospace;
+        --ease: cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      [data-theme="dark"] {
+        --ground: #14120d;
+        --panel: #221e16;
+        --hairline: #3a3628;
+        --fg: #fafdf7;
+        --body: #d2cdbd;
+        --caption: #a39d8a;
+        --amber-soft: rgba(245, 158, 11, 0.16);
+        --done: #7ea6ec;
+        --working: #74c393;
+        --off: #34301f;
+        --off-side: #2a2619;
+        --off-deep: #221f14;
+        --floor: rgba(0, 0, 0, 0.35);
+        --shadow: rgba(0, 0, 0, 0.4);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--fg);
+        font-family: var(--ui);
+        -webkit-font-smoothing: antialiased;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      svg.i {
+        width: 15px;
+        height: 15px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+
+      .proto {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        align-items: center;
+        padding: 10px 16px;
+        font-size: 12px;
+        color: var(--caption);
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        background: var(--panel);
+        border-radius: 10px;
+        padding: 2px;
+      }
+      .seg button {
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+        padding: 5px 10px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--ground);
+        color: var(--fg);
+        box-shadow: 0 1px 2px var(--shadow);
+      }
+
+      /* ---------------- frame: floor | conversation ---------------- */
+      .frame {
+        margin: 0 auto;
+        max-width: 1400px;
+        padding: 0 16px 40px;
+      }
+      .frame.phone {
+        width: 390px;
+        padding: 0;
+        margin: 8px auto 40px;
+      }
+      /* the floor on top, the conversation docked below it; nothing overlaps */
+      .device {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 780px;
+        overflow: clip;
+      }
+      .phone .device {
+        display: flex;
+        flex-direction: column;
+        height: 820px;
+        border-radius: 36px;
+        box-shadow: 0 0 0 1px var(--hairline);
+      }
+      .floor {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .focus .floor {
+        display: none;
+      }
+      .phone .floor {
+        flex: 1;
+        overflow-y: auto;
+      }
+      .phone .focus .floor {
+        display: none;
+      }
+      header.run {
+        display: flex;
+        align-items: flex-end;
+        gap: 16px;
+        padding: 14px 10px 6px;
+      }
+      .phone header.run {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 24px 18px 6px;
+      }
+      .goal {
+        flex: 1;
+        min-width: 0;
+      }
+      .kicker {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--caption);
+      }
+      .goal h1 {
+        margin: 3px 0 0;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .phone .goal h1 {
+        white-space: normal;
+        font-size: 18px;
+      }
+      .actions {
+        display: flex;
+        gap: 6px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 0;
+        cursor: pointer;
+        background: transparent;
+        white-space: nowrap;
+        position: relative;
+        transition:
+          background 0.2s var(--ease),
+          box-shadow 0.2s var(--ease),
+          transform 0.08s var(--ease);
+      }
+      .btn:hover {
+        background: var(--panel);
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn.primary {
+        background: var(--lemon);
+        color: #14120d;
+        box-shadow: 0 1px 2px var(--shadow);
+      }
+      .btn.primary:hover {
+        box-shadow: 0 6px 14px -6px rgba(20, 18, 13, 0.45);
+      }
+      .btn.small {
+        font-size: 12px;
+        padding: 6px 11px;
+      }
+      .btn.danger {
+        color: #b5473a;
+      }
+      [data-theme="dark"] .btn.danger {
+        color: #f08a7c;
+      }
+      [data-tip]:hover::after {
+        content: attr(data-tip);
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: var(--fg);
+        color: var(--ground);
+        pointer-events: none;
+        z-index: 40;
+      }
+
+      /* the floor body: time on the left, flow on the right */
+      .floor-body {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 250px minmax(0, 1fr);
+        gap: 8px;
+      }
+      .phone .floor-body {
+        display: flex;
+        flex-direction: column;
+        flex: none;
+      }
+      .col-head {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        padding: 6px 10px 0;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--caption);
+      }
+      .col-head svg {
+        align-self: center;
+      }
+      .col-head b {
+        font-size: 18px;
+        letter-spacing: -0.01em;
+        text-transform: none;
+        color: var(--fg);
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+      }
+      .time,
+      .flow {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        min-width: 0;
+      }
+      .time .scroll {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .flow .scroll {
+        flex: 1;
+        overflow: auto;
+      }
+      .phone .time .scroll,
+      .phone .flow .scroll {
+        overflow: visible;
+      }
+      .stage {
+        position: relative;
+      }
+      .stage svg {
+        position: absolute;
+        inset: 0;
+        overflow: visible;
+      }
+      .hit {
+        cursor: pointer;
+      }
+      .lift {
+        transition: transform 0.25s var(--ease);
+      }
+      .hit:hover .lift,
+      .hot .lift {
+        transform: translateY(-4px);
+      }
+      .stackhit:hover .lift,
+      .stackhit.hot .lift {
+        transform: translateX(5px);
+      }
+      .enter {
+        animation: drop 0.55s var(--ease) both;
+      }
+      @keyframes drop {
+        from {
+          opacity: 0;
+          transform: translateY(-24px);
+        }
+      }
+      .glow {
+        animation: glow 1.4s ease-in-out infinite;
+      }
+      @keyframes glow {
+        0%,
+        100% {
+          opacity: 0.12;
+        }
+        50% {
+          opacity: 0.45;
+        }
+      }
+
+      /* labels are type, never boxes */
+      .label {
+        position: absolute;
+        display: grid;
+        gap: 3px;
+        align-content: start;
+        justify-items: start;
+      }
+      .label.center {
+        justify-items: center;
+      }
+      .lab-head {
+        display: flex;
+        gap: 6px;
+        align-items: baseline;
+        max-width: 100%;
+        min-width: 0;
+        cursor: pointer;
+        background: none;
+        border: 0;
+        padding: 0;
+        text-align: left;
+      }
+      .lab-num {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--caption);
+        font-variant-numeric: tabular-nums;
+        flex: none;
+      }
+      .lab-title {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+      .lab-head:hover .lab-title {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .state {
+        font-size: 12px;
+        color: var(--caption);
+        white-space: nowrap;
+        flex: none;
+        font-variant-numeric: tabular-nums;
+      }
+      .state.done {
+        color: var(--done);
+      }
+      .state.working {
+        color: var(--working);
+      }
+      .state.waiting {
+        color: var(--fg);
+      }
+      .who {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        max-width: 100%;
+        min-width: 0;
+        font-size: 12.5px;
+        color: var(--body);
+        background: none;
+        border: 0;
+        padding: 1px 0;
+        cursor: pointer;
+        text-align: left;
+      }
+      .who:hover .nm {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .who .nm {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex: none;
+        max-width: 45%;
+      }
+      .who .pl {
+        color: var(--caption);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+      .ticks {
+        display: inline-flex;
+        gap: 2px;
+        flex: none;
+      }
+      .ticks i {
+        width: 6px;
+        height: 6px;
+        border-radius: 2px;
+        background: var(--off-deep);
+      }
+      .ticks i.d {
+        background: var(--done);
+      }
+      .ticks i.n {
+        background: var(--working);
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--off-deep);
+        flex: none;
+      }
+      .dot.working {
+        background: var(--working);
+      }
+      .dot.waiting {
+        background: var(--amber);
+      }
+      .dot.done {
+        background: var(--done);
+      }
+      .chip {
+        font-size: 11px;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: var(--amber-soft);
+        color: var(--fg);
+        white-space: nowrap;
+        flex: none;
+      }
+      .more {
+        font-size: 12px;
+        color: var(--caption);
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+      }
+
+      /* ---------------- station view: the real station ---------------- */
+      .station {
+        flex: 1;
+        overflow-y: auto;
+        padding: 6px 16px 24px;
+        display: grid;
+        gap: 14px;
+        align-content: start;
+        animation: fade 0.3s var(--ease) both;
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+        }
+      }
+      .crumb {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .crumb h2 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+      }
+      .controls {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        background: var(--panel);
+        border-radius: 16px;
+        padding: 8px 10px;
+      }
+      .controls .grow {
+        flex: 1;
+      }
+      .ctl {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--caption);
+      }
+      .ctl select {
+        border: 0;
+        background: var(--ground);
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 12.5px;
+        cursor: pointer;
+        outline: none;
+      }
+      .ctl select:focus-visible {
+        box-shadow: 0 0 0 2px var(--fg);
+      }
+      .effort {
+        display: inline-flex;
+        align-items: center;
+        background: var(--ground);
+        border-radius: 999px;
+        padding: 2px;
+      }
+      .effort button {
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        font-size: 15px;
+        position: relative;
+      }
+      .effort button:hover:not(:disabled) {
+        background: var(--panel);
+      }
+      .effort button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      .effort span {
+        min-width: 58px;
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--fg);
+      }
+      .twocol {
+        display: grid;
+        grid-template-columns: 240px minmax(0, 1fr);
+        gap: 24px;
+      }
+      .phone .twocol {
+        grid-template-columns: 1fr;
+      }
+      .plan {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .plan li {
+        display: grid;
+        grid-template-columns: 18px 1fr auto;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--body);
+      }
+      .plan .box {
+        width: 16px;
+        height: 16px;
+        border-radius: 5px;
+        background: var(--panel);
+        margin-top: 1px;
+      }
+      .plan li.done {
+        color: var(--caption);
+      }
+      .plan li.done .box {
+        background: var(--done);
+      }
+      .plan li.now {
+        color: var(--fg);
+      }
+      .plan li.now .box {
+        background: var(--working);
+      }
+      .transcript {
+        display: grid;
+        gap: 12px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--body);
+      }
+      .transcript .tool {
+        font-size: 12px;
+        color: var(--caption);
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .transcript code {
+        font-family: var(--mono);
+        font-size: 12px;
+        background: var(--panel);
+        padding: 1px 5px;
+        border-radius: 5px;
+      }
+      .sub {
+        font-size: 12px;
+        color: var(--caption);
+      }
+
+      /* ---------------- the conversation, with status on top ---------------- */
+      .chat {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        min-width: 0;
+        background: var(--panel);
+        border-radius: 22px;
+        margin: 0 10px 10px;
+        flex: none;
+      }
+      .focus .chat {
+        flex: 1;
+        margin: 10px;
+        animation: rise 0.35s var(--ease) both;
+      }
+      @keyframes rise {
+        from {
+          transform: translateY(16px);
+          opacity: 0.6;
+        }
+      }
+      .phone .chat {
+        margin: 0;
+        border-radius: 22px 22px 0 0;
+      }
+      .phone .focus .chat {
+        border-radius: 36px;
+      }
+      /* docked: one status line, any decision, the latest message, the composer */
+      .device:not(.focus) .thread {
+        flex: none;
+        max-height: 64px;
+        min-height: 0;
+        overflow: hidden;
+        padding-top: 0;
+        cursor: pointer;
+        -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+        mask-image: linear-gradient(to bottom, #000 60%, transparent);
+      }
+      .device:not(.focus) .status {
+        cursor: pointer;
+        padding-bottom: 6px;
+        max-height: 340px;
+      }
+      .eta .toggle {
+        margin-left: auto;
+      }
+      .status {
+        padding: 14px 16px 10px;
+        display: grid;
+        gap: 10px;
+        max-height: 45%;
+        overflow-y: auto;
+        flex: none;
+      }
+      .eta {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .eta b {
+        font-size: 22px;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .eta span {
+        font-size: 12px;
+        color: var(--caption);
+      }
+      .eta .grow {
+        flex: 1;
+      }
+      .progress {
+        display: flex;
+        gap: 2px;
+        height: 6px;
+      }
+      .progress i {
+        flex: 1;
+        border-radius: 3px;
+        background: var(--hairline);
+        transition: background 0.4s var(--ease);
+      }
+      .progress i.done {
+        background: var(--done);
+      }
+      .progress i.working {
+        background: var(--working);
+      }
+      .progress i.waiting {
+        background: var(--amber);
+      }
+      .notice {
+        border-radius: 14px;
+        padding: 12px;
+        background: var(--amber-soft);
+        display: grid;
+        gap: 8px;
+      }
+      .notice.quiet {
+        background: var(--ground);
+      }
+      .notice b {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .notice p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--body);
+        line-height: 1.45;
+      }
+      .notice code {
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .row {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .work {
+        display: grid;
+        gap: 2px;
+      }
+      .work-row {
+        display: grid;
+        grid-template-columns: 10px minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: center;
+        padding: 6px 8px;
+        margin: 0 -8px;
+        border-radius: 10px;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+      }
+      .work-row:hover {
+        background: var(--ground);
+      }
+      .work-row .t {
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .work-row .s {
+        font-size: 12px;
+        color: var(--caption);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .work-row .m {
+        font-size: 12px;
+        color: var(--caption);
+        font-variant-numeric: tabular-nums;
+      }
+      .estimate {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+      }
+      .estimate .btn {
+        background: var(--ground);
+      }
+      .info {
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        border: 0;
+        background: transparent;
+        color: var(--caption);
+        cursor: help;
+        display: grid;
+        place-items: center;
+        position: relative;
+      }
+      .info:hover {
+        background: var(--ground);
+        color: var(--fg);
+      }
+      .info[data-tip]:hover::after {
+        white-space: normal;
+        width: 220px;
+        left: auto;
+        right: 0;
+        transform: none;
+        line-height: 1.4;
+      }
+      .thread {
+        flex: 1;
+        overflow-y: auto;
+        padding: 6px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        min-height: 60px;
+      }
+      .focus .thread {
+        max-width: 760px;
+        width: 100%;
+        margin: 0 auto;
+        padding-top: 70px;
+      }
+      .msg {
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--body);
+        max-width: 92%;
+      }
+      .msg.you {
+        align-self: flex-end;
+        background: var(--ground);
+        color: var(--fg);
+        padding: 7px 11px;
+        border-radius: 14px 14px 4px 14px;
+      }
+      .msg.event {
+        font-size: 12px;
+        color: var(--caption);
+      }
+      .msg code {
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .msg ul {
+        margin: 4px 0 0;
+        padding-left: 18px;
+      }
+      .composer {
+        padding: 8px 10px 10px;
+        display: grid;
+        gap: 6px;
+      }
+      .focus .composer {
+        max-width: 780px;
+        width: 100%;
+        margin: 0 auto;
+      }
+      .chips {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .chips button {
+        font-size: 12px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 0;
+        background: var(--ground);
+        color: var(--body);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .chips button:hover {
+        color: var(--fg);
+        box-shadow: 0 2px 6px -2px var(--shadow);
+      }
+      .input {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        background: var(--ground);
+        border-radius: 999px;
+        padding: 4px 4px 4px 14px;
+      }
+      .input input {
+        flex: 1;
+        border: 0;
+        background: transparent;
+        outline: none;
+        font-size: 14px;
+        min-width: 0;
+      }
+      .send {
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        border: 0;
+        background: var(--fg);
+        color: var(--ground);
+        cursor: pointer;
+        font-size: 15px;
+      }
+
+      /* the floor, small, while the conversation has the screen */
+      .mini {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 300px;
+        background: var(--ground);
+        border-radius: 18px;
+        box-shadow:
+          0 0 0 1px var(--hairline),
+          0 18px 40px -20px rgba(20, 18, 13, 0.4);
+        padding: 10px 12px;
+        display: none;
+        gap: 4px;
+        cursor: pointer;
+        z-index: 15;
+        animation: fade 0.3s var(--ease) both;
+      }
+      .focus .mini {
+        display: grid;
+      }
+      .phone .mini {
+        left: 12px;
+        width: auto;
+      }
+      .mini:hover {
+        box-shadow:
+          0 0 0 1px var(--hairline),
+          0 22px 44px -20px rgba(20, 18, 13, 0.5);
+      }
+      .mini .t {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--caption);
+      }
+      .mini .t b {
+        color: var(--fg);
+        font-size: 13px;
+      }
+
+      /* sheets for edits */
+      .sheet {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 360px;
+        background: var(--ground);
+        box-shadow: -24px 0 40px -30px rgba(20, 18, 13, 0.4);
+        transform: translateX(100%);
+        visibility: hidden;
+        transition:
+          transform 0.35s var(--ease),
+          visibility 0s linear 0.35s;
+        padding: 20px;
+        overflow: auto;
+        z-index: 20;
+        display: grid;
+        gap: 14px;
+        align-content: start;
+      }
+      .sheet.open {
+        transform: none;
+        visibility: visible;
+        transition: transform 0.35s var(--ease);
+      }
+      .phone .sheet {
+        top: auto;
+        left: 0;
+        width: 100%;
+        max-height: 80%;
+        border-radius: 24px 24px 0 0;
+        transform: translateY(100%);
+      }
+      .phone .sheet.open {
+        transform: none;
+      }
+      .sheet .top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .sheet h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .icon-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        color: var(--caption);
+        flex: none;
+        display: grid;
+        place-items: center;
+        position: relative;
+      }
+      .icon-btn:hover {
+        background: var(--panel);
+        color: var(--fg);
+      }
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+      .field label {
+        font-size: 12px;
+        color: var(--caption);
+      }
+      .field input,
+      .field textarea,
+      .field select {
+        font: inherit;
+        font-size: 14px;
+        color: var(--fg);
+        background: var(--panel);
+        border: 0;
+        border-radius: 10px;
+        padding: 9px 11px;
+        outline: none;
+      }
+      .field textarea {
+        min-height: 84px;
+        resize: vertical;
+      }
+      .field :focus {
+        box-shadow: 0 0 0 2px var(--fg);
+      }
+      .list {
+        display: grid;
+        gap: 2px;
+      }
+      .list button {
+        display: grid;
+        grid-template-columns: 10px minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        text-align: left;
+        border: 0;
+        background: transparent;
+        padding: 9px 10px;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      .list button:hover {
+        background: var(--panel);
+      }
+      .list .t {
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .list .s {
+        font-size: 12px;
+        color: var(--caption);
+      }
+      @media (max-width: 1000px) {
+        .frame:not(.phone) .floor-body {
+          grid-template-columns: 200px minmax(0, 1fr);
+        }
+      }
+      .notes {
+        max-width: 1000px;
+        margin: 0 auto 60px;
+        padding: 0 16px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--body);
+      }
+      .notes summary {
+        cursor: pointer;
+        color: var(--caption);
+      }
+      .notes th,
+      .notes td {
+        text-align: left;
+        padding: 4px 16px 4px 0;
+        vertical-align: top;
+      }
+      .boot {
+        position: absolute;
+        inset: 0;
+        background: var(--ground);
+        display: none;
+        place-content: center;
+        justify-items: center;
+        gap: 6px;
+        z-index: 50;
+      }
+      .boot.on {
+        display: grid;
+      }
+      .boot.out {
+        animation: bootout 0.35s var(--ease) both;
+      }
+      @keyframes bootout {
+        to {
+          opacity: 0;
+        }
+      }
+      .boot-t {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .boot g {
+        animation: drop 0.6s var(--ease) both;
+      }
+      .boot .b3 {
+        animation-delay: 0.05s;
+      }
+      .boot .b2 {
+        animation-delay: 0.3s;
+      }
+      .boot .b1 {
+        animation-delay: 0.55s;
+      }
+      /* the host connection is down: the floor shows what it last knew */
+      .offline .floor {
+        filter: grayscale(0.7);
+        opacity: 0.55;
+        transition:
+          filter 0.4s var(--ease),
+          opacity 0.4s var(--ease);
+      }
+      details.brief {
+        margin-top: 4px;
+      }
+      details.brief summary {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        font-size: 12px;
+        color: var(--caption);
+        cursor: pointer;
+        list-style: none;
+        padding: 3px 10px 3px 8px;
+        border-radius: 999px;
+      }
+      details.brief summary::before {
+        content: "›";
+        font-size: 14px;
+        transition: transform 0.2s var(--ease);
+      }
+      details.brief[open] summary::before {
+        transform: rotate(90deg);
+      }
+      details.brief summary:hover {
+        background: var(--panel);
+        color: var(--fg);
+      }
+      .brief-body {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 10px 20px;
+        padding: 10px 10px 4px;
+        max-width: 860px;
+        font-size: 13px;
+        color: var(--body);
+        animation: fade 0.25s var(--ease) both;
+      }
+      .brief-body b {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--caption);
+        font-weight: 600;
+      }
+      .brief-body p,
+      .brief-body ul {
+        margin: 3px 0 0;
+        line-height: 1.45;
+      }
+      .brief-body ul {
+        padding-left: 16px;
+      }
+      .fold {
+        align-self: flex-start;
+        font-size: 12px;
+        color: var(--caption);
+        background: var(--ground);
+        border: 0;
+        border-radius: 999px;
+        padding: 5px 11px;
+        cursor: pointer;
+      }
+      .fold:hover {
+        color: var(--fg);
+      }
+      .planmsg {
+        opacity: 0.8;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="proto" role="toolbar" aria-label="Prototype controls">
+      <span class="seg" aria-label="Phase">
+        <button data-phase="forming" aria-pressed="false">Forming</button>
+        <button data-phase="proposal" aria-pressed="false">Proposal</button>
+        <button data-phase="running" aria-pressed="true">Running</button>
+        <button data-phase="done" aria-pressed="false">Done</button>
+      </span>
+      <span class="seg" aria-label="Team size">
+        <button data-size="2" aria-pressed="false">2</button>
+        <button data-size="5" aria-pressed="false">5</button>
+        <button data-size="12" aria-pressed="true">12</button>
+        <button data-size="25" aria-pressed="false">25 stations</button>
+      </span>
+      <span class="seg" aria-label="When a model fails">
+        <button data-fail="auth" aria-pressed="true">Sign-in fails</button>
+        <button data-fail="quota" aria-pressed="false">Quota runs out</button>
+        <button data-fail="offline" aria-pressed="false">Provider offline</button>
+        <button data-fail="network" aria-pressed="false">Connection drops</button>
+        <button data-fail="stuck" aria-pressed="false">No other model</button>
+        <button data-fail="off" aria-pressed="false">Nothing</button>
+      </span>
+      <span class="seg">
+        <button id="reopen" data-tip="Close the app, let the Factory work, open it again">
+          Close and reopen
+        </button>
+      </span>
+      <span class="seg" aria-label="Theme">
+        <button data-theme-btn="light" aria-pressed="true">Light</button>
+        <button data-theme-btn="dark" aria-pressed="false">Dark</button>
+      </span>
+      <span class="seg" aria-label="Device">
+        <button data-device="desktop" aria-pressed="true">Desktop</button>
+        <button data-device="phone" aria-pressed="false">Phone</button>
+      </span>
+    </div>
+
+    <div class="frame" id="frame">
+      <div class="device" id="device">
+        <section class="floor" id="floor"></section>
+        <aside class="chat" aria-label="Conversation">
+          <div class="mini" id="mini" title="Back to the Floor"></div>
+          <div class="status" id="status"></div>
+          <div class="thread" id="thread" aria-live="polite"></div>
+          <form class="composer" id="composer">
+            <div class="chips" id="chips"></div>
+            <div class="input">
+              <input id="say" placeholder="Steer the floor…" autocomplete="off" /><button
+                class="send"
+                aria-label="Send"
+              >
+                ↑
+              </button>
+            </div>
+          </form>
+        </aside>
+        <aside class="sheet" id="sheet"></aside>
+        <div class="boot" id="boot" aria-live="polite">
+          <svg width="120" height="110" viewBox="-60 -60 120 110" aria-hidden="true">
+            <g class="b3">
+              <rect
+                x="-30"
+                y="-30"
+                width="60"
+                height="60"
+                rx="12"
+                transform="translate(0 18) scale(1 0.5) rotate(45)"
+                fill="var(--off-deep)"
+              />
+              <rect
+                x="-30"
+                y="-30"
+                width="60"
+                height="60"
+                rx="12"
+                transform="translate(0 10) scale(1 0.5) rotate(45)"
+                fill="var(--off)"
+              />
+            </g>
+            <g class="b2">
+              <rect
+                x="-30"
+                y="-30"
+                width="60"
+                height="60"
+                rx="12"
+                transform="translate(0 0) scale(1 0.5) rotate(45)"
+                fill="#4677C8"
+              />
+              <rect
+                x="-30"
+                y="-30"
+                width="60"
+                height="60"
+                rx="12"
+                transform="translate(0 -8) scale(1 0.5) rotate(45)"
+                fill="#5C8FE0"
+              />
+            </g>
+            <g class="b1">
+              <rect
+                x="-30"
+                y="-30"
+                width="60"
+                height="60"
+                rx="12"
+                transform="translate(0 -18) scale(1 0.5) rotate(45)"
+                fill="#DDB013"
+              />
+              <rect
+                x="-30"
+                y="-30"
+                width="60"
+                height="60"
+                rx="12"
+                transform="translate(0 -26) scale(1 0.5) rotate(45)"
+                fill="#F5C518"
+              />
+            </g>
+          </svg>
+          <div class="boot-t">Opening the Floor</div>
+          <div class="sub" id="bootLine">Reading what the Factory did</div>
+        </div>
+      </div>
+    </div>
+
+    <details class="notes">
+      <summary>How the pieces fit</summary>
+      <table>
+        <tr>
+          <th>Time</th>
+          <td>
+            The stack. Each step is a slab as thick as its estimate, built up from 01. Done slabs
+            are blue, the step at work is green and slides out, what is left is a ghost. The time
+            left sits on top.
+          </td>
+        </tr>
+        <tr>
+          <th>Status and plan</th>
+          <td>
+            The ribbon. It rises from 01. Under each step: who is on it and how far through their
+            plan they are. Pointing at a step lights it in both.
+          </td>
+        </tr>
+        <tr>
+          <th>Stations</th>
+          <td>
+            Any tile, slab or name opens that station: its controls (model, effort, diagnostics),
+            its plan and its own conversation.
+          </td>
+        </tr>
+        <tr>
+          <th>Conversation</th>
+          <td>
+            Docked under the floor so nothing covers it: one status line, any decision, the latest
+            message and the composer. Clicking it or typing opens it to the full screen and the
+            floor becomes a mini map; the mini map or Show the Floor brings it back.
+          </td>
+        </tr>
+        <tr>
+          <th>When things break</th>
+          <td>
+            Sign-in fails or quota runs out: the station moves to another model and says so in one
+            line. A provider stops answering: the station waits two minutes for it, then moves (or
+            Move now). The connection drops: the floor greys and holds what it last knew while the
+            Factory keeps working, then catches up. Only when no other model can take the station
+            does it ask: Retry, Stop, Run diagnostics.
+          </td>
+        </tr>
+        <tr>
+          <th>Reopening</th>
+          <td>
+            The stack boots, the floor assembles slab by slab, then everything that changed while
+            the app was closed replays in order and the conversation says what happened.
+          </td>
+        </tr>
+        <tr>
+          <th>No overlap</th>
+          <td>
+            Ribbon labels own their slot. Stack labels are laid out after the slabs: each row keeps
+            its distance from the next and its leader line bends to reach it.
+          </td>
+        </tr>
+      </table>
+    </details>
+
+    <script>
+      /* ============================ teams ============================ */
+      const PROVIDERS = [
+        "Codex · gpt-6-luna",
+        "Pi · MiniMax-M3.1-Flash",
+        "Goose · GLM-5.3-Flash",
+        "OpenCode · Muse",
+        "Pi · GLM-5.3-Flash",
+      ];
+      const EFFORTS = ["Low", "Medium", "High", "Max"];
+      const EFFORT_TIME = { Low: 0.7, Medium: 1, High: 1.4, Max: 1.9 };
+      const NAMES = [
+        "Julie",
+        "Kent",
+        "Martin",
+        "Ana",
+        "Peter",
+        "Lisa",
+        "Jakob",
+        "Dana",
+        "Ravi",
+        "Mei",
+        "Omar",
+        "Sofia",
+        "Tom",
+        "Ines",
+        "Leo",
+        "Nora",
+        "Ivan",
+        "Zoe",
+        "Hugo",
+        "Ada",
+        "Ben",
+        "Cleo",
+        "Max",
+        "Rosa",
+        "Yuki",
+      ];
+      const st = (id, role, group, deps, goal, plan, i) => ({
+        id,
+        role,
+        group,
+        deps,
+        goal,
+        plan,
+        name: NAMES[i % NAMES.length],
+        provider: PROVIDERS[i % PROVIDERS.length],
+        pace: 1 + (i % 3),
+        effort: "Medium",
+      });
+      function shaped(goal, kicker, shape) {
+        const out = [];
+        let prev = [];
+        let i = 0;
+        for (const [group, role, count, plan] of shape) {
+          const step = [];
+          for (let k = 0; k < count; k++)
+            step.push(
+              st(
+                `${role.toLowerCase().replace(/\W+/g, "-")}-${k + 1}`,
+                count > 1 ? `${role} ${k + 1}` : role,
+                group,
+                prev.map((p) => p.id),
+                `${role}: own one slice of the work and hand it on.`,
+                plan ?? ["Read the handoff", "Do the slice", "Check it", "Hand it on"],
+                i++,
+              ),
+            );
+          out.push(...step);
+          prev = step;
+        }
+        return { goal, kicker, stations: out };
+      }
+      const TEAMS = {
+        2: {
+          goal: "Verify GET /version returns the app version",
+          kicker: "Pull request · Add GET /version (#1)",
+          stations: [
+            st(
+              "maker",
+              "Maker",
+              null,
+              [],
+              "Confirm the route and add a repeatable run check.",
+              ["Read the diff", "Add the run check", "Run it"],
+              1,
+            ),
+            st(
+              "checker",
+              "Checker",
+              null,
+              ["maker"],
+              "Independently re-run the checks and confirm the diff stays small.",
+              ["Re-run the checks", "Probe neighbours", "Write the verdict"],
+              5,
+            ),
+          ],
+        },
+        5: {
+          goal: "Migrate authentication from API keys to per-user sessions",
+          kicker: "Factory · auth-sessions",
+          stations: [
+            st(
+              "scope",
+              "Scope",
+              "Scope",
+              [],
+              "Split the migration into two non-overlapping modules with a cutover order.",
+              ["Read the auth modules", "Name the write scopes", "Write the cutover order"],
+              0,
+            ),
+            st(
+              "sessions",
+              "Maker · sessions",
+              "Build",
+              ["scope"],
+              "Build the session store, sign-in path and middleware.",
+              ["Session store", "Sign-in path", "Middleware", "Round-trip tests"],
+              1,
+            ),
+            st(
+              "keys",
+              "Maker · keys",
+              "Build",
+              ["scope"],
+              "Keep existing API keys working for one release.",
+              ["Key lookup shim", "Deprecation header", "Old-key tests"],
+              2,
+            ),
+            st(
+              "assemble",
+              "Assemble",
+              "Assemble",
+              ["sessions", "keys"],
+              "Assemble both modules and run the combined suite.",
+              ["Merge branches", "Shared interface", "Combined suite"],
+              4,
+            ),
+            st(
+              "prove",
+              "Checker",
+              "Prove",
+              ["assemble"],
+              "Verify end to end, including that an old key still authenticates.",
+              ["Run the suite", "Sign in with a session", "Old key still works", "Verdict"],
+              5,
+            ),
+          ],
+        },
+        12: shaped(
+          "Ship the booking flow: search, checkout and receipts",
+          "Factory · booking-flow",
+          [
+            [
+              "Discovery",
+              "Discovery",
+              1,
+              ["Read the goal", "List the journeys", "Write the brief"],
+            ],
+            ["Screens", "Designer", 2],
+            ["Make", "Maker", 4],
+            ["Wire-up", "Integrator", 1],
+            ["Prove", "Checker", 3],
+            ["Write-up", "Writer", 1, ["Read the result", "Write the guide"]],
+          ],
+        ),
+        25: shaped(
+          "Rebuild the partner portal on the new design system",
+          "Factory · partner-portal",
+          [
+            [
+              "Discovery",
+              "Discovery",
+              1,
+              ["Read the goal", "List the journeys", "Write the brief"],
+            ],
+            [null, "Researcher", 2],
+            ["Look & feel", "Designer", 2],
+            [null, "Architect", 1],
+            ["Make", "Maker", 8],
+            ["Join", "Integrator", 2],
+            ["Prove", "Checker", 6],
+            ["Docs", "Writer", 2],
+            ["Hand over", "Release", 1, ["Package", "Release notes"]],
+          ],
+        ),
+      };
+      const PALETTE = [
+        ["#F5C518", "#DDB013", "#C29A0C", "#14120D"],
+        ["#F59A4B", "#E07F2C", "#C46A1E", "#14120D"],
+        ["#E8737F", "#D35A67", "#B84A56", "#FFFFFF"],
+        ["#8B74D6", "#7560C0", "#6150A6", "#FFFFFF"],
+        ["#5C8FE0", "#4677C8", "#3A63AB", "#FFFFFF"],
+        ["#5FA8A4", "#4C918D", "#3E7975", "#FFFFFF"],
+        ["#8BC26E", "#73AA57", "#5E9046", "#14120D"],
+      ];
+      const OFF = ["var(--off)", "var(--off-side)", "var(--off-deep)", "var(--caption)"];
+      const STATUS = {
+        done: ["#5C8FE0", "#4677C8", "#3A63AB", "#FFFFFF"],
+        working: ["#5DB37E", "#479A67", "#3A8156", "#FFFFFF"],
+        waiting: ["#F59E0B", "#DB8A07", "#B87405", "#14120D"],
+        pending: OFF,
+      };
+      const WORD = { pending: "Queued", working: "Working", waiting: "Needs you", done: "Done" };
+      const ICON = {
+        play: `<svg class="i" viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg>`,
+        stop: `<svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`,
+        pulse: `<svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>`,
+        info: `<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`,
+        back: `<svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>`,
+        close: `<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+        clock: `<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+        file: `<svg class="i" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>`,
+        chip: `<svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>`,
+        gauge: `<svg class="i" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg>`,
+        collapse: `<svg class="i" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>`,
+        expand: `<svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>`,
+        restart: `<svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>`,
+      };
+
+      /* the planning conversation that shaped the team; folded once the floor exists */
+      const PLANNING = [
+        ["you", "Build the booking flow: search, checkout and receipts"],
+        ["factory", "Who books: guests on their phones, or staff at a desk?"],
+        ["you", "Guests, on phones mostly"],
+        ["factory", "Should checkout take real payments now, or a test provider?"],
+        ["you", "Test provider is fine"],
+        [
+          "factory",
+          "Got it. I'll assume **email receipts**, **one currency**, and **no accounts** yet. Say if any of that is wrong.",
+        ],
+      ];
+      function steps(stations) {
+        const level = {};
+        const byId = Object.fromEntries(stations.map((s) => [s.id, s]));
+        const deps = (s) => s.deps.filter((d) => byId[d]);
+        const depth = (s) =>
+          level[s.id] ??
+          (level[s.id] = deps(s).length ? 1 + Math.max(...deps(s).map((d) => depth(byId[d]))) : 0);
+        stations.forEach(depth);
+        const out = [];
+        for (const s of stations) (out[level[s.id]] ??= []).push(s);
+        return out.filter(Boolean);
+      }
+      function stepTitle(ids) {
+        const groups = new Set(ids.map((s) => s.group || ""));
+        if (groups.size === 1 && ids[0].group) return ids[0].group;
+        if (ids.length === 1) return ids[0].role;
+        const roles = new Set(ids.map((s) => s.role.replace(/\s+\d+$/, "")));
+        return roles.size === 1 ? [...roles][0] : `${ids.length} stations`;
+      }
+      function laneColours(all) {
+        const seen = [];
+        return all.map((ids) => {
+          const key = stepTitle(ids);
+          if (!seen.includes(key)) seen.push(key);
+          return PALETTE[seen.indexOf(key) % PALETTE.length];
+        });
+      }
+
+      /* ============================ state ============================ */
+      const S = {
+        size: 12,
+        phase: "running",
+        fail: "auth",
+        status: {},
+        planAt: {},
+        sheet: null,
+        view: null,
+        ask: null,
+        asked: false,
+        timer: null,
+        formed: 0,
+        team: null,
+        entered: 0,
+        chat: [],
+        pauseAfter: null,
+        elapsed: 0,
+        hot: null,
+        focus: false,
+        incident: null,
+        healed: false,
+        ticks: 0,
+      };
+      const $ = (id) => document.getElementById(id);
+      const phone = () => $("frame").classList.contains("phone");
+      const num = (i) => String(i + 1).padStart(2, "0");
+      const live = () => S.phase === "running" || S.phase === "done";
+      function freshTeam() {
+        S.team = structuredClone(TEAMS[S.size]);
+        resetStatus();
+      }
+      function resetStatus() {
+        for (const s of S.team.stations) ((S.status[s.id] = "pending"), (S.planAt[s.id] = 0));
+        S.ask = null;
+        S.asked = false;
+        S.pauseAfter = null;
+        S.elapsed = 0;
+        S.incident = null;
+        S.healed = false;
+        document.getElementById("device")?.classList.remove("offline");
+      }
+      function stop() {
+        clearInterval(S.timer);
+        S.timer = null;
+      }
+      function run() {
+        if (!S.timer) S.timer = setInterval(tick, 700);
+      }
+      function say(who, text, plan = false) {
+        S.chat.push({ who, text, plan });
+        if (S.chat.length > 60) S.chat.shift();
+      }
+      function setPhase(phase) {
+        stop();
+        S.phase = phase;
+        S.sheet = null;
+        S.view = null;
+        document
+          .querySelectorAll("[data-phase]")
+          .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.phase === phase)));
+        if (phase === "forming") {
+          freshTeam();
+          S.chat = [];
+          threadLen = -1;
+          S.formed = 0;
+          S.entered = 0;
+          for (const [who, text] of PLANNING) say(who, text, true);
+          S.timer = setInterval(
+            () => {
+              S.formed++;
+              render();
+              if (S.formed >= S.team.stations.length) {
+                stop();
+                setTimeout(() => S.phase === "forming" && setPhase("proposal"), 900);
+              }
+            },
+            Math.max(120, 1500 / S.team.stations.length),
+          );
+        } else if (phase === "proposal") {
+          resetStatus();
+          if (!S.chat.some((m) => m.plan)) for (const [who, text] of PLANNING) say(who, text, true);
+          say(
+            "factory",
+            `Here's the team I'd use: **${S.team.stations.length} stations in ${steps(S.team.stations).length} steps**, about **${totalFresh()} min**. Change anything on the floor, or tell me here.`,
+          );
+        } else if (phase === "running") {
+          if (!S.chat.some((m) => m.plan)) for (const [who, text] of PLANNING) say(who, text, true);
+          if (Object.values(S.status).every((x) => x === "done")) resetStatus();
+          say("event", "Started.");
+          run();
+        } else if (phase === "done") {
+          if (!S.elapsed) S.elapsed = totalFresh();
+          for (const s of S.team.stations)
+            ((S.status[s.id] = "done"), (S.planAt[s.id] = s.plan.length));
+          S.ask = null;
+          S.incident = null;
+          say(
+            "factory",
+            `**Delivered.** ${S.team.stations.length} of ${S.team.stations.length} stations in about ${Math.max(1, S.elapsed || totalFresh())} min.\n- Every step passed its checks\n- Nothing outside the brief is open\n\nThe result is ready to open, or I can open a pull request.`,
+          );
+        }
+        render();
+      }
+
+      /* one tick = one minute of simulated work */
+      function tick() {
+        if (S.incident?.kind === "network" && --S.incident.left <= 0) {
+          const snap = S.incident.snap;
+          S.incident = { kind: "reconnected", left: 6 };
+          replay(
+            snap,
+            (n) =>
+              `Back online. Caught up with **${n} change${n === 1 ? "" : "s"}** the Factory made while this view was away; nothing was lost.`,
+          );
+          return;
+        }
+        if (S.incident?.kind === "network" && S.incident.left % 2 === 0) S.incident.attempt++;
+        if (S.ask || S.incident?.kind === "stuck") return;
+        const all = steps(S.team.stations);
+        const cur = all.find((ids) => ids.some((s) => S.status[s.id] !== "done"));
+        if (!cur) return setPhase("done");
+        const index = all.indexOf(cur);
+        S.elapsed++;
+        S.ticks++;
+        if (S.incident?.kind === "offline") {
+          S.incident.waited++;
+          if (--S.incident.left <= 0) {
+            const s = S.team.stations.find((x) => x.id === S.incident.station);
+            say("event", `${S.incident.provider.split(" · ")[0]} is back · ${s.name} continues`);
+            S.incident = {
+              kind: "returned",
+              station: s.id,
+              provider: S.incident.provider,
+              left: 5,
+            };
+          }
+        } else if (
+          (S.incident?.kind === "returned" || S.incident?.kind === "reconnected") &&
+          --S.incident.left <= 0
+        ) {
+          S.incident = null;
+        }
+        if (S.incident?.kind === "healing") {
+          if (--S.incident.left <= 0) {
+            const s = S.team.stations.find((x) => x.id === S.incident.station);
+            s.provider = S.incident.to;
+            say("event", `${s.name} continues on ${S.incident.to}`);
+            S.incident = { ...S.incident, kind: "healed", left: 6 };
+          }
+          return render();
+        }
+        if (S.incident?.kind === "healed" && --S.incident.left <= 0) S.incident = null;
+        if (cur.every((s) => S.status[s.id] === "pending")) {
+          cur.forEach((s) => (S.status[s.id] = "working"));
+          say(
+            "event",
+            `${num(index)} ${stepTitle(cur)} started${cur.length > 1 ? ` · ${cur.length} in parallel` : ""}`,
+          );
+          scrollToStep(index);
+          // one thing goes wrong once, at the first step (the connection drops at the second)
+          if (!S.healed && S.fail !== "off" && index === (S.fail === "network" ? 1 : 0)) {
+            S.healed = true;
+            const s = cur[0];
+            const vendor = s.provider.split(" · ")[0];
+            const to = PROVIDERS.find((p) => !p.startsWith(vendor));
+            if (S.fail === "auth" || S.fail === "quota") {
+              const reason = S.fail === "auth" ? "sign-in failed" : "its usage limit was reached";
+              S.incident = {
+                kind: "healing",
+                station: s.id,
+                from: s.provider,
+                to,
+                reason,
+                left: 2,
+              };
+              say(
+                "factory",
+                S.fail === "auth"
+                  ? `**${s.name}**'s model failed to sign in (\`401\` from ${s.provider}). Moving ${s.name} to **${to}** and continuing from the same plan step.`
+                  : `**${s.provider}** reached its usage limit; it resets at 16:00. Moving **${s.name}** to **${to}**; the station keeps its plan.`,
+              );
+            } else if (S.fail === "offline") {
+              S.incident = {
+                kind: "offline",
+                station: s.id,
+                provider: s.provider,
+                to,
+                left: 4,
+                waited: 0,
+              };
+              say(
+                "factory",
+                `**${vendor}** stopped answering. ${s.name} waits up to 2 min for it to come back, then moves to **${to}**.`,
+              );
+            } else if (S.fail === "network") {
+              S.incident = { kind: "network", left: 6, attempt: 1, snap: snapshot() };
+              $("device").classList.add("offline");
+            } else {
+              S.incident = { kind: "stuck", station: s.id };
+              say(
+                "factory",
+                `**${stepTitle(cur)}** is waiting for a provider. ${s.provider} failed to sign in and no other signed-in model can take this station.`,
+              );
+            }
+          }
+        } else {
+          for (const s of cur) {
+            if (S.status[s.id] !== "working" || isStuck(s)) continue;
+            if (S.ticks % s.pace !== 0) continue;
+            if (S.planAt[s.id] < s.plan.length - 1) S.planAt[s.id]++;
+            else ((S.status[s.id] = "done"), (S.planAt[s.id] = s.plan.length));
+          }
+          if (!S.asked && cur.length > 1 && S.planAt[cur[1].id] >= 1) {
+            S.asked = true;
+            S.status[cur[1].id] = "waiting";
+            S.ask = { station: cur[1].id, command: `npm test -- ${cur[1].id}` };
+            say(
+              "factory",
+              `**${cur[1].name}** wants to run \`npm test -- ${cur[1].id}\`. Allow it?`,
+            );
+          }
+          if (cur.every((s) => S.status[s.id] === "done")) {
+            say("event", `${num(index)} ${stepTitle(cur)} done`);
+            if (all[index + 1])
+              S.packet = {
+                from: index,
+                to: index + 1,
+                t: performance.now(),
+                what: `${stepTitle(cur).toLowerCase()} handoff`,
+              };
+            if (S.pauseAfter === index) {
+              stop();
+              S.pauseAfter = null;
+              say(
+                "factory",
+                `Paused after **${num(index)} ${stepTitle(cur)}**. Say *continue* when you're ready.`,
+              );
+            }
+          }
+        }
+        render();
+      }
+
+      /* ============================ time ============================ */
+      const minutesPerItem = (s) => s.pace * EFFORT_TIME[s.effort];
+      const left = (s) =>
+        S.status[s.id] === "done" ? 0 : (s.plan.length - S.planAt[s.id]) * minutesPerItem(s);
+      const stepFull = (ids) => Math.max(...ids.map((s) => s.plan.length * minutesPerItem(s)));
+      const stepLeft = (ids) => Math.max(0, ...ids.map(left));
+      const totalLeft = () => steps(S.team.stations).reduce((n, ids) => n + stepLeft(ids), 0);
+      const totalFresh = () =>
+        Math.round(steps(S.team.stations).reduce((n, ids) => n + stepFull(ids), 0));
+      const mins = (m) => Math.max(1, Math.round(m));
+
+      /* ============================ drawing ============================ */
+      const half = (z) => (z.s / 2 - z.r) * Math.SQRT2 + z.r;
+      function face(z, fill, dy, extra = "") {
+        return `<rect x="${-z.s / 2}" y="${-z.s / 2}" width="${z.s}" height="${z.s}" rx="${z.r}" transform="translate(0 ${dy}) scale(1 0.5) rotate(45)" fill="${fill}" ${extra}/>`;
+      }
+      function slab(z, c) {
+        const A = half(z);
+        return `${face(z, c[2], z.d)}<rect x="${-A}" y="0" width="${2 * A}" height="${z.d}" fill="${c[2]}"/>
+          <g clip-path="url(#lh)">${face(z, c[1], z.d)}<rect x="${-A}" y="0" width="${A}" height="${z.d}" fill="${c[1]}"/></g>${face(z, c[0], 0)}`;
+      }
+      const glow = (z, c) =>
+        face(
+          z,
+          c[0],
+          -2,
+          `class="glow" style="animation-delay:-${Math.round(performance.now() % 1400)}ms"`,
+        );
+      const DEFS = `<defs><clipPath id="lh" clipPathUnits="userSpaceOnUse"><rect x="-400" y="-400" width="400" height="800"/></clipPath></defs>`;
+      /** Why a station cannot move right now, in a few words, or null. */
+      function blockedLabel(s) {
+        const inc = S.incident;
+        if (!inc || inc.station !== s.id) return null;
+        if (inc.kind === "stuck") return "Waiting for a model";
+        if (inc.kind === "offline") return `Waiting for ${inc.provider.split(" · ")[0]}`;
+        return null;
+      }
+      function isStuck(s) {
+        return blockedLabel(s) !== null;
+      }
+      function stepStatus(ids) {
+        const ss = ids.map((s) => S.status[s.id]);
+        if (ss.includes("waiting") || ids.some(isStuck)) return "waiting";
+        if (ss.includes("working")) return "working";
+        if (ss.length && ss.every((x) => x === "done")) return "done";
+        return "pending";
+      }
+      function colours(all) {
+        const lane = laneColours(all);
+        return all.map((ids, i) => (live() ? STATUS[stepStatus(ids)] : lane[i]));
+      }
+
+      /* ---------------- the stack: time ---------------- */
+      function drawStack(el, all) {
+        const ph = phone();
+        const z0 = ph ? { s: 74, r: 9 } : { s: 104, r: 12 };
+        const A = half(z0);
+        const total = all.reduce((n, ids) => n + stepFull(ids), 0) || 1;
+        const k = Math.min(4.2, (ph ? 150 : 330) / total);
+        const gap = 3;
+        const cx = (ph ? 12 : 18) + A;
+        const W = ph ? 366 : Math.max(190, el.parentElement?.clientWidth ?? 250);
+        // slabs from the base up, each as thick as its estimate
+        const slabs = [];
+        let bottom = 0;
+        all.forEach((ids, i) => {
+          const d = Math.max(6, Math.round(stepFull(ids) * k));
+          slabs.push({ i, d, y: -(bottom + d) });
+          bottom += d + gap;
+        });
+        const top = A / 2 + 30;
+        const height = top + bottom + A / 2 + 24;
+        for (const sl of slabs) sl.y += top + bottom;
+        // label rows: wanted at the slab's face, then kept 22px apart from the base up
+        const labelX = cx + A + 18;
+        const rows = slabs.map((sl) => ({ i: sl.i, want: sl.y + 0.225 * A + sl.d / 2 }));
+        let floorY = Infinity;
+        for (const r of rows) {
+          r.y = Math.min(r.want, floorY - 22);
+          floorY = r.y;
+        }
+        const shift = Math.max(0, 12 - Math.min(Infinity, ...rows.map((r) => r.y)));
+        const cols = colours(all);
+        let svg = `<svg width="${W}" height="${height + shift}" viewBox="0 0 ${W} ${height + shift}">${DEFS}<g transform="translate(0 ${shift})">`;
+        if (slabs[0])
+          svg += `<ellipse cx="${cx + 8}" cy="${slabs[0].y + slabs[0].d + 10}" rx="${A + 10}" ry="${(A + 10) / 2.2}" fill="var(--floor)"/>`;
+        rows.forEach((r) => {
+          const x0 = cx + A * 0.55;
+          svg += `<polyline points="${x0},${r.want} ${labelX - 22},${r.want} ${labelX - 8},${r.y} ${labelX - 4},${r.y}" fill="none" stroke="var(--hairline)" stroke-width="1"/>`;
+        });
+        for (const sl of slabs) {
+          const ids = all[sl.i];
+          const status = stepStatus(ids);
+          const z = { ...z0, d: sl.d };
+          const out = live() && (status === "working" || status === "waiting") ? 12 : 0;
+          const ghost = live() && status === "pending" ? ` opacity="0.5"` : "";
+          const enter = (S.phase === "forming" || S.assembling) && sl.i >= S.entered ? "enter" : "";
+          const delay = S.assembling ? ` style="animation-delay:${sl.i * 110}ms"` : "";
+          let shape = slab(z, cols[sl.i]);
+          if (out) shape = glow(z, cols[sl.i]) + shape;
+          if (sl.d >= 12)
+            shape += `<text transform="matrix(1 0.5 0 1 ${-A * 0.78} ${0.11 * A + sl.d * 0.5 + 4})" font-size="${Math.min(13, sl.d - 2)}" font-weight="800" fill="${cols[sl.i][3]}" font-family="system-ui, sans-serif">${num(sl.i)}</text>`;
+          svg += `<g class="hit stackhit ${S.hot === sl.i ? "hot" : ""}" data-step="${sl.i}" transform="translate(${cx + out} ${sl.y})"${ghost}><g class="${enter}"${delay}><g class="lift">${shape}</g></g><title>${num(sl.i)} ${stepTitle(ids)} · ${mins(stepFull(ids))} min</title></g>`;
+        }
+        svg += `</g></svg>`;
+        const labels = rows
+          .map((r) => {
+            const ids = all[r.i];
+            const status = stepStatus(ids);
+            const word =
+              !live() || status === "pending"
+                ? `${mins(stepFull(ids))} min`
+                : status === "done"
+                  ? "Done"
+                  : `${mins(stepLeft(ids))} min left`;
+            return `<button class="lab-head label" data-step-open="${r.i}" style="left:${labelX}px;top:${r.y - 8 + shift}px;width:${W - labelX - 4}px;height:18px;align-items:center;display:flex"><span class="lab-num">${num(r.i)}</span><span class="state ${live() ? status : ""}" style="margin-left:auto">${word}</span></button>`;
+          })
+          .join("");
+        el.style.width = `${W}px`;
+        el.style.height = `${height + shift}px`;
+        el.innerHTML = svg + labels;
+      }
+
+      /* ---------------- the ribbon: status and plan ---------------- */
+      function ribbonGeometry(all) {
+        const n = all.length;
+        const z = { s: 58, r: 12, d: 12 };
+        if (phone()) {
+          const nodes = [];
+          let y = 14;
+          for (let i = 0; i < n; i++) {
+            const k = all[i].length;
+            const labelH = 22 + Math.min(k, 3) * 21 + (k > 3 ? 18 : 0);
+            const h = Math.max(92, labelH + 20);
+            nodes.push({
+              x: i % 2 ? 112 : 54,
+              y: y + h / 2,
+              z,
+              scale: 0.85,
+              label: { left: 166, top: y + Math.max(6, h / 2 - labelH / 2), width: 208 },
+            });
+            y += h;
+          }
+          return { width: 390, height: y + 16, nodes };
+        }
+        const W = n > 7 ? 150 : n > 4 ? 168 : 200;
+        const LH = 120,
+          RB = 140,
+          lw = 2 * W - 20;
+        const nodes = all.map((_, i) => {
+          const x = W + i * W;
+          const up = i % 2 === 1; // 01 low, 02 high: it rises
+          return {
+            x,
+            y: up ? LH + 42 : LH + RB - 40,
+            z,
+            scale: 1,
+            label: up
+              ? { left: x - lw / 2, top: LH + RB + 4, width: lw, center: true }
+              : { left: x - lw / 2, bottom: LH + RB, width: lw, center: true },
+          };
+        });
+        return { width: W * (n + 1), height: 2 * LH + RB, nodes };
+      }
+      function tile(z, c, i, k, status) {
+        const A = half(z);
+        const layers = Math.min(k, 3);
+        let g = `<ellipse cx="6" cy="${z.d + 6}" rx="${A}" ry="${A / 2.2}" fill="var(--floor)"/>`;
+        if (status === "working" || status === "waiting")
+          g += `<ellipse class="glow" style="animation-delay:-${Math.round(performance.now() % 1400)}ms" cx="0" cy="${z.d / 2}" rx="${A + 14}" ry="${(A + 14) / 2}" fill="${c[0]}"/>`;
+        for (let l = 0; l < layers; l++)
+          g += `<g transform="translate(0 ${-l * (z.d + 4)})">${slab(z, c)}</g>`;
+        const top = -(layers - 1) * (z.d + 4);
+        g += `<text transform="translate(0 ${top}) scale(1 0.5) rotate(-45)" text-anchor="middle" dominant-baseline="central" font-size="21" font-weight="800" fill="${c[3]}" font-family="system-ui, sans-serif">${num(i)}</text>`;
+        return g;
+      }
+      function drawRibbon(el, all) {
+        const geo = ribbonGeometry(all);
+        const cols = colours(all);
+        const pts = geo.nodes.map((nd) => [nd.x, nd.y + (nd.z.d / 2) * nd.scale]);
+        const done = all.filter((ids) => stepStatus(ids) === "done").length;
+        let svg = `<svg width="${geo.width}" height="${geo.height}" viewBox="0 0 ${geo.width} ${geo.height}">${DEFS}`;
+        if (pts.length > 1)
+          svg += `<polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="var(--off)" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>`;
+        if (done > 0 && pts.length > 1)
+          svg += `<polyline points="${pts
+            .slice(0, Math.min(done + 1, pts.length))
+            .map((p) => p.join(","))
+            .join(
+              " ",
+            )}" fill="none" stroke="var(--done)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+        const order = geo.nodes.map((_, i) => i).sort((a, b) => geo.nodes[a].y - geo.nodes[b].y);
+        for (const i of order) {
+          const nd = geo.nodes[i];
+          const enter = (S.phase === "forming" || S.assembling) && i >= S.entered ? "enter" : "";
+          const delay = S.assembling ? ` style="animation-delay:${i * 110}ms"` : "";
+          svg += `<g class="hit ${S.hot === i ? "hot" : ""}" data-step="${i}" transform="translate(${nd.x} ${nd.y}) scale(${nd.scale})"><g class="${enter}"${delay}><g class="lift">${tile(nd.z, cols[i], i, all[i].length, stepStatus(all[i]))}</g></g><title>${num(i)} ${stepTitle(all[i])}</title></g>`;
+        }
+        svg += `</svg>`;
+        el.style.width = `${geo.width}px`;
+        el.style.height = `${geo.height}px`;
+        el.innerHTML = svg + geo.nodes.map((nd, i) => ribbonLabel(all[i], i, nd.label)).join("");
+        if (S.packet && !S.replaying && performance.now() - S.packet.t < 150)
+          carry(el, pts[S.packet.from], pts[S.packet.to], S.packet.what);
+      }
+      /* the context a finished step hands to the next one, moving along the ribbon */
+      function carry(el, a, b, what) {
+        if (!a || !b) return;
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = el.querySelector("svg");
+        const g = document.createElementNS(ns, "g");
+        g.innerHTML = `<rect x="-9" y="-12" width="18" height="22" rx="4" fill="var(--lemon)" stroke="var(--ground)" stroke-width="2"/><path d="M-4 -5h8M-4 -1h8M-4 3h5" stroke="#14120D" stroke-width="1.4" stroke-linecap="round"/><text y="-20" text-anchor="middle" font-size="11" fill="var(--caption)" font-family="system-ui, sans-serif">${what}</text>`;
+        svg.appendChild(g);
+        const t0 = performance.now();
+        const go = (now) => {
+          const k = Math.min(1, (now - t0) / 650);
+          const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          const x = a[0] + (b[0] - a[0]) * e;
+          const y = a[1] + (b[1] - a[1]) * e - Math.sin(Math.PI * k) * 26;
+          g.setAttribute("transform", `translate(${x} ${y})`);
+          g.style.opacity = String(k > 0.85 ? (1 - k) / 0.15 : 1);
+          if (k < 1 && g.isConnected) requestAnimationFrame(go);
+          else g.remove();
+        };
+        requestAnimationFrame(go);
+      }
+      function ticks(s) {
+        const at = S.status[s.id] === "done" ? s.plan.length : S.planAt[s.id];
+        return `<span class="ticks">${s.plan.map((_, k) => `<i class="${k < at ? "d" : k === at && S.status[s.id] === "working" ? "n" : ""}"></i>`).join("")}</span>`;
+      }
+      function ribbonLabel(ids, i, slot) {
+        const pos = `left:${slot.left}px;width:${slot.width}px;${slot.bottom != null ? `bottom:${slot.bottom}px` : `top:${slot.top}px`}`;
+        const shown = [...ids]
+          .sort((a, b) => (S.status[b.id] === "waiting") - (S.status[a.id] === "waiting"))
+          .slice(0, 3);
+        const rows = shown
+          .map((s) => {
+            const waiting = S.status[s.id] === "waiting" || isStuck(s);
+            const tail = waiting
+              ? `<span class="chip">${blockedLabel(s) ?? "Needs you"}</span>`
+              : live()
+                ? `${ticks(s)}<span class="pl">${S.status[s.id] === "done" ? "Done" : S.status[s.id] === "pending" ? s.role : s.plan[S.planAt[s.id]]}</span>`
+                : `<span class="pl">${ids.length > 1 ? s.role : s.provider}</span>`;
+            return `<button class="who" data-id="${s.id}" title="${s.name} · ${s.role} · ${s.provider}"><i class="dot ${live() ? (waiting ? "waiting" : S.status[s.id]) : ""}"></i><span class="nm">${s.name}</span>${tail}</button>`;
+          })
+          .join("");
+        return `<div class="label ${slot.center ? "center" : ""}" style="${pos}"><button class="lab-head" data-step-open="${i}"><span class="lab-num">${num(i)}</span><span class="lab-title">${stepTitle(ids)}</span>${ids.length > 1 ? `<span class="lab-num">×${ids.length}</span>` : ""}</button>${rows}${ids.length > 3 ? `<button class="more" data-step-open="${i}">+${ids.length - 3} more</button>` : ""}</div>`;
+      }
+
+      /* ---------------- the floor ---------------- */
+      function renderFloor() {
+        const fl = $("floor");
+        const all = steps(
+          S.phase === "forming" ? S.team.stations.slice(0, S.formed) : S.team.stations,
+        );
+        const head = `<header class="run"><div class="goal"><div class="kicker">${S.team.kicker}</div><h1>${S.team.goal}</h1>
+          <details class="brief" ${S.briefOpen ? "open" : ""}><summary>What is being built</summary>${briefHtml()}</details></div><div class="actions">${actionsHtml()}</div></header>`;
+        if (S.view) {
+          fl.innerHTML = head + stationHtml(S.view);
+          wire(fl);
+          return;
+        }
+        const total =
+          S.phase === "done" ? "Done" : live() ? `${mins(totalLeft())} min` : `${totalFresh()} min`;
+        fl.innerHTML = `${head}<div class="floor-body">
+          <div class="time"><div class="col-head">${ICON.clock}<span>${live() ? "left" : "estimated"}</span><b>${total}</b></div><div class="scroll" id="stackScroll"><div class="stage" id="stack"></div></div></div>
+          <div class="flow"><div class="col-head"><span>Status and plan</span></div><div class="scroll" id="ribbonScroll"><div class="stage" id="ribbon"></div></div></div>
+        </div>`;
+        drawStack($("stack"), all);
+        drawRibbon($("ribbon"), all);
+        S.entered = all.length;
+        wire(fl);
+        fl.querySelectorAll("[data-step]").forEach((g) => {
+          g.onmouseenter = () => hot(Number(g.dataset.step));
+          g.onmouseleave = () => hot(null);
+        });
+      }
+      function hot(i) {
+        S.hot = i;
+        document
+          .querySelectorAll("#floor [data-step]")
+          .forEach((g) => g.classList.toggle("hot", Number(g.dataset.step) === i));
+      }
+      function wire(root) {
+        root
+          .querySelectorAll("[data-step]")
+          .forEach((g) => (g.onclick = () => openStep(Number(g.dataset.step))));
+        root
+          .querySelectorAll("[data-step-open]")
+          .forEach((b) => (b.onclick = () => openStep(Number(b.dataset.stepOpen))));
+        root
+          .querySelectorAll("[data-id]")
+          .forEach((b) => (b.onclick = () => openStation(b.dataset.id)));
+        root
+          .querySelector("[data-back]")
+          ?.addEventListener("click", () => ((S.view = null), render()));
+        root.querySelector("#startBtn")?.addEventListener("click", () => setPhase("running"));
+        root
+          .querySelector("details.brief")
+          ?.addEventListener("toggle", (e) => (S.briefOpen = e.target.open));
+        root.querySelector("[data-floor-diag]")?.addEventListener("click", floorDiagnostics);
+        root
+          .querySelector("[data-estimate]")
+          ?.addEventListener("click", () => steer("Estimate remaining build work"));
+        root
+          .querySelector("#pauseBtn")
+          ?.addEventListener("click", () => steer(S.timer ? "Pause after this step" : "Continue"));
+        root
+          .querySelector("#editBtn")
+          ?.addEventListener("click", () => ((S.sheet = { kind: "edit", id: S.view }), render()));
+        const s = S.view && S.team.stations.find((x) => x.id === S.view);
+        if (!s) return;
+        root.querySelector("[data-model]")?.addEventListener("change", (e) => {
+          const from = s.provider;
+          s.provider = e.target.value;
+          if (isStuck(s)) S.incident = null;
+          say(
+            "factory",
+            `**${s.name}** now runs on **${s.provider}** (was ${from}). The station keeps its plan and continues from *${s.plan[Math.min(S.planAt[s.id], s.plan.length - 1)]}*.`,
+          );
+          render();
+        });
+        root.querySelectorAll("[data-effort]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              const next = EFFORTS[EFFORTS.indexOf(s.effort) + Number(b.dataset.effort)];
+              if (!next) return;
+              s.effort = next;
+              say("event", `${s.name}: effort ${next} · about ${mins(left(s))} min left`);
+              render();
+            }),
+        );
+        root.querySelector("[data-st-diag]")?.addEventListener("click", () => {
+          say("you", `Diagnostics for ${s.name}`);
+          say(
+            "factory",
+            `**${s.name} · ${s.role}**\n- Model: ${s.provider}${isStuck(s) ? " — sign-in failed (`401`)" : " — answering"}\n- Effort: ${s.effort}\n- Plan: ${Math.min(S.planAt[s.id], s.plan.length)} of ${s.plan.length} done\n- Last activity: ${S.status[s.id] === "pending" ? "not started" : "under a minute ago"}`,
+          );
+          render();
+        });
+        root.querySelector("[data-restart]")?.addEventListener("click", () => {
+          S.planAt[s.id] = 0;
+          if (S.status[s.id] === "done") S.status[s.id] = "working";
+          say(
+            "factory",
+            `Restarted **${s.name}** from the first plan step in a fresh session. The handoff it read is kept.`,
+          );
+          render();
+        });
+      }
+      function briefHtml() {
+        const t = S.team;
+        const brief = t.brief ?? {
+          outcome: t.goal,
+          who: "Guests booking on their phones",
+          done: [
+            "The main journey works end to end",
+            "Every step passes its own checks",
+            "A Checker signs off independently",
+          ],
+          assumed: ["Test payment provider", "Email receipts", "One currency, no accounts yet"],
+        };
+        return `<div class="brief-body"><div><b>Outcome</b><p>${brief.outcome}</p></div><div><b>For</b><p>${brief.who}</p></div>
+          <div><b>Done means</b><ul>${brief.done.map((x) => `<li>${x}</li>`).join("")}</ul></div><div><b>Assumed</b><ul>${brief.assumed.map((x) => `<li>${x}</li>`).join("")}</ul></div></div>`;
+      }
+      function actionsHtml() {
+        if (S.phase === "proposal")
+          return `<button class="btn" data-tip="Keep this team for next time">Save as template</button><button class="btn primary" id="startBtn">Start with this team</button>`;
+        if (S.phase === "running")
+          return `<button class="btn" data-floor-diag data-tip="Checks every station, model and the connection; the report goes to the conversation">${ICON.pulse}Run diagnostics</button><span class="estimate"><button class="btn" data-estimate>Estimate remaining build work</button><button class="info" type="button" data-tip="The planner re-reads what is done and re-estimates each step that is left. Nothing restarts.">${ICON.info}</button></span><button class="btn" id="pauseBtn" data-tip="Stations finish their current turn">${S.timer ? "Pause" : "Continue"}</button>`;
+        if (S.phase === "done")
+          return `<button class="btn">Open a pull request</button><button class="btn primary">Open the result</button>`;
+        return "";
+      }
+      function scrollToStep(i) {
+        const nd = ribbonGeometry(steps(S.team.stations)).nodes[i];
+        const sc = phone() ? $("floor") : $("ribbonScroll");
+        if (!nd || !sc) return;
+        if (phone())
+          sc.scrollTo({ top: Math.max(0, nd.y + 300 - sc.clientHeight / 2), behavior: "smooth" });
+        else sc.scrollTo({ left: Math.max(0, nd.x - sc.clientWidth / 2), behavior: "smooth" });
+      }
+
+      /* ---------------- a station, opened ---------------- */
+      function stationHtml(id) {
+        const s = S.team.stations.find((x) => x.id === id);
+        if (!s) return "";
+        const all = steps(S.team.stations);
+        const ix = all.findIndex((ids) => ids.includes(s));
+        const status = isStuck(s) ? "waiting" : S.status[s.id];
+        const at = S.status[s.id] === "done" ? s.plan.length : S.planAt[s.id];
+        const said = s.plan
+          .slice(0, Math.max(1, at))
+          .map(
+            (p, k) =>
+              `<div class="tool">${ICON.file}<span>${k === 0 ? "read" : "edit"} · <code>${k === 0 ? "docs/brief.md" : `src/${s.id}.ts`}</code></span></div><div>${k === 0 ? `Read the handoff from step ${num(Math.max(0, ix - 1))}. ` : ""}<b>${p}</b> — ${k < at ? "done, checks pass." : "in progress."}</div>`,
+          );
+        const e = EFFORTS.indexOf(s.effort);
+        const controls = `<div class="controls" role="group" aria-label="Station controls">
+            <span class="ctl">${ICON.chip}<select data-model aria-label="Model">${PROVIDERS.map((p) => `<option ${p === s.provider ? "selected" : ""}>${p}</option>`).join("")}</select></span>
+            <span class="ctl">${ICON.gauge}<span class="effort"><button data-effort="-1" ${e === 0 ? "disabled" : ""} aria-label="Less effort" data-tip="Faster and cheaper">−</button><span>${s.effort}</span><button data-effort="1" ${e === EFFORTS.length - 1 ? "disabled" : ""} aria-label="More effort" data-tip="Slower and more careful">+</button></span></span>
+            <span class="grow"></span>
+            ${live() && S.status[s.id] !== "pending" ? `<button class="btn small" data-restart data-tip="A fresh session from the first plan step">${ICON.restart}Restart</button>` : ""}
+            <button class="btn small" data-st-diag data-tip="A short report on this station, in the conversation">${ICON.pulse}Diagnostics</button>
+          </div>`;
+        return `<div class="station">
+          <div class="crumb"><button class="icon-btn" data-back aria-label="Back to the Floor" data-tip="Back to the Floor">${ICON.back}</button><div style="flex:1;min-width:0"><div class="sub">Step ${num(ix)} · ${stepTitle(all[ix])} · ${blockedLabel(s) ?? WORD[status]}${S.status[s.id] === "done" ? "" : ` · ${mins(left(s))} min left`}</div><h2>${s.name} · ${s.role}</h2></div>${S.phase === "proposal" ? `<button class="btn" id="editBtn">Edit</button>` : ""}</div>
+          ${controls}
+          <div class="twocol">
+            <div style="display:grid;gap:12px;align-content:start"><p style="margin:0;font-size:14px;line-height:1.5;color:var(--body)">${s.goal}</p>
+              <ul class="plan">${s.plan.map((p, k) => `<li class="${k < at ? "done" : k === at && S.status[s.id] === "working" ? "now" : ""}"><span class="box"></span><span>${p}</span><span class="sub">${mins(minutesPerItem(s))} min</span></li>`).join("")}</ul></div>
+            <div class="transcript">${live() && S.status[s.id] !== "pending" ? said.join("") : `<div class="sub">${S.phase === "proposal" ? "This station starts when you approve the team." : "This station starts when the step before it is done."}</div>`}</div>
+          </div></div>`;
+      }
+
+      /* ============================ the conversation ============================ */
+      const md = (t) =>
+        t
+          .split("\n\n")
+          .map((block) => {
+            const lines = block.split("\n");
+            const list = lines.filter((l) => l.startsWith("- "));
+            const prose = lines.filter((l) => !l.startsWith("- ")).join(" ");
+            return `${prose}${list.length ? `<ul>${list.map((l) => `<li>${l.slice(2)}</li>`).join("")}</ul>` : ""}`;
+          })
+          .join("<br>")
+          .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+          .replace(/\*(.+?)\*/g, "<i>$1</i>")
+          .replace(/`(.+?)`/g, "<code>$1</code>");
+      function renderStatus() {
+        const t = S.team.stations;
+        const all = steps(t);
+        const done = t.filter((s) => S.status[s.id] === "done").length;
+        const strip = `<div class="progress">${t.map((s) => `<i class="${live() ? (isStuck(s) ? "waiting" : S.status[s.id]) : ""}"></i>`).join("")}</div>`;
+        const estimate = `<span class="estimate"><button class="btn small" data-estimate>Estimate remaining build work</button><button class="info" type="button" data-tip="The planner re-reads what is done and re-estimates each step that is left. Nothing restarts.">${ICON.info}</button></span>`;
+        let head;
+        let body = "";
+        if (S.phase === "forming")
+          head = `<div class="eta"><b>Shaping</b><span>${Math.min(S.formed, t.length)} of ${t.length} stations</span></div>`;
+        else if (S.phase === "proposal")
+          head = `<div class="eta"><b>≈${totalFresh()} min</b><span>${t.length} stations · ${all.length} steps</span></div>`;
+        else if (S.phase === "done")
+          head = `<div class="eta"><b>Delivered</b><span>${t.length} of ${t.length} · ${Math.max(1, S.elapsed)} min</span></div>`;
+        else {
+          const paused = !S.timer && !S.ask && S.incident?.kind !== "stuck";
+          const needs = (S.ask ? 1 : 0) + (S.incident?.kind === "stuck" ? 1 : 0);
+          head = `<div class="eta"><b>${paused ? "Paused" : `${mins(totalLeft())} min left`}</b><span>${done} of ${t.length} done${needs ? ` · ${needs} needs you` : ""}</span></div>`;
+          const inc = S.incident;
+          if (inc?.kind === "stuck") {
+            const s = t.find((x) => x.id === inc.station);
+            const ix = all.findIndex((ids) => ids.includes(s));
+            body += `<div class="notice"><b>${stepTitle(all[ix])} is waiting for a provider</b><p>${s.provider} could not sign in, and no other signed-in model can take this station. Sign in again, pick a model on the station, or let Retry check the pool.</p>
+              <div class="row"><button class="btn small" data-retry data-tip="Checks the signed-in models again">${ICON.play}Retry</button><button class="btn small danger" data-stop data-tip="Stops the run; work so far is kept">${ICON.stop}Stop</button><button class="btn small" data-diag data-tip="A short report, in the conversation">${ICON.pulse}Run diagnostics</button></div></div>`;
+          } else if (inc?.kind === "healing" || inc?.kind === "healed") {
+            const s = t.find((x) => x.id === inc.station);
+            body += `<div class="notice quiet"><p>${inc.kind === "healing" ? `Moving <b>${s.name}</b> off ${inc.from} (${inc.reason}) to <b>${inc.to}</b>…` : `<b>${s.name}</b> moved to ${inc.to}: ${inc.from} ${inc.reason === "sign-in failed" ? "failed to sign in" : "reached its usage limit"}.`}</p></div>`;
+          } else if (inc?.kind === "offline") {
+            const s = t.find((x) => x.id === inc.station);
+            const vendor = inc.provider.split(" · ")[0];
+            body += `<div class="notice"><b>${vendor} is not answering</b><p>${s.name} waits for it (${inc.waited} of 2 min), then moves to ${inc.to}. The rest of the floor keeps working.</p><div class="row"><button class="btn small" data-move-now data-tip="Move ${s.name} now instead of waiting">${ICON.play}Move now</button><button class="btn small" data-diag data-tip="A short report, in the conversation">${ICON.pulse}Run diagnostics</button></div></div>`;
+          } else if (inc?.kind === "returned") {
+            body += `<div class="notice quiet"><p><b>${inc.provider.split(" · ")[0]}</b> is back; ${t.find((x) => x.id === inc.station).name} continued where it paused.</p></div>`;
+          } else if (inc?.kind === "network") {
+            body += `<div class="notice"><b>Reconnecting to your Mac…</b><p>The Factory keeps working there. This view shows what it last knew and catches up when the connection is back. Attempt ${inc.attempt}.</p><div class="row"><button class="btn small" data-reconnect>${ICON.restart}Try now</button></div></div>`;
+          } else if (inc?.kind === "reconnected") {
+            body += `<div class="notice quiet"><p>Back online. The floor caught up with what happened while it was away.</p></div>`;
+          }
+          if (S.ask) {
+            const s = t.find((x) => x.id === S.ask.station);
+            body += `<div class="notice"><b>${s.name} needs you</b><p>Wants to run <code>${S.ask.command}</code></p><div class="row"><button class="btn primary small" data-decide>Allow once</button><button class="btn small" data-decide>Always allow</button><button class="btn small" data-decide>Deny</button></div></div>`;
+          }
+          if (!S.focus) return paint(withToggle(head) + strip + body);
+          const working = t.filter(
+            (s) => S.status[s.id] === "working" || S.status[s.id] === "waiting",
+          );
+          const cap = phone() ? 2 : 4;
+          body += `<div class="work">${working
+            .slice(0, cap)
+            .map(
+              (s) =>
+                `<button class="work-row" data-id="${s.id}"><i class="dot ${isStuck(s) ? "waiting" : S.status[s.id]}"></i><span style="min-width:0"><div class="t">${s.name} · ${s.role}</div><div class="s">${S.status[s.id] === "waiting" ? "Waiting for you" : isStuck(s) ? blockedLabel(s) : s.plan[S.planAt[s.id]]}</div></span><span class="m">${S.status[s.id] === "waiting" || isStuck(s) ? "" : `${mins(left(s))} min`}</span></button>`,
+            )
+            .join(
+              "",
+            )}${working.length > cap ? `<div class="sub">and ${working.length - cap} more working</div>` : ""}</div>${estimate}`;
+        }
+        paint(withToggle(head) + (live() ? strip : "") + body);
+      }
+      function withToggle(head) {
+        const toggle = S.focus
+          ? `<button class="btn small toggle" data-collapse data-tip="The floor comes back; the conversation docks below it">${ICON.collapse}Show the Floor</button>`
+          : `<button class="icon-btn toggle" data-expand aria-label="Open the conversation" data-tip="Open the conversation">${ICON.expand}</button>`;
+        return head.replace(/<\/div>$/, `${toggle}</div>`);
+      }
+      function paint(html) {
+        const t = S.team.stations;
+        const el = $("status");
+        el.innerHTML = html;
+        el.onclick = (e) => !S.focus && !e.target.closest("button") && setFocus(true);
+        el.querySelector("[data-expand]")?.addEventListener("click", () => setFocus(true));
+        el.querySelector("[data-collapse]")?.addEventListener("click", () => setFocus(false));
+        el.querySelectorAll("[data-decide]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              S.status[S.ask.station] = "working";
+              say("you", b.textContent);
+              S.ask = null;
+              render();
+            }),
+        );
+        el.querySelector("[data-move-now]")?.addEventListener("click", () => {
+          const s = t.find((x) => x.id === S.incident.station);
+          const to = S.incident.to;
+          s.provider = to;
+          S.incident = null;
+          say("you", "Move now");
+          say("factory", `**${s.name}** moved to **${to}** and continues from the same plan step.`);
+          render();
+        });
+        el.querySelector("[data-reconnect]")?.addEventListener("click", () => {
+          if (S.incident?.kind !== "network") return;
+          S.incident.left = 1;
+          S.incident.attempt++;
+          renderStatus();
+        });
+        el.querySelector("[data-retry]")?.addEventListener("click", () => {
+          const s = t.find((x) => x.id === S.incident.station);
+          s.provider = "Pi · MiniMax-M3.1-Flash";
+          say("you", "Retry");
+          say(
+            "factory",
+            `Found a model that can take it: **${s.provider}**. ${s.name} continues from the same plan step.`,
+          );
+          S.incident = null;
+          render();
+        });
+        el.querySelector("[data-stop]")?.addEventListener("click", () => {
+          stop();
+          say("you", "Stop");
+          say(
+            "factory",
+            "Stopped. Work so far is saved; start again from the Floor when you're ready.",
+          );
+          render();
+        });
+        el.querySelector("[data-diag]")?.addEventListener("click", () => {
+          const s = t.find((x) => x.id === S.incident.station);
+          say("you", "Run diagnostics");
+          if (S.incident?.kind === "offline") {
+            say(
+              "factory",
+              `**Diagnostics** for ${s.name}:\n- ${s.provider}: no answer for ${S.incident.waited} min (the service, not your sign-in)\n- Your connection: fine; other stations are answering\n- Next: ${s.name} moves to ${S.incident.to} after 2 min`,
+            );
+            return render();
+          }
+          say(
+            "factory",
+            `**Diagnostics** for ${s.name}:\n- ${s.provider}: sign-in failed (\`401\`)\n- Other signed-in models: none that can write code\n- Fix: sign in to Pi again, or sign in to another provider in Settings`,
+          );
+          render();
+        });
+        el.querySelector("[data-estimate]")?.addEventListener("click", () =>
+          steer("Estimate remaining build work"),
+        );
+        el.querySelectorAll("[data-id]").forEach(
+          (b) => (b.onclick = () => openStation(b.dataset.id)),
+        );
+      }
+      let threadLen = -1;
+      function renderThread() {
+        const key = S.chat.length + (S.focus ? 0.5 : 0) + (S.showPlan ? 0.25 : 0);
+        if (key === threadLen) return;
+        threadLen = key;
+        const th = $("thread");
+        // docked, only the latest thing the floor said; open, the whole conversation
+        const shown = S.focus
+          ? S.chat
+          : S.chat.filter((m) => m.who !== "event" && !m.plan).slice(-1);
+        const plan = shown.filter((m) => m.plan);
+        const rest = shown.filter((m) => !m.plan);
+        const fold = plan.length
+          ? `<button class="fold" data-plan-fold aria-expanded="${S.showPlan}">${S.showPlan ? "Hide" : "Show"} the planning conversation · ${plan.length} messages</button>${S.showPlan ? plan.map((m) => `<div class="msg ${m.who} planmsg">${md(m.text)}</div>`).join("") : ""}`
+          : "";
+        th.innerHTML =
+          fold + rest.map((m) => `<div class="msg ${m.who}">${md(m.text)}</div>`).join("");
+        th.querySelector("[data-plan-fold]")?.addEventListener("click", (e) => {
+          e.stopPropagation();
+          S.showPlan = !S.showPlan;
+          threadLen = -1;
+          renderThread();
+        });
+        th.scrollTop = S.focus ? th.scrollHeight : 0;
+      }
+      let chipKey = "";
+      function renderChips() {
+        const list = {
+          forming: [],
+          proposal: ["Use cheaper models", "Add a checker", "Start"],
+          running: S.timer
+            ? ["Pause after this step", "Use cheaper models for checkers", "What's slow?"]
+            : ["Continue", "What's left?"],
+          done: ["What changed?", "Open a pull request", "Run it again"],
+        }[S.phase];
+        if (list.join("|") === chipKey) return;
+        chipKey = list.join("|");
+        $("chips").innerHTML = list.map((c) => `<button type="button">${c}</button>`).join("");
+        $("chips")
+          .querySelectorAll("button")
+          .forEach((b) => (b.onclick = () => steer(b.textContent)));
+      }
+      function renderMini() {
+        const all = steps(S.team.stations);
+        const n = all.length;
+        const W = Math.min(34, 270 / Math.max(1, n));
+        const cols = colours(all);
+        const z = { s: 58, r: 12, d: 12 };
+        let svg = `<svg width="276" height="46" viewBox="0 0 276 46">${DEFS}`;
+        all.forEach(
+          (ids, i) =>
+            (svg += `<g transform="translate(${W / 2 + 2 + i * W} ${i % 2 ? 14 : 26}) scale(${Math.min(0.4, W / 90)})">${tile(z, cols[i], i, ids.length, stepStatus(ids))}</g>`),
+        );
+        svg += `</svg>`;
+        const done = S.team.stations.filter((s) => S.status[s.id] === "done").length;
+        $("mini").innerHTML =
+          `<div class="t"><b>Floor</b><span>${S.phase === "done" ? "Delivered" : live() ? `${mins(totalLeft())} min left · ${done}/${S.team.stations.length}` : `${totalFresh()} min`}</span></div>${svg}`;
+      }
+      function setFocus(on) {
+        if (S.focus === on) return;
+        S.focus = on;
+        $("device").classList.toggle("focus", on);
+        if (!on) $("say").blur();
+        render();
+      }
+      $("mini").onclick = () => setFocus(false);
+      $("say").addEventListener("input", () => $("say").value.trim() && setFocus(true));
+      $("thread").addEventListener("click", () => !S.focus && setFocus(true));
+
+      function floorDiagnostics() {
+        const t = S.team.stations;
+        const working = t.filter((s) => S.status[s.id] === "working");
+        const blocked = t.filter((s) => isStuck(s) || S.status[s.id] === "waiting");
+        const models = [
+          ...new Set(t.filter((s) => S.status[s.id] !== "done").map((s) => s.provider)),
+        ];
+        say("you", "Run diagnostics");
+        say(
+          "factory",
+          `**Diagnostics**\n- Connection to your Mac: ${S.incident?.kind === "network" ? "down, reconnecting" : "fine"}\n- Stations: ${working.length} working, ${blocked.length} waiting${blocked.length ? ` (${blocked.map((s) => `${s.name}: ${blockedLabel(s) ?? "needs you"}`).join(", ")})` : ""}\n- Models in use: ${models.length ? models.join(", ") : "none"}\n- Nothing has stalled for more than 2 min${blocked.length ? "" : "; no action needed"}`,
+        );
+        if (S.focus) renderThread();
+        else render();
+      }
+      /* steering: the floor answers here and acts */
+      function steer(text) {
+        if (!text.trim()) return;
+        say("you", text);
+        const all = steps(S.team.stations);
+        const cur = Math.max(
+          0,
+          all.findIndex((ids) => ids.some((s) => S.status[s.id] !== "done")),
+        );
+        const t = text.toLowerCase();
+        if (/^start/.test(t) && S.phase === "proposal") return setPhase("running");
+        if (/estimate/.test(t)) {
+          const before = mins(totalLeft());
+          for (const s of S.team.stations) if (S.status[s.id] !== "done" && s.pace > 1) s.pace -= 1;
+          const after = mins(totalLeft());
+          const longest = all.reduce(
+            (b, ids, i) => (stepLeft(ids) > stepLeft(all[b]) ? i : b),
+            cur,
+          );
+          say(
+            "factory",
+            `Re-estimated from what is done: **${after} min** left${after !== before ? ` (was ${before})` : ", the same as before"}. The longest step left is **${num(longest)} ${stepTitle(all[longest])}**, about ${mins(stepLeft(all[longest]))} min.`,
+          );
+        } else if (/pause|hold|stop/.test(t) && S.phase === "running") {
+          S.pauseAfter = cur;
+          say(
+            "factory",
+            `Okay. I'll pause after **${num(cur)} ${stepTitle(all[cur])}** finishes; nothing in flight is cut off.`,
+          );
+        } else if (/continue|resume|go on/.test(t) && S.phase === "running") {
+          run();
+          say("factory", "Continuing.");
+        } else if (/cheap/.test(t)) {
+          const targets = S.team.stations.filter(
+            (s) =>
+              S.status[s.id] === "pending" && (/checker/i.test(t) ? /check/i.test(s.role) : true),
+          );
+          targets.forEach((s) => (s.provider = "Pi · MiniMax-M3.1-Flash"));
+          say(
+            "factory",
+            `Moved **${targets.length} queued station${targets.length === 1 ? "" : "s"}** to \`Pi · MiniMax-M3.1-Flash\`. Stations already working keep their model.`,
+          );
+        } else if (/slow|left|what/.test(t)) {
+          const slow = S.team.stations
+            .filter((s) => S.status[s.id] === "working")
+            .sort((a, b) => left(b) - left(a))[0];
+          say(
+            "factory",
+            slow
+              ? `**${mins(totalLeft())} min** left. The longest piece now is **${slow.name}** on *${slow.plan[S.planAt[slow.id]]}*, about ${mins(left(slow))} min.`
+              : "Nothing is running right now.",
+          );
+        } else if (/again/.test(t)) return setPhase("running");
+        else say("factory", `Noted. I'll pass that to the stations that are working: “${text}”.`);
+        render();
+      }
+      $("composer").onsubmit = (e) => {
+        e.preventDefault();
+        const v = $("say").value;
+        $("say").value = "";
+        steer(v);
+      };
+
+      /* ============================ opening things ============================ */
+      function openStep(i) {
+        const ids = steps(S.team.stations)[i];
+        if (!ids) return;
+        if (ids.length === 1) return openStation(ids[0].id);
+        S.sheet = { kind: "step", step: i };
+        render();
+      }
+      function openStation(id) {
+        S.sheet = null;
+        S.view = id;
+        if (S.focus) setFocus(false);
+        render();
+      }
+      let lastSheet = "";
+      function renderSheet() {
+        const sh = $("sheet");
+        if (!S.sheet) {
+          sh.classList.remove("open");
+          lastSheet = "";
+          return;
+        }
+        const html = sheetHtml();
+        if (html === lastSheet) return;
+        lastSheet = html;
+        sh.innerHTML = html;
+        sh.classList.add("open");
+        sh.querySelector("[data-close]")?.addEventListener(
+          "click",
+          () => ((S.sheet = null), render()),
+        );
+        sh.querySelectorAll("[data-open]").forEach(
+          (b) => (b.onclick = () => openStation(b.dataset.open)),
+        );
+        sh.querySelector("[data-save]")?.addEventListener("click", save);
+      }
+      const CLOSE = `<button class="icon-btn" data-close aria-label="Close">${ICON.close}</button>`;
+      function sheetHtml() {
+        const all = steps(S.team.stations);
+        if (S.sheet.kind === "step") {
+          const ids = all[S.sheet.step];
+          if (!ids) return "";
+          return `<div class="top"><div style="flex:1;min-width:0"><div class="sub">Step ${num(S.sheet.step)} · ${ids.length} in parallel · ${mins(live() ? stepLeft(ids) : stepFull(ids))} min</div><h2>${stepTitle(ids)}</h2></div>${CLOSE}</div>
+            <div class="list">${ids.map((s) => `<button data-open="${s.id}"><i class="dot ${live() ? S.status[s.id] : ""}"></i><span style="min-width:0"><div class="t">${s.name} · ${s.role}</div><div class="s">${s.provider} · ${s.effort}</div></span><span class="sub">${live() ? (S.status[s.id] === "done" ? "Done" : `${mins(left(s))} min`) : "Open"}</span></button>`).join("")}</div>`;
+        }
+        const s = S.team.stations.find((x) => x.id === S.sheet.id);
+        if (!s) return "";
+        return `<div class="top"><div style="flex:1;min-width:0"><div class="sub">Edit station</div><h2>${s.name} · ${s.role}</h2></div>${CLOSE}</div>
+          <div class="field"><label for="f-name">Name</label><input id="f-name" value="${s.name}"/></div>
+          <div class="field"><label for="f-role">Role</label><input id="f-role" value="${s.role}"/></div>
+          <div class="field"><label for="f-group">Group</label><input id="f-group" placeholder="None" value="${s.group ?? ""}"/></div>
+          <div class="field"><label for="f-goal">What this station owns</label><textarea id="f-goal">${s.goal}</textarea></div>
+          <div class="row"><button class="btn primary" data-save>Save</button></div>`;
+      }
+      function save() {
+        const s = S.team.stations.find((x) => x.id === S.sheet.id);
+        s.name = $("f-name").value.trim() || s.name;
+        s.role = $("f-role").value.trim() || s.role;
+        s.group = $("f-group").value.trim() || null;
+        s.goal = $("f-goal").value.trim() || s.goal;
+        S.sheet = null;
+        render();
+      }
+
+      function snapshot() {
+        return { status: { ...S.status }, planAt: { ...S.planAt }, at: S.elapsed };
+      }
+      /** Play what changed since a snapshot, in order, so the floor shows how it got here. */
+      function replay(snap, summary) {
+        const target = snapshot();
+        const order = steps(S.team.stations).flat();
+        const changed = order.filter(
+          (s) =>
+            snap.status[s.id] !== target.status[s.id] || snap.planAt[s.id] !== target.planAt[s.id],
+        );
+        const wasRunning = Boolean(S.timer);
+        stop();
+        Object.assign(S.status, snap.status);
+        Object.assign(S.planAt, snap.planAt);
+        S.replaying = true;
+        $("device").classList.remove("offline");
+        render();
+        let k = 0;
+        const go = setInterval(() => {
+          const s = changed[k++];
+          if (s) {
+            S.status[s.id] = target.status[s.id];
+            S.planAt[s.id] = target.planAt[s.id];
+            return render();
+          }
+          clearInterval(go);
+          S.replaying = false;
+          say("factory", summary(changed.length, target.at - snap.at));
+          if (wasRunning && S.phase === "running") run();
+          render();
+        }, 240);
+      }
+      function render() {
+        if (S.silent) return;
+        if (S.incident?.kind === "network" && !S.replaying) {
+          renderStatus();
+          renderThread();
+          return;
+        }
+        const keepLeft = $("ribbonScroll")?.scrollLeft ?? 0;
+        const keepTop = $("stackScroll")?.scrollTop ?? 0;
+        const keepStation = document.querySelector(".station")?.scrollTop ?? 0;
+        const modelOpen = document.activeElement?.matches?.("[data-model]");
+        if (!modelOpen) renderFloor();
+        if ($("ribbonScroll")) $("ribbonScroll").scrollLeft = keepLeft;
+        if ($("stackScroll")) $("stackScroll").scrollTop = keepTop;
+        if (document.querySelector(".station"))
+          document.querySelector(".station").scrollTop = keepStation;
+        renderStatus();
+        renderThread();
+        renderChips();
+        renderMini();
+        renderSheet();
+      }
+
+      const group = (attr, pick) =>
+        document.querySelectorAll(`[${attr}]`).forEach((b) =>
+          b.addEventListener("click", () => {
+            document
+              .querySelectorAll(`[${attr}]`)
+              .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+            pick(b.getAttribute(attr));
+          }),
+        );
+      group("data-phase", setPhase);
+      group("data-size", (v) => {
+        S.size = Number(v);
+        freshTeam();
+        S.chat = [];
+        threadLen = -1;
+        setPhase(S.phase);
+      });
+      group("data-fail", (v) => {
+        S.fail = v;
+        freshTeam();
+        S.chat = [];
+        threadLen = -1;
+        setPhase("running");
+      });
+      /* close and reopen: the Factory keeps working; the floor rebuilds and replays the gap */
+      $("reopen").onclick = () => {
+        if (S.phase !== "running") setPhase("running");
+        const snap = snapshot();
+        const boot = $("boot");
+        boot.classList.remove("out");
+        boot.classList.add("on");
+        S.silent = true;
+        for (let k = 0; k < 14 && S.phase === "running"; k++) {
+          if (S.ask) ((S.status[S.ask.station] = "working"), (S.ask = null));
+          if (S.incident?.kind === "stuck" || S.incident?.kind === "network") S.incident = null;
+          tick();
+        }
+        S.silent = false;
+        setTimeout(() => ($("bootLine").textContent = "Building the floor"), 700);
+        setTimeout(() => {
+          boot.classList.add("out");
+          S.assembling = true;
+          S.entered = 0;
+          const target = snapshot();
+          Object.assign(S.status, snap.status);
+          Object.assign(S.planAt, snap.planAt);
+          render();
+          S.assembling = false;
+          Object.assign(S.status, target.status);
+          Object.assign(S.planAt, target.planAt);
+          setTimeout(
+            () => {
+              boot.classList.remove("on", "out");
+              $("bootLine").textContent = "Reading what the Factory did";
+              replay(snap, (n, minutes) => {
+                const all = steps(S.team.stations);
+                const finished = all
+                  .filter(
+                    (ids, i) =>
+                      stepStatus(ids) === "done" && ids.some((s) => snap.status[s.id] !== "done"),
+                  )
+                  .map((ids) => `**${num(all.indexOf(ids))} ${stepTitle(ids)}**`);
+                const now = all.find((ids) => stepStatus(ids) === "working");
+                return `While you were away (${minutes} min): ${finished.length ? `${finished.join(", ")} finished` : "work continued"}${now ? `; **${num(all.indexOf(now))} ${stepTitle(now)}** is working now` : ""}. **${mins(totalLeft())} min** left.`;
+              });
+            },
+            500 + steps(S.team.stations).length * 110,
+          );
+        }, 1400);
+      };
+      group("data-theme-btn", (v) => ((document.documentElement.dataset.theme = v), render()));
+      group("data-device", (v) => ($("frame").classList.toggle("phone", v === "phone"), render()));
+      freshTeam();
+      setPhase("running");
+    </script>
+  </body>
+</html>

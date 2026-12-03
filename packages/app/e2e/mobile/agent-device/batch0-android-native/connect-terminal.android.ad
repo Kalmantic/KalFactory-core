@@ -1,0 +1,24 @@
+context platform=android timeout=120000 retries=0
+env APP_ID=sh.openkals
+env EVIDENCE_DIR=batch0-android-native-evidence
+
+open "${APP_ID}"
+wait "id=\"welcome-direct-connection\"" 30000
+press "id=\"welcome-direct-connection\"" --settle
+wait "id=\"direct-host-input\"" 10000
+fill "id=\"direct-host-input\"" "127.0.0.1" --settle
+fill "id=\"direct-port-input\"" "6768" --settle
+press "id=\"direct-host-submit\"" --settle
+wait "id=\"workspace-header-menu-trigger\"" 30000
+screenshot "${EVIDENCE_DIR}/screenshots/compact-workspace.png"
+press "id=\"workspace-header-menu-trigger\"" --settle
+wait "role=\"button\" label=\"New terminal\"" 10000
+press "role=\"button\" label=\"New terminal\"" --settle
+wait "id=\"terminal-keyboard-toggle\"" 15000
+press "id=\"terminal-keyboard-toggle\"" --settle
+type "echo __BATCH0_ANDROID_TERMINAL_OK__" --delay-ms 0
+press "id=\"terminal-key-enter\"" --settle
+wait "text" "__BATCH0_ANDROID_TERMINAL_OK__" 15000
+screenshot "${EVIDENCE_DIR}/screenshots/compact-terminal.png"
+close
+

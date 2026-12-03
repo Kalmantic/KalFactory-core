@@ -1,0 +1,21 @@
+context platform=android timeout=90000 retries=0
+env APP_ID=sh.openkals
+env EVIDENCE_DIR=batch0-android-native-evidence
+
+open "${APP_ID}"
+wait "id=\"welcome-open-settings\"" 30000
+press "id=\"welcome-open-settings\"" --settle
+wait "id=\"settings-nav-item-appearance\"" 10000
+press "id=\"settings-nav-item-appearance\"" --settle
+wait "label=\"Theme: System\"" 10000
+press "label=\"Theme: System\"" --settle
+wait "role=\"menuitem\" label=\"Dark\"" 10000
+press "role=\"menuitem\" label=\"Dark\"" --settle
+fill "label=\"Size\"" "21" --settle
+press "label=\"Theme: Dark\"" --settle
+wait "role=\"menuitem\" label=\"Dark\"" 10000
+press "role=\"menuitem\" label=\"Dark\"" --settle
+wait "label=\"Theme: Dark\"" 10000
+wait "label=\"Size\" value=\"21\"" 10000
+screenshot "${EVIDENCE_DIR}/screenshots/saved-dark-high-text.png"
+close

@@ -1,0 +1,8 @@
+{
+  "name": "open-factory-bundled-openwiki",
+  "private": true,
+  "version": "0.0.0",
+  "dependencies": {
+    "openwiki": "0.3.3"
+  }
+}

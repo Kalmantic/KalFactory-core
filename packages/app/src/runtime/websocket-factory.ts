@@ -1,0 +1,6 @@
+import { nativeWebSocketFactory } from "@openkals/client/internal/daemon-client-websocket-transport";
+import type { WebSocketFactory } from "@openkals/client/internal/daemon-client-transport-types";
+
+export function createAppWebSocketFactory(): WebSocketFactory {
+  return nativeWebSocketFactory;
+}

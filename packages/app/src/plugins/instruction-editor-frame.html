@@ -1,0 +1,103 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--surface0);
+        color: var(--foreground);
+        font: 15px/1.6 system-ui;
+      }
+      #toolbar {
+        position: sticky;
+        top: 0;
+        background: var(--surface0);
+        padding: 8px;
+        border-bottom: 1px solid var(--border);
+        z-index: 1;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+        background: var(--surface1);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 6px 10px;
+        margin: 2px;
+        max-width: 100%;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      #editor:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      #editor {
+        padding: 16px;
+        min-height: 240px;
+        overflow-wrap: anywhere;
+        outline: none;
+      }
+      #editor > :first-child {
+        margin-top: 0;
+      }
+      #editor a {
+        color: var(--foreground);
+        text-decoration: underline;
+      }
+      pre {
+        white-space: pre-wrap;
+      }
+      #link-form {
+        padding: 8px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="toolbar" role="toolbar" aria-label="Instruction formatting" hidden>
+      <button data-command="formatBlock" data-value="p">Text</button
+      ><button data-command="formatBlock" data-value="h2">Heading</button
+      ><button data-command="bold"><b>Bold</b></button
+      ><button data-command="italic"><i>Italic</i></button
+      ><button data-command="insertUnorderedList">Bullets</button
+      ><button data-command="insertOrderedList">Numbers</button
+      ><button data-command="link">Link</button>
+    </div>
+    <div id="link-form" role="group" aria-label="Add link" hidden>
+      <label
+        >Link address
+        <input
+          id="link-url"
+          type="url"
+          aria-label="Link address"
+          placeholder="https://"
+          required /></label
+      ><button id="apply-link" type="button">Apply link</button
+      ><button id="cancel-link" type="button">Cancel</button>
+    </div>
+    <div
+      id="editor"
+      role="textbox"
+      aria-label="Instructions"
+      aria-multiline="true"
+      contenteditable="false"
+    ></div>
+    <!--EDITOR_RUNTIME-->
+  </body>
+</html>

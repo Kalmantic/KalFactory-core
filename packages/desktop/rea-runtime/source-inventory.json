@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "kind": "openkals-rea-runner-source",
+  "adapterVersion": "owned-static-v1",
+  "published": [
+    {
+      "path": "context.mjs",
+      "bytes": 18674,
+      "sha256": "97d0fa92b7e1fbf7d3107451ab00b6c229a707ea892dbdbbaf67516c6dc0e283"
+    },
+    {
+      "path": "controller.mjs",
+      "bytes": 19039,
+      "sha256": "3e5f4254977485d98a505ef63c89ce143752b36c0bee05327ce6b0c1ec5c59a1"
+    },
+    {
+      "path": "entry.mjs",
+      "bytes": 7016,
+      "sha256": "896e49232da434d6bc5aca012f2afb97f9944e873e9c0694cd00dcc132bbd578"
+    },
+    {
+      "path": "package.json",
+      "bytes": 42,
+      "sha256": "609158e6c5fbc237939fa3ddf7faab80ab690bdc0c8d584414a885130103c4e8"
+    },
+    {
+      "path": "profile.mjs",
+      "bytes": 2558,
+      "sha256": "a9cb80b16bcce595b4b568e8019a5fe68b43d248a1d89f506a5b42c0faf91d9b"
+    },
+    {
+      "path": "protocol.mjs",
+      "bytes": 15252,
+      "sha256": "4534194b5a9f59c7b0386a7536209c4870d22c108a750fde7ca22979a407e054"
+    },
+    {
+      "path": "reviewed/binding.mjs",
+      "bytes": 6183,
+      "sha256": "93bd61acdfe129e0e29621f53ab39b94d42b6500cdcfb7712f1150f4c71f4e6f"
+    },
+    {
+      "path": "reviewed/cf-metadata.mjs",
+      "bytes": 453,
+      "sha256": "46b6bfcaa8493bf179c93de6f22a5c367474556a2b5c79d7272f6c6e27f3d87e"
+    },
+    {
+      "path": "reviewed/group-parser.mjs",
+      "bytes": 2663,
+      "sha256": "76d45eb7da6373487d9d98faf6a5e015ce8a9a808b8d73ca7dba474ae0cce8ed"
+    },
+    {
+      "path": "reviewed/lifecycle.mjs",
+      "bytes": 1093,
+      "sha256": "e1223baabfcee4ac48a34af3b4fbfabbb951136d771029abff594da5dec5d194"
+    },
+    {
+      "path": "reviewed/native-boundary.mjs",
+      "bytes": 12995,
+      "sha256": "eac714c35c00259c09ce1fc8ae85adb9be9ea94124b6b1848eaeb7eab10e3019"
+    },
+    {
+      "path": "reviewed/owned-launch.mjs",
+      "bytes": 5852,
+      "sha256": "b0f4b1090690a4bdd1f92d67f8eea19f02be65f37d0a5332112a4386e0353cc8"
+    },
+    {
+      "path": "reviewed/parity.mjs",
+      "bytes": 2732,
+      "sha256": "8b58a885a9ea7452a9837d9497ceb08310aeebfca19b72e85b48b72e95c3765f"
+    },
+    {
+      "path": "reviewed/parser.mjs",
+      "bytes": 3762,
+      "sha256": "185882ea72c5b34f02d4664cca789f375584e4cf8a9547c923618621bbdfa638"
+    },
+    {
+      "path": "reviewed/semantic-signal-cap.mjs",
+      "bytes": 6021,
+      "sha256": "f1cd5fdba0283b0f88ce6f004f08d50cfef0a12bcc7cc52eddc1352443056a4d"
+    },
+    {
+      "path": "reviewed/worker-authority.mjs",
+      "bytes": 26704,
+      "sha256": "de4fdf68e9904150bf6f143bdb4c641ad71674f396202e9c72cfcce234684766"
+    },
+    {
+      "path": "runtime-binding.mjs",
+      "bytes": 17759,
+      "sha256": "2930172aa78b328865b3ce265a22ab9542fefd9b3dfc27ee2392c49f8bb634d2"
+    }
+  ],
+  "runtimeTreeSha256": "ba4fd1947c5c6159289fca98e028025cf679336d721b183f6557c353bce02ace",
+  "publishedPolicy": "Exactly these 17 files form the runner-v1 payload. Tests, fixtures, declarations, checkJs/lint configuration and this development inventory are excluded. The runtime-tree digest covers all 17 published files; build-owned expectations are generated and outer-app-sealed separately.",
+  "reviewedCopies": {
+    "origin": "reviewed rea-tiny-static-entry-r2 external source control",
+    "files": [
+      {
+        "path": "binding.mjs",
+        "sha256": "93bd61acdfe129e0e29621f53ab39b94d42b6500cdcfb7712f1150f4c71f4e6f"
+      },
+      {
+        "path": "cf-metadata.mjs",
+        "sha256": "46b6bfcaa8493bf179c93de6f22a5c367474556a2b5c79d7272f6c6e27f3d87e"
+      },
+      {
+        "path": "group-parser.mjs",
+        "sha256": "76d45eb7da6373487d9d98faf6a5e015ce8a9a808b8d73ca7dba474ae0cce8ed"
+      },
+      {
+        "path": "lifecycle.mjs",
+        "sha256": "e1223baabfcee4ac48a34af3b4fbfabbb951136d771029abff594da5dec5d194"
+      },
+      {
+        "path": "native-boundary.mjs",
+        "sha256": "eac714c35c00259c09ce1fc8ae85adb9be9ea94124b6b1848eaeb7eab10e3019"
+      },
+      {
+        "path": "owned-launch.mjs",
+        "sha256": "b0f4b1090690a4bdd1f92d67f8eea19f02be65f37d0a5332112a4386e0353cc8"
+      },
+      {
+        "path": "parity.mjs",
+        "sha256": "8b58a885a9ea7452a9837d9497ceb08310aeebfca19b72e85b48b72e95c3765f"
+      },
+      {
+        "path": "parser.mjs",
+        "sha256": "185882ea72c5b34f02d4664cca789f375584e4cf8a9547c923618621bbdfa638"
+      },
+      {
+        "path": "semantic-signal-cap.mjs",
+        "sha256": "f1cd5fdba0283b0f88ce6f004f08d50cfef0a12bcc7cc52eddc1352443056a4d"
+      },
+      {
+        "path": "worker-authority.mjs",
+        "sha256": "de4fdf68e9904150bf6f143bdb4c641ad71674f396202e9c72cfcce234684766"
+      }
+    ],
+    "maintenance": [
+      {
+        "path": "worker-authority.mjs",
+        "originalSha256": "b5e0974cf25b401c3215dfd8f9c731548071c427098c60f3c925df8d7810b991",
+        "review": "sequential-live-prepare-20261019",
+        "reason": "Revalidate the same sole live worker between sources without granting another launch, budget or deadline; refuse ended streams and asynchronous lifecycle changes."
+      }
+    ],
+    "policy": "Nine modules remain byte-exact to their fixed reviewed originals. worker-authority.mjs is a repository-maintained reviewed module with a separately reviewed repeated-live-prepare repair; its current bytes are pinned independently. The original authority digest is retained as provenance, not asserted as current bytes."
+  },
+  "lintPolicy": {
+    "reason": "Preserve independently reviewed original algorithms; only existing triggered legacy rules exempted for four exact pinned files. All other files and rules inherit root config; no wildcard or future-file exemption.",
+    "configuration": "reviewed/.oxlintrc.json",
+    "sha256": "a4f8c51aea6b6fc6e9a56aee2d0f42dc35ca6283e2965ce433721dfa925492d3"
+  },
+  "qualification": "Source-only extracted controller. Canonical vendor modules, native helpers, signals and direct entry have not run. Production resolver/build/signature binding remains deliberately unavailable; injected source tests do not establish default-entry readiness."
+}

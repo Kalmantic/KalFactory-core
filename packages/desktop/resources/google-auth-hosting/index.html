@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>open-Factory</title>
+    <style>
+      body {
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+        margin: 48px auto;
+        max-width: 36rem;
+        padding: 0 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <p>Returning to open-Factory…</p>
+    <p>
+      If nothing happens,
+      <a id="open" href="openfactory://auth/google">Open open-Factory</a>.
+    </p>
+    <script>
+      var href = "openfactory://auth/google" + location.search + location.hash;
+      document.getElementById("open").href = href;
+      location.replace(href);
+    </script>
+  </body>
+</html>

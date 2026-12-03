@@ -1,0 +1,10 @@
+context platform=android timeout=90000 retries=0
+env APP_ID=sh.openkals
+env EVIDENCE_DIR=batch0-android-native-evidence
+
+open "${APP_ID}"
+wait "id=\"welcome-screen\"" 30000
+wait "id=\"welcome-scan-qr\"" 10000
+screenshot "${EVIDENCE_DIR}/screenshots/fresh-light.png"
+close
+

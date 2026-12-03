@@ -1,0 +1,19 @@
+name = "software-factory-relay"
+main = "src/cloudflare-adapter.ts"
+compatibility_date = "2024-12-01"
+workers_dev = true
+routes = [{ pattern = "relay.example.com", custom_domain = true }]
+
+# No OPENKALS_RELAY_UPSTREAM: Durable Objects terminate /ws here.
+# The Fly cutover in wrangler.toml is dead (openkals-relay-next.fly.dev NXDOMAIN).
+
+[observability]
+enabled = true
+
+[[durable_objects.bindings]]
+name = "RELAY"
+class_name = "RelayDurableObject"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RelayDurableObject"]

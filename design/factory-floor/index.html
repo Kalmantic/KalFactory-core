@@ -1,0 +1,2049 @@
+<!doctype html>
+<html lang="en" data-scene="watch" data-tab="watch" data-station="gov">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Factory Floor — mock</title>
+    <style>
+      :root {
+        --s0: #ffffff;
+        --s1: #fafafa;
+        --s2: #f4f4f5;
+        --s3: #e4e4e7;
+        --fg: #0f0f11;
+        --muted: #5c5c63;
+        --extra: #6b6b72;
+        --bd: #e4e4e7;
+        --ac: #3d5afe;
+        --acf: #ffffff;
+        --live: #00ced1;
+        --run: #5caaf6;
+        --ok: #35c264;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        font:
+          400 14px/20px "Helvetica Neue",
+          "Segoe UI",
+          Arial,
+          sans-serif;
+        color: var(--fg);
+        background: var(--s2);
+        -webkit-font-smoothing: antialiased;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--ac);
+        outline-offset: 2px;
+      }
+
+      .mock {
+        flex: 0 0 40px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        background: #16171c;
+        color: #d4d6db;
+      }
+      .mock b {
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        font-size: 11px;
+        text-transform: uppercase;
+        color: #7f8794;
+      }
+      .mock button {
+        height: 24px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: #9aa0ab;
+      }
+      .mock button.is-on {
+        background: #2a2c33;
+        color: #fff;
+      }
+      .mock .note {
+        margin-left: auto;
+        color: #7f8794;
+        font-size: 12px;
+      }
+
+      .app {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+      }
+      .sb {
+        flex: 0 0 240px;
+        display: flex;
+        flex-direction: column;
+        background: var(--s2);
+        border-right: 1px solid var(--bd);
+        padding: 8px;
+        overflow: auto;
+      }
+      .sb .proj {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 36px;
+        padding: 8px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--s1);
+        text-align: left;
+      }
+      .sb .proj.is-on {
+        background: var(--s0);
+      }
+      .sb .mark {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        background: #7a6aa8;
+        color: #fff;
+        font-size: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .sb .chev {
+        width: 16px;
+        height: 16px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+        flex: 0 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .sb .tree {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .sb .stage-row,
+      .sb .station-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 28px;
+        padding: 4px 8px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        text-align: left;
+        color: var(--muted);
+      }
+      .sb .stage-row {
+        padding-left: 28px;
+        color: var(--fg);
+      }
+      .sb .station-row {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        min-height: 44px;
+        padding: 8px 8px 8px 44px;
+        font-size: 13px;
+      }
+      .sb .stage-row.is-on,
+      .sb .station-row.is-on {
+        background: var(--s0);
+        color: var(--fg);
+      }
+      .sb .stage-row.is-later,
+      .sb .station-row.is-later {
+        opacity: 0.4;
+      }
+      .sb .stage-row .lab,
+      .sb .station-row .lab {
+        flex: 1;
+        min-width: 0;
+      }
+      .sb .station-row .doing {
+        width: 100%;
+        margin: 2px 0 6px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 16px;
+      }
+      .sb .acts {
+        display: flex;
+        gap: 4px;
+      }
+      .sb .acts button {
+        height: 22px;
+        padding: 0 8px;
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        background: var(--s0);
+        color: var(--fg);
+        font-size: 12px;
+      }
+      .sb .hint {
+        margin: 12px 8px 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .stage {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--s0);
+      }
+      .head {
+        flex: 0 0 36px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .head h1 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 300;
+      }
+      .head .sp {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 22px;
+        padding: 0 8px;
+        border: 1px solid var(--bd);
+        border-radius: 999px;
+        background: var(--s2);
+        font-size: 12px;
+      }
+
+      .tabs {
+        flex: 0 0 36px;
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+        padding: 0 8px;
+        border-bottom: 1px solid var(--bd);
+        overflow: auto;
+      }
+      .tabs button {
+        height: 32px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 8px 8px 0 0;
+        background: transparent;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+      .tabs button.is-on {
+        background: var(--s0);
+        color: var(--fg);
+        margin-bottom: -1px;
+        border: 1px solid var(--bd);
+        border-bottom-color: var(--s0);
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 99px;
+        background: var(--extra);
+        flex: 0 0 6px;
+      }
+      .dot.run {
+        background: var(--run);
+      }
+      .dot.ok {
+        background: var(--ok);
+      }
+
+      .pane {
+        display: none;
+        flex: 1;
+        min-height: 0;
+        flex-direction: column;
+      }
+      html[data-tab="watch"] .p-watch,
+      html[data-tab="verification"] .p-verify,
+      html[data-tab="agent"] .p-agent {
+        display: flex;
+      }
+
+      .floor {
+        display: none;
+        flex: 1;
+        min-height: 0;
+      }
+      html[data-scene="start"] .floor-start {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        background: var(--s0);
+      }
+      html[data-scene="approve"] .floor-approve,
+      html[data-scene="watch"] .floor-run,
+      html[data-scene="proven"] .floor-run {
+        display: flex;
+      }
+
+      .wstage {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        position: relative;
+      }
+      .canvas {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+        position: relative;
+        padding: 32px;
+        background:
+          radial-gradient(rgba(15, 15, 17, 0.08) 1px, transparent 1.2px) 0 0 / 16px 16px,
+          var(--s2);
+      }
+      .board {
+        position: relative;
+        width: 1280px;
+        height: 820px;
+      }
+      .edges {
+        position: absolute;
+        inset: 0;
+        width: 1280px;
+        height: 820px;
+        pointer-events: none;
+      }
+      .squad {
+        position: absolute;
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.55);
+        pointer-events: none;
+      }
+      .band {
+        position: absolute;
+        color: var(--extra);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+      }
+      .agent {
+        position: absolute;
+        width: 220px;
+        padding: 0;
+        text-align: left;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        background: var(--s0);
+        overflow: hidden;
+        user-select: none;
+      }
+      .agent .hd {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px 0;
+      }
+      .agent .pv {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .agent .nm {
+        padding: 2px 12px 0;
+      }
+      .agent .job {
+        padding: 0 12px 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .agent .term {
+        padding: 8px 12px;
+        min-height: 36px;
+        background: #16171c;
+        color: #d4d6db;
+        font:
+          11px/1.45 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Monaco,
+          Consolas,
+          monospace;
+      }
+      .agent .term .dim {
+        color: #7f8794;
+      }
+      .agent.is-on {
+        box-shadow: inset 2px 0 0 var(--ac);
+      }
+      .agent.is-run {
+        border-color: var(--live);
+      }
+      .agent.is-wait {
+        border-style: dashed;
+      }
+      .agent .st {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .agent .st.run {
+        color: var(--run);
+      }
+      .agent .st.done {
+        color: var(--ok);
+      }
+      .floor-count {
+        position: sticky;
+        left: 0;
+        bottom: 0;
+        z-index: 2;
+        width: max-content;
+        margin-top: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 28px;
+        padding: 0 10px;
+        border-radius: 999px;
+        background: var(--s0);
+        border: 1px solid var(--bd);
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .side {
+        display: none;
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 3;
+        flex-direction: column;
+        width: 380px;
+        background: var(--s0);
+        border-left: 1px solid var(--bd);
+        box-shadow: -12px 0 32px rgba(15, 15, 17, 0.06);
+      }
+      .side .sc .msg {
+        max-width: none;
+        margin: 0 0 16px;
+      }
+      .side .sc .you .bubble {
+        max-width: 100%;
+      }
+      .work-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .cmd {
+        font:
+          12px/1.4 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Monaco,
+          Consolas,
+          monospace;
+        background: var(--s2);
+        padding: 2px 6px;
+        border-radius: 4px;
+      }
+      .side-foot {
+        display: flex;
+        gap: 8px;
+        padding: 12px;
+        border-top: 1px solid var(--bd);
+      }
+      html[data-inspect="open"]:not([data-modal="open"]) .side {
+        display: flex;
+      }
+      .side .sh {
+        flex: 0 0 36px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 8px 0 12px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .side .sh .n {
+        flex: 1;
+        min-width: 0;
+        font-weight: 300;
+      }
+      .side .sh .s {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .side .x {
+        height: 28px;
+        min-width: 28px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .side .x:hover {
+        background: var(--s2);
+        color: var(--fg);
+      }
+      .side .sc {
+        flex: 1;
+        overflow: auto;
+        padding: 16px;
+      }
+      .kv {
+        display: grid;
+        grid-template-columns: 88px minmax(0, 1fr);
+        gap: 6px 12px;
+        font-size: 12px;
+      }
+      .kv .k {
+        color: var(--muted);
+      }
+      .kv span {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .lab {
+        margin: 16px 0 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .lab:first-child {
+        margin-top: 0;
+      }
+      textarea,
+      input[type="text"] {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        background: var(--s1);
+        font: inherit;
+        color: var(--fg);
+      }
+      textarea {
+        min-height: 88px;
+        resize: vertical;
+      }
+      .btn {
+        height: 32px;
+        padding: 0 12px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: var(--s3);
+      }
+      .btn.p {
+        background: var(--ac);
+        color: var(--acf);
+      }
+      .btn.g {
+        background: transparent;
+        color: var(--muted);
+      }
+      .btn.g:hover {
+        background: var(--s2);
+        color: var(--fg);
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .approve {
+        margin: 16px 24px 0;
+        padding: 16px;
+        flex: 0 0 auto;
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        background: var(--s0);
+      }
+      .approve .t {
+        font-weight: 500;
+      }
+      .approve .h {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 12px;
+        max-width: 62ch;
+      }
+
+      .proof {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+      }
+      .read {
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 24px 24px 48px;
+      }
+      .read h2 {
+        margin: 0 0 12px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .read p {
+        margin: 0 0 16px;
+        color: var(--muted);
+      }
+      .metric {
+        display: flex;
+        gap: 24px;
+        margin: 0 0 24px;
+      }
+      .metric div {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .metric b {
+        display: block;
+        color: var(--fg);
+        font-size: 14px;
+        font-weight: 400;
+        margin-bottom: 2px;
+      }
+      .group {
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--s1);
+      }
+      .grow {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px;
+      }
+      .grow + .grow {
+        border-top: 1px solid var(--bd);
+      }
+      .grow .h {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .trail {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .trail.ok {
+        color: #3e704a;
+      }
+
+      .talk {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 24px 32px;
+      }
+      .msg {
+        max-width: 720px;
+        margin: 0 auto 16px;
+      }
+      .msg .who {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .msg .body {
+        overflow-wrap: anywhere;
+      }
+      .you {
+        display: flex;
+        justify-content: flex-end;
+      }
+      .you .bubble {
+        background: var(--s3);
+        border-radius: 16px;
+        border-top-right-radius: 4px;
+        padding: 16px;
+        max-width: 520px;
+      }
+      .thread-lead {
+        max-width: 720px;
+        margin: 0 auto 24px;
+        color: var(--muted);
+      }
+      .convert {
+        max-width: 720px;
+        margin: 24px auto 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+      .convert .h {
+        color: var(--muted);
+        font-size: 12px;
+        max-width: 46ch;
+      }
+
+      .composer {
+        flex: 0 0 auto;
+        display: none;
+        gap: 8px;
+        align-items: flex-end;
+        padding: 12px;
+        border-top: 1px solid var(--bd);
+      }
+      html[data-tab="watch"][data-scene="start"] .composer,
+      html[data-tab="watch"][data-scene="watch"] .composer {
+        display: flex;
+      }
+      html[data-tab="agent"] .composer {
+        display: none;
+      }
+
+      .p-agent {
+        background: var(--s0);
+      }
+      .agent-chat {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 32px 32px 16px;
+      }
+      .agent-chat .col {
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      .agent-chat .you-row {
+        display: flex;
+        justify-content: flex-end;
+        margin: 0 0 24px;
+      }
+      .agent-chat .bubble {
+        background: var(--s3);
+        border-radius: 16px;
+        border-top-right-radius: 4px;
+        padding: 12px 16px;
+        max-width: 520px;
+      }
+      .agent-chat .turn p {
+        margin: 0 0 16px;
+      }
+      .agent-chat .turn p:last-child {
+        margin-bottom: 0;
+      }
+      .agent-chat .turn b {
+        font-weight: 500;
+      }
+      .agent-chat .turn ul {
+        margin: 0 0 16px;
+        padding-left: 1.2em;
+      }
+      .agent-chat .turn li {
+        margin: 0 0 8px;
+      }
+      .agent-chat .slash {
+        color: var(--ac);
+        font:
+          12px/1.4 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Monaco,
+          Consolas,
+          monospace;
+      }
+      .agent-bar {
+        flex: 0 0 auto;
+        padding: 12px 24px 16px;
+        border-top: 1px solid var(--bd);
+        background: var(--s0);
+      }
+      .agent-bar .box {
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
+        border: 1px solid var(--bd);
+        border-radius: 16px;
+        background: var(--s1);
+        padding: 10px 12px 8px;
+      }
+      .agent-bar textarea {
+        border: 0;
+        background: transparent;
+        min-height: 44px;
+        padding: 0 4px;
+        resize: none;
+      }
+      .agent-tools {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .agent-tools .sp {
+        margin-left: auto;
+      }
+      .send {
+        width: 28px;
+        height: 28px;
+        border: 0;
+        border-radius: 99px;
+        background: var(--ac);
+        color: var(--acf);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        background: rgba(0, 0, 0, 0.55);
+        align-items: center;
+        justify-content: center;
+        padding: 2.5vh 2.5vw;
+      }
+      html[data-modal="open"] .overlay {
+        display: flex;
+      }
+      .sheet {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        background: var(--s1);
+        border: 1px solid var(--s2);
+        border-radius: 16px;
+      }
+      .sheet .mh {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--s2);
+      }
+      .sheet .mh .titles {
+        flex: 1;
+        min-width: 0;
+      }
+      .sheet .mh .t {
+        font-weight: 500;
+      }
+      .sheet .mh .s {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .sheet .x {
+        height: 28px;
+        min-width: 28px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .sheet .x:hover {
+        background: var(--s2);
+        color: var(--fg);
+      }
+      .sheet .mb {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 24px 32px;
+      }
+      .sheet .mb .msg {
+        max-width: 960px;
+      }
+      .sheet .mf {
+        flex: 0 0 auto;
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+        padding: 12px 24px 16px;
+        border-top: 1px solid var(--s2);
+      }
+      .sheet .mf .box {
+        flex: 1;
+        min-width: 0;
+      }
+      .sheet .mf .who {
+        color: var(--muted);
+        font-size: 12px;
+        padding-bottom: 8px;
+      }
+      .sheet .mf textarea {
+        min-height: 72px;
+      }
+      .composer .who {
+        color: var(--muted);
+        font-size: 12px;
+        padding-bottom: 8px;
+      }
+      .composer .box {
+        flex: 1;
+      }
+      .composer textarea {
+        min-height: 44px;
+      }
+
+      html[data-scene="start"] .live-only,
+      html[data-scene="approve"] .live-only,
+      html[data-scene="proven"] .live-only {
+        display: none;
+      }
+      html[data-scene="start"] .tab-watch .dot,
+      html[data-scene="approve"] .tab-watch .dot {
+        background: var(--extra);
+      }
+
+      @media (max-width: 1100px) {
+        .sb {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="mock">
+      <b>Mock</b>
+      <button type="button" data-scene="start">Start</button>
+      <button type="button" data-scene="approve">Approve</button>
+      <button type="button" data-scene="watch" class="is-on">Watch</button>
+      <button type="button" data-scene="verify">Verification</button>
+      <button type="button" data-scene="proven">Proven</button>
+      <span class="note">Click a role to open its chat. Not the live plugin.</span>
+    </div>
+
+    <div class="app">
+      <aside class="sb">
+        <div class="tree" id="factory-tree"></div>
+        <p class="hint">Click Governor, Designer, or CTO to open that agent’s chat.</p>
+      </aside>
+
+      <main class="stage">
+        <header class="head">
+          <h1>HealthApp</h1>
+          <div class="sp live-only">
+            <span class="badge"><i class="dot run"></i> Running</span>
+            <span data-live-count>3 agents working</span>
+          </div>
+        </header>
+
+        <nav class="tabs" aria-label="Workspace tabs">
+          <button type="button" class="tab-watch is-on" data-tab="watch">
+            <span class="dot run" data-live></span>
+            Watch
+          </button>
+          <button type="button" data-tab="verification">Verification</button>
+          <span id="agent-tabs"></span>
+        </nav>
+
+        <section class="pane p-watch">
+          <div class="floor floor-start">
+            <div class="talk" id="start-thread">
+              <p class="thread-lead">
+                This Factory is named HealthApp. Talk until the outcome is clear. Convert when a
+                squad should take this thread.
+              </p>
+              <div class="msg">
+                <div class="who">You</div>
+                <div class="you">
+                  <div class="bubble">
+                    Build a small HTTP app with GET /health returning 200 {ok:true}
+                  </div>
+                </div>
+              </div>
+              <div class="msg">
+                <div class="who">This thread</div>
+                <div class="body">
+                  Enough to convert. Product, Architecture, makers, and an independent reviewer all
+                  read this conversation, so one agent's guesses do not become the plan. Existing
+                  agent tabs stay.
+                </div>
+              </div>
+              <div class="convert">
+                <button type="button" class="btn p" data-scene="approve">Convert to Factory</button>
+                <span class="h"
+                  >HealthApp · software-application.v1 · nothing runs until you approve the
+                  roster</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="floor floor-approve">
+            <div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+              <div class="approve">
+                <div class="t">Approve this Factory run?</div>
+                <div class="h">
+                  This thread becomes the goal. Governor plus eleven stations. Codex builds. Claude
+                  reviews independently. Parallel writers start only after architecture review.
+                  Nothing runs until you approve.
+                </div>
+                <div class="row">
+                  <button type="button" class="btn p" data-scene="watch">Approve</button>
+                  <button type="button" class="btn g" data-scene="start">Cancel</button>
+                </div>
+              </div>
+              <div class="canvas"><div class="board" data-board="preview"></div></div>
+            </div>
+          </div>
+
+          <div class="floor floor-run">
+            <div class="wstage">
+              <div class="canvas">
+                <div class="board" data-board="live"></div>
+                <div class="floor-count">
+                  <span class="dot run" data-live></span>
+                  <span data-live-count>3 agents working</span>
+                </div>
+              </div>
+              <aside class="side">
+                <div class="sh">
+                  <span class="n" data-sel-name>Governor</span>
+                  <span class="s" data-sel-st>working</span>
+                  <button
+                    type="button"
+                    class="x"
+                    data-close-inspect
+                    aria-label="Hide details (Escape)"
+                    title="Esc"
+                  >
+                    Esc
+                  </button>
+                </div>
+                <div class="sc" id="inspect-thread"></div>
+                <div class="side-foot">
+                  <button type="button" class="btn p" data-open-talk>Pin</button>
+                  <button type="button" class="btn g" data-close-inspect>Close</button>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane p-agent">
+          <div class="agent-chat"><div class="col" id="agent-chat"></div></div>
+          <footer class="agent-bar">
+            <div class="box">
+              <textarea data-agent-text placeholder="Ask or steer this station…"></textarea>
+              <div class="agent-tools">
+                <span>+</span>
+                <span data-agent-model>Claude · Opus</span>
+                <span>High</span>
+                <span class="sp"></span>
+                <button type="button" class="send" aria-label="Send">↑</button>
+              </div>
+            </div>
+          </footer>
+        </section>
+
+        <section class="pane p-verify">
+          <div class="proof">
+            <div class="read">
+              <h2>Verification</h2>
+              <p data-proof-lead>
+                Proof of a working app. Empty until the run is proven crash-free.
+              </p>
+              <div class="metric">
+                <div><b data-delivery>not yet</b>Delivery</div>
+                <div><b data-runnable>not proven</b>Runnable</div>
+                <div><b>independent</b>Assurance</div>
+              </div>
+              <div class="lab">Receipts</div>
+              <div class="group" id="receipts"></div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="composer">
+          <div class="box">
+            <div class="who" data-steer>Steer Implement API</div>
+            <textarea data-composer-text placeholder="Correction or new direction…"></textarea>
+          </div>
+          <button type="button" class="btn p" data-composer-cta>Steer</button>
+        </footer>
+      </main>
+    </div>
+
+    <div
+      class="overlay"
+      id="agent-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <div class="sheet">
+        <header class="mh">
+          <div class="titles">
+            <div class="t" id="modal-title" data-sel-name>Implement API</div>
+            <div class="s" data-talk-who>Implement API · Codex · working</div>
+          </div>
+          <button
+            type="button"
+            class="x"
+            data-close-modal
+            aria-label="Back (Escape)"
+            title="Back (Esc)"
+          >
+            Esc
+          </button>
+        </header>
+        <div class="mb" id="modal-thread"></div>
+        <div class="mf">
+          <div class="box">
+            <div class="who" data-steer>Steer Implement API</div>
+            <textarea placeholder="Correction or new direction…"></textarea>
+          </div>
+          <button type="button" class="btn p">Steer</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const IN = 24,
+        CW = 220,
+        CH = 118,
+        COL = 252,
+        GAP = 56,
+        TOP = 60,
+        RGAP = 18;
+      function colX(i) {
+        return IN + i * (COL + GAP) + 16;
+      }
+      function rowY(i) {
+        return TOP + i * (CH + RGAP);
+      }
+      const AGENTS = [
+        {
+          id: "gov",
+          x: colX(0),
+          y: rowY(0),
+          name: "Governor",
+          role: "Governor",
+          job: "Orchestrates the plan",
+          pv: "claude/opus",
+          host: "Claude",
+          klass: "anthropic-claude",
+          auth: "read",
+          edge: "Steers every working station. Does not write product.",
+          why: "Parent of every station. Visible on the floor, not hidden.",
+          term: "routing · two writers live",
+        },
+        {
+          id: "product",
+          x: colX(1),
+          y: rowY(0),
+          name: "Product",
+          role: "Discovery",
+          job: "Intent contract",
+          pv: "codex/gpt-5.4",
+          host: "Codex",
+          klass: "openai-codex",
+          auth: "read",
+          edge: "You → Product → Research",
+          why: "Shapes the goal. Does not build.",
+          term: "intent-contract.v1 accepted",
+        },
+        {
+          id: "research",
+          x: colX(1),
+          y: rowY(1),
+          name: "Research",
+          role: "Research",
+          job: "Component choices",
+          pv: "codex/gpt-5.4",
+          host: "Codex",
+          klass: "openai-codex",
+          auth: "network_read",
+          edge: "Product → Research → Design",
+          why: "Looks outward. Hands a shortlist to Design.",
+          term: "stdlib http · no extra deps",
+        },
+        {
+          id: "design",
+          x: colX(1),
+          y: rowY(2),
+          name: "Designer",
+          role: "Design",
+          job: "Experience receipt",
+          pv: "codex/gpt-5.4",
+          host: "Codex",
+          klass: "openai-codex",
+          auth: "read",
+          edge: "Research → Design → Approach",
+          why: "Locks the user journey before approach.",
+          term: "GET /health → 200 {ok:true}",
+        },
+        {
+          id: "approach",
+          x: colX(1),
+          y: rowY(3),
+          name: "Approach",
+          role: "Approach",
+          job: "Approach author",
+          pv: "codex/gpt-5.4",
+          host: "Codex",
+          klass: "openai-codex",
+          auth: "read",
+          edge: "Design → Approach → Approach review",
+          why: "Maker of the plan. Cannot mark itself reviewed.",
+          term: "approach rev 1 accepted",
+        },
+        {
+          id: "areview",
+          x: colX(1),
+          y: rowY(4),
+          name: "Approach review",
+          role: "Checker",
+          job: "Independent approach check",
+          pv: "claude/opus",
+          host: "Claude",
+          klass: "anthropic-claude",
+          auth: "verify",
+          edge: "Approach → Approach review → Architecture",
+          why: "Different class from Approach. Blocks the write path if intent is unmet.",
+          term: "independentReviewOccurred",
+        },
+        {
+          id: "arch",
+          x: colX(2),
+          y: rowY(0),
+          name: "CTO",
+          role: "Architecture",
+          job: "Write-scope contract",
+          pv: "codex/gpt-5.4",
+          host: "Codex",
+          klass: "openai-codex",
+          auth: "read",
+          edge: "Approach review → Architecture → Architecture review",
+          why: "Splits API and UI so two makers can write in parallel.",
+          term: "modules api · ui",
+        },
+        {
+          id: "archrev",
+          x: colX(2),
+          y: rowY(1),
+          name: "Architecture review",
+          role: "Checker",
+          job: "Independent contract check",
+          pv: "claude/opus",
+          host: "Claude",
+          klass: "anthropic-claude",
+          auth: "verify",
+          edge: "Architecture → Architecture review → both makers",
+          why: "Gate before parallel writers. Same class as Approach review, not the architecture author.",
+          term: "scopes disjoint · gate open",
+        },
+        {
+          id: "api",
+          x: colX(2),
+          y: rowY(2),
+          name: "Implement API",
+          role: "Maker",
+          job: "Backend builder",
+          pv: "codex/gpt-5.4",
+          host: "Codex",
+          klass: "openai-codex",
+          auth: "write",
+          edge: "Architecture review → this station → Integrate",
+          why: "Writes only the API worktree. The UI maker is a sibling, not a reviewer.",
+          term: "GET /health in worktree",
+        },
+        {
+          id: "ui",
+          x: colX(2),
+          y: rowY(3),
+          name: "Implement UI",
+          role: "Maker",
+          job: "Frontend builder",
+          pv: "codex/gpt-5.4",
+          host: "Codex",
+          klass: "openai-codex",
+          auth: "write",
+          edge: "Architecture review → this station → Integrate",
+          why: "Writes only the UI worktree. Runs beside the API maker.",
+          term: "page binds /health",
+        },
+        {
+          id: "integrate",
+          x: colX(2),
+          y: rowY(4),
+          name: "Integrate",
+          role: "Maker",
+          job: "Join checked modules",
+          pv: "codex/gpt-5.4",
+          host: "Codex",
+          klass: "openai-codex",
+          auth: "write",
+          edge: "Both makers → Integrate → Independent review",
+          why: "Applies module commits in contract order. Does not invent a merge.",
+          term: "waiting on both makers",
+        },
+        {
+          id: "review",
+          x: colX(3),
+          y: rowY(2),
+          name: "Independent review",
+          role: "Checker",
+          job: "Independent QA",
+          pv: "claude/opus",
+          host: "Claude",
+          klass: "anthropic-claude",
+          auth: "verify",
+          edge: "Integrate → Independent review → Documentation",
+          why: "Fresh agent. Different class from the makers. No product writes.",
+          term: "waiting on integrate",
+        },
+        {
+          id: "docs",
+          x: colX(3),
+          y: rowY(3),
+          name: "Documentation",
+          role: "Maker",
+          job: "OpenWiki pages",
+          pv: "codex/gpt-5.4",
+          host: "Codex",
+          klass: "openai-codex",
+          auth: "write",
+          edge: "Independent review → Documentation → Handoff",
+          why: "Knowledge receipt. Missing CLI is a gap, not a second wiki.",
+          term: "queued",
+        },
+        {
+          id: "handoff",
+          x: colX(3),
+          y: rowY(4),
+          name: "Handoff",
+          role: "Handoff",
+          job: "Working actions",
+          pv: "codex/gpt-5.4",
+          host: "Codex",
+          klass: "openai-codex",
+          auth: "read",
+          edge: "Documentation → Handoff",
+          why: "Tells you how to start and continue. Delivery is still Verification.",
+          term: "queued",
+        },
+      ];
+      const EDGES = [
+        { from: "product", to: "research", label: "INTENT" },
+        { from: "research", to: "design", label: "DIRECTION" },
+        { from: "design", to: "approach", label: "DESIGN" },
+        { from: "approach", to: "areview", label: "REVIEW" },
+        { from: "areview", to: "arch", label: "PLAN" },
+        { from: "arch", to: "archrev", label: "REVIEW" },
+        { from: "archrev", to: "api", label: "WRITE" },
+        { from: "archrev", to: "ui", label: "WRITE" },
+        { from: "api", to: "integrate", label: "JOIN" },
+        { from: "ui", to: "integrate", label: "JOIN" },
+        { from: "integrate", to: "review", label: "CHECK" },
+        { from: "review", to: "docs", label: "WIKI" },
+        { from: "docs", to: "handoff", label: "SHIP" },
+        { from: "gov", to: "api", label: "STEER", dashed: true },
+        { from: "gov", to: "ui", label: "STEER", dashed: true },
+      ];
+      const SQUADS = [
+        { id: "CONTROL", x: IN, y: IN, w: COL, h: TOP - IN + CH + 16 },
+        {
+          id: "SHAPE",
+          x: IN + COL + GAP,
+          y: IN,
+          w: COL,
+          h: TOP - IN + 5 * (CH + RGAP) - RGAP + 16,
+        },
+        {
+          id: "BUILD",
+          x: IN + 2 * (COL + GAP),
+          y: IN,
+          w: COL,
+          h: TOP - IN + 5 * (CH + RGAP) - RGAP + 16,
+        },
+        {
+          id: "VERIFY",
+          x: IN + 3 * (COL + GAP),
+          y: IN,
+          w: COL,
+          h: TOP - IN + 5 * (CH + RGAP) - RGAP + 16,
+        },
+      ];
+      const RECEIPTS = [
+        "approach",
+        "intent",
+        "experience",
+        "technical",
+        "runnable",
+        "dependency",
+        "knowledge",
+        "integrity",
+      ];
+      const FACTORY_NAME = "HealthApp";
+      const STAGE_RANK = { start: 0, approve: 1, watch: 2, verify: 3, proven: 4 };
+      const STAGES = [
+        { id: "start", label: "Start", stations: [] },
+        { id: "approve", label: "Approve", stations: [] },
+        {
+          id: "watch",
+          label: "Watch",
+          stations: [
+            { id: "gov", label: "Governor" },
+            { id: "design", label: "Designer" },
+            { id: "arch", label: "CTO" },
+          ],
+        },
+        {
+          id: "verify",
+          label: "Verification",
+          stations: [{ id: "review", label: "Independent review" }],
+        },
+        { id: "proven", label: "Proven", stations: [] },
+      ];
+      const WORK = {
+        gov: {
+          doing: "routing two writers",
+          worked: "18s",
+          prompt: "what are you working on",
+          model: "Claude · Opus",
+          body: `<p>I'm Governor for HealthApp. Two writers are live. Here's the current work:</p>
+        <p><b>What I'm doing</b></p>
+        <ul>
+          <li>Routing Implement API and Implement UI off the same architecture contract</li>
+          <li>Steering only when a writer drifts — no product writes from this station</li>
+          <li>Keeping CTO's write gate closed until Approach review lands</li>
+        </ul>
+        <p><b>How I work</b></p>
+        <ul>
+          <li>Stations ask each other first. You are the exception.</li>
+          <li>I can pin a writer with <span class="slash">/steer</span> or you can open that station yourself</li>
+          <li>I remember the goal from Start. I do not invent a new one.</li>
+        </ul>`,
+        },
+        design: {
+          doing: "GET /health screens",
+          worked: "42s",
+          prompt: "what are you working on",
+          model: "Codex · GPT-5.4",
+          body: `<p>I'm Designer for HealthApp. The journey is locked. Here's the current work:</p>
+        <p><b>What I'm doing</b></p>
+        <ul>
+          <li>Health page: GET /health returns 200 <span class="slash">{ok:true}</span></li>
+          <li>Error state when the API is down</li>
+          <li>Approach can cite this revision — I am not building the page</li>
+        </ul>
+        <p><b>How I work</b></p>
+        <ul>
+          <li>I lock the user journey before Approach writes a plan</li>
+          <li>Use <span class="slash">/design</span> to inspect this receipt or pin this station</li>
+          <li>UI maker reads this. I do not write product code.</li>
+        </ul>`,
+        },
+        arch: {
+          doing: "waiting on approach review",
+          worked: "0s",
+          prompt: "what are you working on",
+          model: "Codex · GPT-5.4",
+          body: `<p>I'm CTO for HealthApp. Write scopes are ready. The gate is still closed.</p>
+        <p><b>What I'm doing</b></p>
+        <ul>
+          <li>API worktree vs UI worktree — disjoint write scopes</li>
+          <li>Waiting on Approach review before parallel writers start</li>
+          <li>Architecture review already passed on the split</li>
+        </ul>
+        <p><b>How I work</b></p>
+        <ul>
+          <li>I split the system. I do not implement it.</li>
+          <li>Use <span class="slash">/cto</span> to inspect this contract or pin this station</li>
+          <li>Governor opens the write gate after Approach review.</li>
+        </ul>`,
+        },
+        review: {
+          doing: "waiting on integrate",
+          worked: "0s",
+          prompt: "what are you working on",
+          model: "Claude · Opus",
+          body: `<p>I'm Independent review. I have not started.</p>
+        <p><b>What I'm doing</b></p>
+        <ul>
+          <li>Waiting on Integrate to join the two module commits</li>
+          <li>No product writes. Different class from the makers.</li>
+        </ul>`,
+        },
+      };
+      const openGroups = { factory: true, watch: true, verify: false };
+      const byId = Object.fromEntries(AGENTS.map((a) => [a.id, a]));
+      const W = CW,
+        H = CH;
+
+      function statusFor(scene, id) {
+        if (scene === "start") return "idle";
+        if (scene === "approve") return "planned";
+        if (scene === "proven") return id === "docs" ? "queued" : "done";
+        if (id === "gov" || id === "design" || id === "api" || id === "ui") return "working";
+        if (
+          id === "arch" ||
+          id === "integrate" ||
+          id === "review" ||
+          id === "docs" ||
+          id === "handoff"
+        )
+          return "waiting";
+        return "done";
+      }
+
+      function stClass(st) {
+        if (st === "working") return "run";
+        if (st === "done") return "done";
+        return "";
+      }
+
+      function drawBoard(root, scene, selected) {
+        if (!root) return;
+        const ns = "http://www.w3.org/2000/svg";
+        root.innerHTML = "";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("class", "edges");
+        svg.setAttribute("viewBox", "0 0 1280 820");
+        const defs = document.createElementNS(ns, "defs");
+        const marker = document.createElementNS(ns, "marker");
+        marker.setAttribute("id", `arr-${root.dataset.board}`);
+        marker.setAttribute("markerWidth", "8");
+        marker.setAttribute("markerHeight", "8");
+        marker.setAttribute("refX", "7");
+        marker.setAttribute("refY", "4");
+        marker.setAttribute("orient", "auto");
+        const tip = document.createElementNS(ns, "path");
+        tip.setAttribute("d", "M0 0 L8 4 L0 8 z");
+        tip.setAttribute("fill", "#d4d4d8");
+        marker.appendChild(tip);
+        defs.appendChild(marker);
+        svg.appendChild(defs);
+        EDGES.forEach((e) => {
+          if (e.dashed && scene !== "watch") return;
+          const a = byId[e.from],
+            b = byId[e.to];
+          const vertical = a.x === b.x;
+          const x1 = vertical ? a.x + W / 2 : a.x + W;
+          const y1 = vertical ? a.y + H : a.y + H / 2;
+          const x2 = vertical ? b.x + W / 2 : b.x;
+          const y2 = vertical ? b.y : b.y + H / 2;
+          const d = vertical
+            ? `M ${x1} ${y1} C ${x1} ${y1 + 18}, ${x2} ${y2 - 18}, ${x2} ${y2}`
+            : `M ${x1} ${y1} C ${x1 + 36} ${y1}, ${x2 - 36} ${y2}, ${x2} ${y2}`;
+          const path = document.createElementNS(ns, "path");
+          path.setAttribute("d", d);
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", e.dashed ? "#00CED1" : "#d4d4d8");
+          path.setAttribute("stroke-width", "1.5");
+          if (e.dashed) path.setAttribute("stroke-dasharray", "4 4");
+          path.setAttribute("marker-end", `url(#arr-${root.dataset.board})`);
+          svg.appendChild(path);
+          const label = document.createElementNS(ns, "text");
+          label.setAttribute("x", String(vertical ? x1 + 18 : (x1 + x2) / 2));
+          label.setAttribute("y", String(vertical ? (y1 + y2) / 2 + 4 : (y1 + y2) / 2 - 6));
+          label.setAttribute("text-anchor", vertical ? "start" : "middle");
+          label.setAttribute("fill", e.dashed ? "#00CED1" : "#6B6B72");
+          label.setAttribute("font-size", "10");
+          label.setAttribute("font-family", "Helvetica Neue, Segoe UI, sans-serif");
+          label.textContent = e.label;
+          svg.appendChild(label);
+        });
+        root.appendChild(svg);
+        SQUADS.forEach((s) => {
+          const box = document.createElement("div");
+          box.className = "squad";
+          box.style.left = `${s.x}px`;
+          box.style.top = `${s.y}px`;
+          box.style.width = `${s.w}px`;
+          box.style.height = `${s.h}px`;
+          root.appendChild(box);
+          const el = document.createElement("div");
+          el.className = "band";
+          el.style.left = `${s.x + 16}px`;
+          el.style.top = `${s.y + 12}px`;
+          el.textContent = s.id;
+          root.appendChild(el);
+        });
+        AGENTS.forEach((a) => {
+          const st = statusFor(scene, a.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `agent${a.id === selected ? " is-on" : ""}${st === "working" ? " is-run" : ""}${st === "planned" || st === "waiting" ? " is-wait" : ""}`;
+          btn.style.left = `${a.x}px`;
+          btn.style.top = `${a.y}px`;
+          btn.dataset.station = a.id;
+          btn.title = "Double-click to open";
+          const line =
+            st === "working" || st === "done" ? a.term : `<span class="dim">${st}</span>`;
+          btn.innerHTML = `<span class="hd"><span class="pv">${a.host}</span><span class="st ${stClass(st)}">${st}</span></span>
+        <div class="nm">${a.name}</div>
+        <div class="job">${a.job}</div>
+        <div class="term">${line}</div>`;
+          root.appendChild(btn);
+        });
+      }
+
+      function workingAgents(scene) {
+        return AGENTS.filter((a) => statusFor(scene, a.id) === "working");
+      }
+
+      function mockScene() {
+        return document.documentElement.dataset.mockScene || "watch";
+      }
+
+      function stageReached(id) {
+        return STAGE_RANK[id] <= STAGE_RANK[mockScene()];
+      }
+
+      function chevron(open) {
+        return open ? "▾" : "▸";
+      }
+
+      const openTabs = new Set();
+
+      function workFor(id) {
+        const a = byId[id];
+        return (
+          WORK[id] || {
+            doing: a ? a.term : "",
+            worked: "0s",
+            prompt: "what are you working on",
+            model: a ? `${a.host}` : "",
+            body: a ? `<p>${a.why}</p>` : "",
+          }
+        );
+      }
+
+      function roleLabel(id) {
+        for (const stage of STAGES) {
+          const hit = stage.stations.find((s) => s.id === id);
+          if (hit) return hit.label;
+        }
+        return byId[id] ? byId[id].name : id;
+      }
+
+      function renderAgentChat(id) {
+        const a = byId[id];
+        const host = document.getElementById("agent-chat");
+        if (!a || !host) return;
+        const w = workFor(id);
+        host.innerHTML = `<div class="you-row"><div class="bubble"></div></div>
+      <div class="turn"></div>
+      <div class="work-meta">Worked for ${w.worked}</div>`;
+        host.querySelector(".bubble").textContent = w.prompt;
+        host.querySelector(".turn").innerHTML = w.body;
+        const model = document.querySelector("[data-agent-model]");
+        if (model) model.textContent = w.model;
+        const ta = document.querySelector("[data-agent-text]");
+        if (ta) ta.placeholder = `Ask or steer ${roleLabel(id)}…`;
+      }
+
+      function renderWorkThread(id) {
+        renderAgentChat(id);
+        const a = byId[id];
+        if (!a) return;
+        const w = workFor(id);
+        const st = statusFor(document.documentElement.dataset.scene, id);
+        const inspect = document.getElementById("inspect-thread");
+        const modal = document.getElementById("modal-thread");
+        const html = `<div class="msg">
+        <div class="who">You</div>
+        <div class="you"><div class="bubble"></div></div>
+      </div>
+      <div class="msg">
+        <div class="who">${roleLabel(id)} · ${a.host} · ${st}</div>
+        <div class="turn"></div>
+        <div class="work-meta"><span>Worked for ${w.worked}</span></div>
+      </div>`;
+        [inspect, modal].forEach((el) => {
+          if (!el) return;
+          el.innerHTML = html;
+          el.querySelector(".bubble").textContent = w.prompt;
+          el.querySelector(".turn").innerHTML = w.body;
+        });
+      }
+
+      function renderFactoryTree() {
+        const host = document.getElementById("factory-tree");
+        if (!host) return;
+        const scene = document.documentElement.dataset.scene;
+        const current = mockScene();
+        const selected = document.documentElement.dataset.station;
+        const inspectOn = document.documentElement.dataset.inspect === "open";
+        const rows = [];
+        rows.push(`<button type="button" class="proj is-on" data-open-factory>
+      <span class="chev" data-toggle-group="factory">${chevron(openGroups.factory)}</span>
+      <span class="mark">HA</span>
+      <span class="lab">${FACTORY_NAME}</span>
+    </button>`);
+        if (openGroups.factory) {
+          STAGES.forEach((stage) => {
+            const reached = stageReached(stage.id);
+            const on = current === stage.id;
+            const hasKids = stage.stations.length > 0;
+            const expanded = hasKids && openGroups[stage.id];
+            const later = reached ? "" : " is-later";
+            const kidChevron = hasKids
+              ? `<span class="chev" data-toggle-group="${stage.id}">${chevron(expanded)}</span>`
+              : `<span class="chev"></span>`;
+            rows.push(`<button type="button" class="stage-row${on ? " is-on" : ""}${later}" data-scene="${stage.id}" ${reached ? "" : "disabled"}>
+          ${kidChevron}
+          <span class="lab">${stage.label}</span>
+        </button>`);
+            if (expanded && reached) {
+              stage.stations.forEach((station) => {
+                const id = station.id;
+                const st = statusFor(scene, id);
+                const w = workFor(id);
+                const sel = inspectOn && selected === id;
+                rows.push(`<div class="station-row${sel ? " is-on" : ""}" data-sb-station="${id}" data-sb-stage="${stage.id}">
+              <span class="dot ${stClass(st) || ""}"></span>
+              <span class="lab">${station.label}</span>
+              <span class="acts">
+                <button type="button" data-sb-inspect="${id}">Inspect</button>
+                <button type="button" data-sb-pin="${id}">Pin</button>
+              </span>
+              <span class="doing">${w.doing} · ${w.worked}</span>
+            </div>`);
+              });
+            }
+          });
+        }
+        host.innerHTML = rows.join("");
+      }
+
+      function renderAgentTabs(scene) {
+        const host = document.getElementById("agent-tabs");
+        host.replaceChildren();
+        const current = document.documentElement.dataset.station;
+        const ids = [...openTabs];
+        if (document.documentElement.dataset.tab === "agent" && current && !openTabs.has(current)) {
+          ids.push(current);
+        }
+        ids.forEach((id) => {
+          const st = statusFor(scene, id);
+          const b = document.createElement("button");
+          b.type = "button";
+          b.dataset.tab = "agent";
+          b.dataset.station = id;
+          b.innerHTML = `<span class="dot ${stClass(st) || ""}"></span>${roleLabel(id)}`;
+          if (document.documentElement.dataset.tab === "agent" && current === id)
+            b.classList.add("is-on");
+          host.appendChild(b);
+        });
+      }
+
+      function selectAgent(id) {
+        const a = byId[id];
+        if (!a) return;
+        document.documentElement.dataset.station = id;
+        const inspectOn = document.documentElement.dataset.inspect === "open";
+        document.querySelectorAll(".agent").forEach((el) => {
+          el.classList.toggle("is-on", inspectOn && el.dataset.station === id);
+        });
+        document.querySelectorAll("[data-sel-name]").forEach((n) => {
+          n.textContent = a.name;
+        });
+        const scene = document.documentElement.dataset.scene;
+        const st = statusFor(scene, id);
+        document.querySelectorAll("[data-sel-st]").forEach((n) => {
+          n.textContent = st;
+        });
+        document.querySelectorAll("[data-steer]").forEach((n) => {
+          n.textContent =
+            st === "working" ? `Steer ${roleLabel(id)}` : `${roleLabel(id)} is not steerable`;
+        });
+        document.querySelectorAll("[data-talk-who]").forEach((n) => {
+          n.textContent = `${roleLabel(id)} · ${a.host} · ${st}`;
+        });
+        document.querySelectorAll("[data-sel-name]").forEach((n) => {
+          n.textContent = roleLabel(id);
+        });
+        renderWorkThread(id);
+        renderAgentTabs(scene);
+        renderFactoryTree();
+      }
+
+      function renderReceipts(scene) {
+        const proven = scene === "proven";
+        document.getElementById("receipts").innerHTML = RECEIPTS.map((kind) => {
+          const ok = proven && kind !== "knowledge";
+          return `<div class="grow"><div><div>${kind}</div><div class="h">${ok ? "present" : "waiting"}</div></div><span class="trail${ok ? " ok" : ""}">${ok ? "ok" : "—"}</span></div>`;
+        }).join("");
+        document.querySelector("[data-proof-lead]").textContent = proven
+          ? "Crash-free prove passed. Knowledge is still a gap."
+          : "Proof of a working app. Empty until the run is proven crash-free.";
+        document.querySelector("[data-delivery]").textContent = proven
+          ? "verified with gaps"
+          : "not yet";
+        document.querySelector("[data-runnable]").textContent = proven
+          ? "crash-free"
+          : "not proven";
+      }
+
+      function openAgentChat(id, pin) {
+        document.documentElement.dataset.modal = "";
+        document.documentElement.dataset.inspect = "";
+        selectAgent(id);
+        if (pin) openTabs.add(id);
+        setTab("agent");
+        renderAgentChat(id);
+        renderAgentTabs(document.documentElement.dataset.scene);
+      }
+
+      function openAgent(id) {
+        openAgentChat(id, true);
+      }
+
+      function closeAgent() {
+        document.documentElement.dataset.modal = "";
+        openTabs.delete(document.documentElement.dataset.station);
+        setTab("watch");
+      }
+
+      function showInspect(id) {
+        openAgentChat(id, false);
+      }
+
+      function hideInspect() {
+        if (inspectTimer) {
+          clearTimeout(inspectTimer);
+          inspectTimer = 0;
+        }
+        document.documentElement.dataset.inspect = "";
+        document.querySelectorAll(".agent").forEach((el) => el.classList.remove("is-on"));
+        const live = workingAgents(document.documentElement.dataset.scene)[0];
+        if (live) selectAgent(live.id);
+      }
+
+      let inspectTimer = 0;
+
+      function setTab(tab) {
+        document.documentElement.dataset.tab = tab;
+        document.querySelectorAll(".tabs button[data-tab]").forEach((b) => {
+          if (b.dataset.tab === "agent") return;
+          b.classList.toggle("is-on", b.dataset.tab === tab);
+        });
+        renderAgentTabs(document.documentElement.dataset.scene);
+      }
+
+      function setScene(scene) {
+        const mock = scene;
+        if (scene === "verify") scene = "watch";
+        hideInspect();
+        closeAgent();
+        document.documentElement.dataset.scene = scene;
+        document.documentElement.dataset.mockScene = mock;
+        document.querySelectorAll(".mock [data-scene]").forEach((b) => {
+          b.classList.toggle("is-on", b.dataset.scene === mock);
+        });
+        if (mock === "start" || mock === "approve" || mock === "watch") setTab("watch");
+        if (mock === "verify" || mock === "proven") setTab("verification");
+        openGroups.watch = mock === "watch" || mock === "approve" || openGroups.watch;
+        openGroups.verify = mock === "verify" || mock === "proven" || openGroups.verify;
+        if (mock === "watch") openGroups.watch = true;
+        if (mock === "verify" || mock === "proven") openGroups.verify = true;
+        const live = workingAgents(scene).length;
+        document.querySelectorAll("[data-live-count]").forEach((n) => {
+          n.textContent = live ? `${live} agents working` : "No agents working";
+        });
+        document.querySelectorAll("[data-live]").forEach((d) => {
+          d.classList.toggle("run", live > 0);
+          d.classList.toggle("ok", scene === "proven");
+        });
+        drawBoard(document.querySelector('[data-board="live"]'), scene, null);
+        drawBoard(document.querySelector('[data-board="preview"]'), scene, null);
+        selectAgent(document.documentElement.dataset.station);
+        renderReceipts(scene);
+        bindComposer(scene);
+        renderFactoryTree();
+      }
+
+      function bindComposer(scene) {
+        const who = document.querySelector(".composer [data-steer]");
+        const ta = document.querySelector("[data-composer-text]");
+        const cta = document.querySelector("[data-composer-cta]");
+        if (scene === "start") {
+          who.textContent = "This thread";
+          ta.placeholder = "Keep talking, or convert when this is the goal…";
+          cta.textContent = "Send";
+          cta.className = "btn";
+          return;
+        }
+        ta.placeholder = "Correction or new direction…";
+        cta.textContent = "Steer";
+        cta.className = "btn p";
+      }
+
+      function sendStart() {
+        if (document.documentElement.dataset.scene !== "start") return;
+        const ta = document.querySelector("[data-composer-text]");
+        const text = ta.value.trim();
+        if (!text) return;
+        const thread = document.getElementById("start-thread");
+        const convert = thread.querySelector(".convert");
+        const you = document.createElement("div");
+        you.className = "msg";
+        you.innerHTML = `<div class="who">You</div><div class="you"><div class="bubble"></div></div>`;
+        you.querySelector(".bubble").textContent = text;
+        const reply = document.createElement("div");
+        reply.className = "msg";
+        reply.innerHTML = `<div class="who">This thread</div><div class="body">Noted. Convert when this thread is the goal.</div>`;
+        thread.insertBefore(you, convert);
+        thread.insertBefore(reply, convert);
+        ta.value = "";
+        convert.scrollIntoView({ block: "nearest" });
+      }
+
+      document.addEventListener("click", (event) => {
+        const toggle = event.target.closest("[data-toggle-group]");
+        if (toggle) {
+          event.preventDefault();
+          event.stopPropagation();
+          const group = toggle.dataset.toggleGroup;
+          openGroups[group] = !openGroups[group];
+          renderFactoryTree();
+          return;
+        }
+        const pin = event.target.closest("[data-sb-pin]");
+        if (pin) {
+          event.preventDefault();
+          event.stopPropagation();
+          const id = pin.dataset.sbPin;
+          const row = pin.closest("[data-sb-station]");
+          const stage = row && row.dataset.sbStage;
+          if (stage) setScene(stage);
+          openAgent(id);
+          return;
+        }
+        const inspectBtn = event.target.closest("[data-sb-inspect]");
+        const stationRow = event.target.closest("[data-sb-station]");
+        if (inspectBtn || stationRow) {
+          event.preventDefault();
+          const id = (inspectBtn && inspectBtn.dataset.sbInspect) || stationRow.dataset.sbStation;
+          const row = (inspectBtn && inspectBtn.closest("[data-sb-station]")) || stationRow;
+          const stage = row && row.dataset.sbStage;
+          if (stage) setScene(stage);
+          showInspect(id);
+          return;
+        }
+        const t = event.target.closest(
+          "[data-scene],[data-tab],[data-station],[data-open-talk],[data-close-modal],[data-composer-cta],[data-close-inspect],[data-open-factory]",
+        );
+        if (!t) {
+          if (event.target.closest(".side, .composer, .tabs, .mock, .overlay, .sb, .head")) return;
+          hideInspect();
+          return;
+        }
+        if (t.hasAttribute("data-open-factory")) {
+          setScene(mockScene());
+          return;
+        }
+        if (t.dataset.scene) {
+          setScene(t.dataset.scene);
+          return;
+        }
+        if (t.dataset.tab === "agent" && t.dataset.station) {
+          openAgentChat(t.dataset.station, openTabs.has(t.dataset.station));
+          return;
+        }
+        if (t.dataset.station && t.matches(".agent")) {
+          openAgentChat(t.dataset.station, false);
+          return;
+        }
+        if (t.dataset.tab) {
+          setTab(t.dataset.tab);
+          return;
+        }
+        if (t.hasAttribute("data-open-talk"))
+          openAgent(t.dataset.station || document.documentElement.dataset.station);
+        if (t.hasAttribute("data-close-modal")) closeAgent();
+        if (t.hasAttribute("data-close-inspect")) hideInspect();
+        if (t.hasAttribute("data-composer-cta")) sendStart();
+      });
+
+      document.querySelector("[data-composer-text]").addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || event.shiftKey) return;
+        if (document.documentElement.dataset.scene !== "start") return;
+        event.preventDefault();
+        sendStart();
+      });
+
+      document.getElementById("agent-modal").addEventListener("click", (event) => {
+        if (event.target.id === "agent-modal") closeAgent();
+      });
+
+      document.addEventListener("dblclick", (event) => {
+        const t = event.target.closest(".agent");
+        if (!t) return;
+        event.preventDefault();
+        openAgent(t.dataset.station);
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        if (document.documentElement.dataset.tab === "agent") {
+          event.preventDefault();
+          setTab("watch");
+          return;
+        }
+        if (document.documentElement.dataset.modal === "open") {
+          event.preventDefault();
+          closeAgent();
+          return;
+        }
+        if (document.documentElement.dataset.inspect === "open") {
+          event.preventDefault();
+          hideInspect();
+        }
+      });
+
+      setScene("watch");
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="en" data-mode="approve" data-plus="shut" data-grid="lanes" data-layout="shut">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Floor v2 — mock</title>
+    <style>
+      :root {
+        --paper: #f9f8f6;
+        --hover: #f2f0eb;
+        --raised: #ebe8e1;
+        --line: #e5e2da;
+        --fg: #303841;
+        --muted: #7c7575;
+        --extra: #b5b1a8;
+        --mint: #7ae2cf;
+        --navy: #06202b;
+        --term: #111111;
+        --termfg: #f9f8f6;
+        --ok: #76abae;
+        --ui: "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        font: 400 14px/20px var(--ui);
+        color: var(--fg);
+        background: var(--paper);
+        -webkit-font-smoothing: antialiased;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--fg);
+        outline-offset: 2px;
+      }
+
+      .guide {
+        flex: 0 0 40px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        background: var(--navy);
+        color: #d4d6db;
+      }
+      .guide b {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #7f8794;
+      }
+      .guide button {
+        height: 24px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: #9aa0ab;
+      }
+      .guide button.is-on {
+        background: #2a2c33;
+        color: #fff;
+      }
+      .guide .note {
+        margin-left: auto;
+        color: #7f8794;
+        font-size: 12px;
+      }
+
+      .app {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+      }
+      .sb {
+        flex: 0 0 220px;
+        border-right: 1px solid var(--line);
+        padding: 8px;
+        overflow: auto;
+      }
+      .sb .k {
+        font-size: 12px;
+        color: var(--extra);
+        padding: 8px 8px 4px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .sb .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 32px;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        text-align: left;
+      }
+      .sb .row.is-on {
+        background: var(--raised);
+      }
+      .sb .glyph {
+        width: 14px;
+        height: 14px;
+        color: var(--fg);
+        flex: 0 0 14px;
+      }
+      .sb .muted {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+      .tabs {
+        flex: 0 0 36px;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 0 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      .tabs .tab {
+        height: 28px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--muted);
+      }
+      .tabs .tab.is-on {
+        background: var(--raised);
+        color: var(--fg);
+      }
+      .tabs .plus-wrap {
+        position: relative;
+      }
+      .tabs .plus {
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--extra);
+        font-size: 16px;
+        line-height: 1;
+      }
+      .tabs .plus.is-on,
+      .tabs .plus:hover {
+        background: var(--hover);
+        color: var(--fg);
+      }
+      .tabs .sp {
+        flex: 1;
+      }
+
+      .menu {
+        display: none;
+        position: absolute;
+        top: 32px;
+        left: 0;
+        z-index: 8;
+        width: 240px;
+        padding: 6px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--paper);
+        box-shadow: 0 12px 32px rgba(6, 32, 43, 0.1);
+      }
+      html[data-plus="open"] .menu {
+        display: block;
+      }
+      .menu .lab {
+        padding: 6px 10px 4px;
+        font-size: 12px;
+        color: var(--extra);
+      }
+      .menu button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        height: 32px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        text-align: left;
+      }
+      .menu button:hover,
+      .menu button.is-on {
+        background: var(--hover);
+      }
+      .menu .ico {
+        width: 14px;
+        height: 14px;
+        color: var(--fg);
+        flex: 0 0 14px;
+      }
+      .menu .hint {
+        margin-left: auto;
+        font-size: 12px;
+        color: var(--extra);
+      }
+
+      .bar {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        padding: 16px 24px 0;
+      }
+      .bar .t {
+        font-weight: 500;
+      }
+      .bar .h {
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 12px;
+        max-width: 62ch;
+      }
+      .bar .acts {
+        display: flex;
+        gap: 8px;
+      }
+      html[data-mode="approve"] .bar-approve,
+      html[data-mode="watch"] .bar-watch {
+        display: flex;
+      }
+
+      .btn {
+        height: 28px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--paper);
+        color: var(--fg);
+      }
+      .btn.p {
+        background: var(--fg);
+        border-color: var(--fg);
+        color: var(--paper);
+      }
+
+      .board {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 16px 24px 32px;
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .squad {
+        flex: 0 0 248px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .squad .lab {
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        color: var(--extra);
+      }
+      html[data-grid="1:1"] .board,
+      html[data-grid="1:2"] .board,
+      html[data-grid="1:3"] .board,
+      html[data-grid="2:2"] .board,
+      html[data-grid="4:4"] .board {
+        display: grid;
+        align-items: stretch;
+        gap: 8px;
+        padding: 12px 24px 24px;
+      }
+      html[data-grid="1:1"] .squad,
+      html[data-grid="1:2"] .squad,
+      html[data-grid="1:3"] .squad,
+      html[data-grid="2:2"] .squad,
+      html[data-grid="4:4"] .squad {
+        display: contents;
+      }
+      html[data-grid="1:1"] .squad .lab,
+      html[data-grid="1:2"] .squad .lab,
+      html[data-grid="1:3"] .squad .lab,
+      html[data-grid="2:2"] .squad .lab,
+      html[data-grid="4:4"] .squad .lab {
+        display: none;
+      }
+      html[data-grid="1:1"] .board {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr;
+      }
+      html[data-grid="1:1"] .term:not(.is-on) {
+        display: none;
+      }
+      html[data-grid="1:1"] .term.is-on {
+        min-height: 0;
+        height: 100%;
+      }
+      html[data-grid="1:2"] .board {
+        grid-template-columns: 1fr 1fr;
+        grid-auto-rows: minmax(220px, 1fr);
+      }
+      html[data-grid="1:3"] .board {
+        grid-template-columns: 1fr 1fr 1fr;
+        grid-auto-rows: minmax(220px, 1fr);
+      }
+      html[data-grid="2:2"] .board {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        grid-auto-rows: minmax(180px, 1fr);
+      }
+      html[data-grid="4:4"] .board {
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(4, minmax(140px, 1fr));
+        grid-auto-rows: minmax(140px, 1fr);
+      }
+
+      /* Terminal window: black chrome, cream body. Live is status, not a side stripe. */
+      .term {
+        width: 100%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        text-align: left;
+        border: 1px solid var(--term);
+        border-radius: 6px;
+        background: var(--paper);
+        overflow: hidden;
+      }
+      .term.is-on {
+        outline: 1px solid var(--fg);
+        outline-offset: 1px;
+      }
+      .term .tb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 0 0 28px;
+        height: 28px;
+        padding: 0 8px 0 10px;
+        background: var(--term);
+        color: var(--termfg);
+      }
+      .term .tb .ico {
+        width: 14px;
+        height: 14px;
+        color: var(--termfg);
+        flex: 0 0 14px;
+      }
+      .term .tb .pv {
+        font-size: 12px;
+        color: #c8c4bc;
+      }
+      .term .tb .dot {
+        display: none;
+        width: 6px;
+        height: 6px;
+        margin-left: auto;
+        border-radius: 99px;
+        background: var(--mint);
+      }
+      .term .tb .st {
+        font-size: 12px;
+        color: #8a8680;
+      }
+      .term.is-run .tb .st {
+        color: var(--mint);
+      }
+      html[data-mode="watch"] .term.is-run .tb .dot {
+        display: block;
+      }
+      .term .tb .expand,
+      .term .tb .grid,
+      .term .tb .pin {
+        width: 22px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--termfg);
+      }
+      .term .tb .pin {
+        display: none;
+        width: auto;
+        padding: 0 6px;
+        font-size: 12px;
+      }
+      html[data-mode="watch"] .term.has-agent .pin {
+        display: inline-flex;
+      }
+      html[data-mode="approve"] .live,
+      html[data-mode="watch"] .plan {
+        display: none;
+      }
+      html[data-mode="approve"] .term.is-run .cur {
+        background: var(--extra);
+        animation: none;
+      }
+      .term .tb .expand:hover,
+      .term .tb .grid:hover,
+      .term .tb .pin:hover {
+        background: #2a2a2a;
+      }
+      .term .tb .expand svg,
+      .term .tb .grid svg {
+        width: 12px;
+        height: 12px;
+      }
+      html[data-layout="open"] .term.is-on .tb .grid {
+        background: #2a2a2a;
+      }
+
+      .grid-pop {
+        display: none;
+        position: fixed;
+        z-index: 12;
+        width: 148px;
+        padding: 4px;
+        border: 1px solid #2a2a2a;
+        border-radius: 6px;
+        background: var(--term);
+        box-shadow: 0 12px 28px rgba(6, 32, 43, 0.35);
+      }
+      html[data-layout="open"] .grid-pop {
+        display: block;
+      }
+      .grid-pop button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        height: 28px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: #c8c4bc;
+        font: 12px/1 var(--mono);
+        text-align: left;
+      }
+      .grid-pop button:hover,
+      .grid-pop button.is-on {
+        background: #2a2a2a;
+        color: var(--termfg);
+      }
+      .grid-pop .mini {
+        display: grid;
+        width: 14px;
+        height: 14px;
+        gap: 1.5px;
+        flex: 0 0 14px;
+      }
+      .grid-pop .mini i {
+        background: #5c5854;
+        border-radius: 1px;
+      }
+      .grid-pop button.is-on .mini i,
+      .grid-pop button:hover .mini i {
+        background: var(--termfg);
+      }
+      .mini-lanes {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .mini-11 {
+        grid-template-columns: 1fr;
+      }
+      .mini-12 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .mini-13 {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+      .mini-22 {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+      .mini-44 {
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+      }
+      .term .bd {
+        flex: 1;
+        min-height: 0;
+        padding: 10px 12px 8px;
+      }
+      .term .nm {
+        font-weight: 500;
+      }
+      .term .job {
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .term .ft {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px 10px;
+        font: 12px/16px var(--mono);
+        color: var(--muted);
+      }
+      .term .cur {
+        width: 7px;
+        height: 12px;
+        background: var(--extra);
+      }
+      .term.is-run .cur {
+        background: var(--mint);
+        animation: blink 1.1s steps(1) infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .term.is-run .cur {
+          animation: none;
+        }
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .factories {
+        display: none;
+        gap: 8px;
+        padding: 12px 24px 0;
+        align-items: stretch;
+      }
+      html[data-plus="added"] .factories,
+      html[data-factories="on"] .factories {
+        display: flex;
+      }
+      .fac {
+        min-width: 180px;
+        padding: 0;
+        text-align: left;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--paper);
+        overflow: hidden;
+      }
+      .fac.is-on {
+        border-color: var(--fg);
+      }
+      .fac .tb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 28px;
+        padding: 0 10px;
+        background: var(--term);
+        border-bottom: 0;
+        font-size: 12px;
+        color: #c8c4bc;
+      }
+      .fac .bd {
+        padding: 8px 12px 10px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .fac .nm {
+        color: var(--fg);
+        font-weight: 500;
+        font-size: 14px;
+      }
+      .fac.ghost {
+        border-style: dashed;
+        background: transparent;
+        color: var(--muted);
+        padding: 16px 12px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-claude" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          fill-rule="evenodd"
+          d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z"
+        />
+      </symbol>
+      <symbol id="i-codex" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          fill-rule="evenodd"
+          d="M21.55 10.004a5.416 5.416 0 00-.478-4.501c-1.217-2.09-3.662-3.166-6.05-2.66A5.59 5.59 0 0010.831 1C8.39.995 6.224 2.546 5.473 4.838A5.553 5.553 0 001.76 7.496a5.487 5.487 0 00.691 6.5 5.416 5.416 0 00.477 4.502c1.217 2.09 3.662 3.165 6.05 2.66A5.586 5.586 0 0013.168 23c2.443.006 4.61-1.546 5.361-3.84a5.553 5.553 0 003.715-2.66 5.488 5.488 0 00-.693-6.497v.001zm-8.381 11.558a4.199 4.199 0 01-2.675-.954c.034-.018.093-.05.132-.074l4.44-2.53a.71.71 0 00.364-.623v-6.176l1.877 1.069c.02.01.033.029.036.05v5.115c-.003 2.274-1.87 4.118-4.174 4.123zM4.192 17.78a4.059 4.059 0 01-.498-2.763c.032.02.09.055.131.078l4.44 2.53c.225.13.504.13.73 0l5.42-3.088v2.138a.068.068 0 01-.027.057L9.9 19.288c-1.999 1.136-4.552.46-5.707-1.51h-.001zM3.023 8.216A4.15 4.15 0 015.198 6.41l-.002.151v5.06a.711.711 0 00.364.624l5.42 3.087-1.876 1.07a.067.067 0 01-.063.005l-4.489-2.559c-1.995-1.14-2.679-3.658-1.53-5.63h.001zm15.417 3.54l-5.42-3.088L14.896 7.6a.067.067 0 01.063-.006l4.489 2.557c1.998 1.14 2.683 3.662 1.529 5.633a4.163 4.163 0 01-2.174 1.807V12.38a.71.71 0 00-.363-.623zm1.867-2.773a6.04 6.04 0 00-.132-.078l-4.44-2.53a.731.731 0 00-.729 0l-5.42 3.088V7.325a.068.068 0 01.027-.057L14.1 4.713c2-1.137 4.555-.46 5.707 1.513.487.833.664 1.809.499 2.757h.001zm-11.741 3.81l-1.877-1.068a.065.065 0 01-.036-.051V6.559c.001-2.277 1.873-4.122 4.181-4.12.976 0 1.92.338 2.671.954-.034.018-.092.05-.131.073l-4.44 2.53a.71.71 0 00-.365.623l-.003 6.173v.002zm1.02-2.168L12 9.25l2.414 1.375v2.75L12 14.75l-2.415-1.375v-2.75z"
+        />
+      </symbol>
+      <symbol id="i-opencode" viewBox="96 64 288 384">
+        <path fill="currentColor" d="M320 224V352H192V224H320Z" opacity="0.4" />
+        <path
+          fill="currentColor"
+          fill-rule="evenodd"
+          d="M384 416H128V96H384V416ZM320 160H192V352H320V160Z"
+        />
+      </symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"
+        />
+      </symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <rect
+          x="3"
+          y="3"
+          width="7"
+          height="7"
+          rx="1"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        />
+        <rect
+          x="14"
+          y="3"
+          width="7"
+          height="7"
+          rx="1"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        />
+        <rect
+          x="3"
+          y="14"
+          width="7"
+          height="7"
+          rx="1"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        />
+        <rect
+          x="14"
+          y="14"
+          width="7"
+          height="7"
+          rx="1"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        />
+      </symbol>
+    </svg>
+
+    <div class="guide">
+      <b>Mock</b>
+      <button type="button" data-mode="approve" class="is-on">Approve state</button>
+      <button type="button" data-mode="watch">Watch state</button>
+      <span class="note">Layout lives on the black titlebar.</span>
+    </div>
+
+    <div class="app">
+      <aside class="sb">
+        <div class="k">Workspace</div>
+        <button type="button" class="row is-on">
+          <svg class="glyph" viewBox="96 64 288 384"><use href="#i-opencode" /></svg>
+          VersionPR
+        </button>
+        <button type="button" class="row" data-add-factory>
+          <span class="muted">+ New Factory</span>
+        </button>
+        <div class="k">Stations</div>
+        <div class="row muted">Governor · working</div>
+        <div class="row muted">Product Sam · done</div>
+        <div class="row muted">Designer Leah · waiting</div>
+      </aside>
+
+      <main class="main">
+        <div class="tabs">
+          <button type="button" class="tab">Start</button>
+          <button type="button" class="tab is-on">Floor</button>
+          <button type="button" class="tab">Verification</button>
+          <button type="button" class="tab">Proven</button>
+          <button type="button" class="tab">Output</button>
+          <div class="plus-wrap">
+            <button type="button" class="plus" data-plus aria-label="New tab" title="New tab">
+              +
+            </button>
+            <div class="menu" role="menu">
+              <div class="lab">New tab</div>
+              <button type="button">Agent</button>
+              <button type="button">Terminal</button>
+              <div class="lab">terminal profiles</div>
+              <button type="button">
+                <svg class="ico" viewBox="0 0 24 24"><use href="#i-claude" /></svg>
+                Claude Code
+              </button>
+              <button type="button">
+                <svg class="ico" viewBox="0 0 24 24"><use href="#i-codex" /></svg>
+                Codex
+              </button>
+              <button type="button">
+                <svg class="ico" viewBox="96 64 288 384"><use href="#i-opencode" /></svg>
+                OpenCode
+              </button>
+              <div class="lab">Factory</div>
+              <button type="button" data-add-factory class="is-on">
+                <svg class="ico" viewBox="96 64 288 384"><use href="#i-opencode" /></svg>
+                New Factory
+                <span class="hint">card</span>
+              </button>
+            </div>
+          </div>
+          <span class="sp"></span>
+        </div>
+
+        <div class="factories" id="factories">
+          <button type="button" class="fac is-on">
+            <div class="tb">Factory</div>
+            <div class="bd">
+              <div class="nm">VersionPR</div>
+              software-application.v1
+            </div>
+          </button>
+          <button type="button" class="fac">
+            <div class="tb">Factory</div>
+            <div class="bd">
+              <div class="nm">HealthApp</div>
+              just added
+            </div>
+          </button>
+          <button type="button" class="fac ghost" data-add-factory>+ New Factory</button>
+        </div>
+
+        <div class="bar bar-approve">
+          <div>
+            <div class="t">Approve this Factory run?</div>
+            <div class="h">
+              Same board you watch after this. Nothing runs until you accept the roster.
+            </div>
+          </div>
+          <div class="acts">
+            <button type="button" class="btn p" data-mode="watch">Approve</button>
+            <button type="button" class="btn">Cancel</button>
+          </div>
+        </div>
+
+        <div class="bar bar-watch">
+          <div>
+            <div class="t">3 agents working</div>
+            <div class="h">Same cards. Pin opens the station tab. Stop archives the run.</div>
+          </div>
+          <div class="acts">
+            <button type="button" class="btn">Stop Factory</button>
+          </div>
+        </div>
+
+        <div class="board">
+          <div class="squad">
+            <div class="lab">CONTROL</div>
+            <button type="button" class="term is-run is-on has-agent" data-id="gov">
+              <div class="tb">
+                <svg class="ico" viewBox="0 0 24 24"><use href="#i-claude" /></svg>
+                <span class="pv">Claude</span>
+                <span class="dot"></span>
+                <span class="st live">working</span>
+                <span class="st plan">planned</span>
+                <span class="pin">Pin</span>
+                <span class="grid" data-grid-menu aria-label="Layout" title="Layout"
+                  ><svg viewBox="0 0 24 24"><use href="#i-grid" /></svg
+                ></span>
+                <span class="expand" data-expand aria-label="Expand" title="1:1"
+                  ><svg viewBox="0 0 24 24"><use href="#i-expand" /></svg
+                ></span>
+              </div>
+              <div class="bd">
+                <div class="nm">Governor</div>
+                <div class="job">Runs the floor. Opens write gates.</div>
+              </div>
+              <div class="ft">
+                <span class="cur"></span><span class="live">waiting on approach review</span
+                ><span class="plan">planned</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="squad">
+            <div class="lab">SHAPE</div>
+            <button type="button" class="term has-agent" data-id="sam">
+              <div class="tb">
+                <svg class="ico" viewBox="0 0 24 24"><use href="#i-codex" /></svg>
+                <span class="pv">Codex</span>
+                <span class="dot"></span>
+                <span class="st live">done</span>
+                <span class="st plan">planned</span>
+                <span class="pin">Pin</span>
+                <span class="grid" data-grid-menu aria-label="Layout" title="Layout"
+                  ><svg viewBox="0 0 24 24"><use href="#i-grid" /></svg
+                ></span>
+                <span class="expand" data-expand aria-label="Expand" title="1:1"
+                  ><svg viewBox="0 0 24 24"><use href="#i-expand" /></svg
+                ></span>
+              </div>
+              <div class="bd">
+                <div class="nm">Product Sam</div>
+                <div class="job">Creator. Writes the intent contract.</div>
+              </div>
+              <div class="ft">
+                <span class="cur"></span><span class="live">done</span
+                ><span class="plan">planned</span>
+              </div>
+            </button>
+            <button type="button" class="term has-agent" data-id="leah">
+              <div class="tb">
+                <svg class="ico" viewBox="0 0 24 24"><use href="#i-claude" /></svg>
+                <span class="pv">Claude</span>
+                <span class="dot"></span>
+                <span class="st live">waiting</span>
+                <span class="st plan">planned</span>
+                <span class="pin">Pin</span>
+                <span class="grid" data-grid-menu aria-label="Layout" title="Layout"
+                  ><svg viewBox="0 0 24 24"><use href="#i-grid" /></svg
+                ></span>
+                <span class="expand" data-expand aria-label="Expand" title="1:1"
+                  ><svg viewBox="0 0 24 24"><use href="#i-expand" /></svg
+                ></span>
+              </div>
+              <div class="bd">
+                <div class="nm">Designer Leah</div>
+                <div class="job">UI maker. Reads the receipt, does not write product code.</div>
+              </div>
+              <div class="ft">
+                <span class="cur"></span><span class="live">waiting</span
+                ><span class="plan">planned</span>
+              </div>
+            </button>
+            <button type="button" class="term has-agent" data-id="owen">
+              <div class="tb">
+                <svg class="ico" viewBox="0 0 24 24"><use href="#i-codex" /></svg>
+                <span class="pv">Codex</span>
+                <span class="dot"></span>
+                <span class="st live">waiting</span>
+                <span class="st plan">planned</span>
+                <span class="pin">Pin</span>
+                <span class="grid" data-grid-menu aria-label="Layout" title="Layout"
+                  ><svg viewBox="0 0 24 24"><use href="#i-grid" /></svg
+                ></span>
+                <span class="expand" data-expand aria-label="Expand" title="1:1"
+                  ><svg viewBox="0 0 24 24"><use href="#i-expand" /></svg
+                ></span>
+              </div>
+              <div class="bd">
+                <div class="nm">CTO Owen</div>
+                <div class="job">Splits write scopes. Does not implement.</div>
+              </div>
+              <div class="ft">
+                <span class="cur"></span><span class="live">waiting</span
+                ><span class="plan">planned</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="squad">
+            <div class="lab">BUILD</div>
+            <button type="button" class="term is-run has-agent" data-id="api">
+              <div class="tb">
+                <svg class="ico" viewBox="0 0 24 24"><use href="#i-codex" /></svg>
+                <span class="pv">Codex</span>
+                <span class="dot"></span>
+                <span class="st live">working</span>
+                <span class="st plan">planned</span>
+                <span class="pin">Pin</span>
+                <span class="grid" data-grid-menu aria-label="Layout" title="Layout"
+                  ><svg viewBox="0 0 24 24"><use href="#i-grid" /></svg
+                ></span>
+                <span class="expand" data-expand aria-label="Expand" title="1:1"
+                  ><svg viewBox="0 0 24 24"><use href="#i-expand" /></svg
+                ></span>
+              </div>
+              <div class="bd">
+                <div class="nm">Implement API</div>
+                <div class="job">Maker. Isolated worktree.</div>
+              </div>
+              <div class="ft">
+                <span class="cur"></span><span class="live">writing /health</span
+                ><span class="plan">planned</span>
+              </div>
+            </button>
+            <button type="button" class="term is-run has-agent" data-id="ui">
+              <div class="tb">
+                <svg class="ico" viewBox="0 0 24 24"><use href="#i-codex" /></svg>
+                <span class="pv">Codex</span>
+                <span class="dot"></span>
+                <span class="st live">working</span>
+                <span class="st plan">planned</span>
+                <span class="pin">Pin</span>
+                <span class="grid" data-grid-menu aria-label="Layout" title="Layout"
+                  ><svg viewBox="0 0 24 24"><use href="#i-grid" /></svg
+                ></span>
+                <span class="expand" data-expand aria-label="Expand" title="1:1"
+                  ><svg viewBox="0 0 24 24"><use href="#i-expand" /></svg
+                ></span>
+              </div>
+              <div class="bd">
+                <div class="nm">Implement UI</div>
+                <div class="job">Maker. Disjoint from API writes.</div>
+              </div>
+              <div class="ft">
+                <span class="cur"></span><span class="live">wiring the page</span
+                ><span class="plan">planned</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="squad">
+            <div class="lab">VERIFY</div>
+            <button type="button" class="term has-agent" data-id="ari">
+              <div class="tb">
+                <svg class="ico" viewBox="0 0 24 24"><use href="#i-claude" /></svg>
+                <span class="pv">Claude</span>
+                <span class="dot"></span>
+                <span class="st live">waiting</span>
+                <span class="st plan">planned</span>
+                <span class="pin">Pin</span>
+                <span class="grid" data-grid-menu aria-label="Layout" title="Layout"
+                  ><svg viewBox="0 0 24 24"><use href="#i-grid" /></svg
+                ></span>
+                <span class="expand" data-expand aria-label="Expand" title="1:1"
+                  ><svg viewBox="0 0 24 24"><use href="#i-expand" /></svg
+                ></span>
+              </div>
+              <div class="bd">
+                <div class="nm">Reviewer Ari</div>
+                <div class="job">Independent checker. Different class from makers.</div>
+              </div>
+              <div class="ft">
+                <span class="cur"></span><span class="live">waiting</span
+                ><span class="plan">planned</span>
+              </div>
+            </button>
+            <button type="button" class="term" data-id="shell">
+              <div class="tb">
+                <svg class="ico" viewBox="96 64 288 384"><use href="#i-opencode" /></svg>
+                <span class="pv">OpenCode</span>
+                <span class="dot"></span>
+                <span class="st live">queued</span>
+                <span class="st plan">planned</span>
+                <span class="grid" data-grid-menu aria-label="Layout" title="Layout"
+                  ><svg viewBox="0 0 24 24"><use href="#i-grid" /></svg
+                ></span>
+                <span class="expand" data-expand aria-label="Expand" title="1:1"
+                  ><svg viewBox="0 0 24 24"><use href="#i-expand" /></svg
+                ></span>
+              </div>
+              <div class="bd">
+                <div class="nm">Prove shell</div>
+                <div class="job">Host checks. No model guess.</div>
+              </div>
+              <div class="ft">
+                <span class="cur"></span><span class="live">queued</span
+                ><span class="plan">planned</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div class="grid-pop" id="grid-pop" role="menu">
+      <button type="button" data-grid="lanes" class="is-on">
+        <span class="mini mini-lanes"><i></i><i></i><i></i><i></i></span>
+        Floor
+      </button>
+      <button type="button" data-grid="1:1">
+        <span class="mini mini-11"><i></i></span>
+        1:1
+      </button>
+      <button type="button" data-grid="1:2">
+        <span class="mini mini-12"><i></i><i></i></span>
+        1:2
+      </button>
+      <button type="button" data-grid="1:3">
+        <span class="mini mini-13"><i></i><i></i><i></i></span>
+        1:3
+      </button>
+      <button type="button" data-grid="2:2">
+        <span class="mini mini-22"><i></i><i></i><i></i><i></i></span>
+        2:2
+      </button>
+      <button type="button" data-grid="4:4">
+        <span class="mini mini-44"
+          ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+          ><i></i><i></i><i></i><i></i
+        ></span>
+        4:4
+      </button>
+    </div>
+
+    <script>
+      const root = document.documentElement;
+      function setMode(mode) {
+        root.dataset.mode = mode;
+        document.querySelectorAll(".guide [data-mode]").forEach((b) => {
+          b.classList.toggle("is-on", b.dataset.mode === mode);
+        });
+      }
+      document.querySelectorAll("[data-mode]").forEach((b) => {
+        b.addEventListener("click", () => setMode(b.dataset.mode));
+      });
+      document.querySelector("[data-plus]").addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeLayout();
+        root.dataset.plus = root.dataset.plus === "open" ? "shut" : "open";
+      });
+      document.querySelectorAll("[data-add-factory]").forEach((b) => {
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          root.dataset.factories = "on";
+          root.dataset.plus = "shut";
+        });
+      });
+      function closeLayout() {
+        root.dataset.layout = "shut";
+      }
+      function syncGridButtons() {
+        document.querySelectorAll("#grid-pop [data-grid]").forEach((b) => {
+          b.classList.toggle("is-on", b.dataset.grid === root.dataset.grid);
+        });
+      }
+      function setGrid(grid) {
+        root.dataset.grid = grid;
+        syncGridButtons();
+        closeLayout();
+      }
+      const pop = document.getElementById("grid-pop");
+      function openLayout(anchor, fromId) {
+        const r = anchor.getBoundingClientRect();
+        pop.style.top = `${r.bottom + 4}px`;
+        pop.style.left = `${Math.max(8, r.right - 148)}px`;
+        pop.dataset.from = fromId;
+        root.dataset.layout = "open";
+        syncGridButtons();
+      }
+      document.querySelectorAll("[data-grid-menu]").forEach((b) => {
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const term = b.closest(".term");
+          document.querySelectorAll(".term").forEach((el) => el.classList.remove("is-on"));
+          term.classList.add("is-on");
+          if (root.dataset.layout === "open" && pop.dataset.from === term.dataset.id) {
+            closeLayout();
+            return;
+          }
+          openLayout(b, term.dataset.id);
+        });
+      });
+      pop.addEventListener("click", (e) => e.stopPropagation());
+      pop.querySelectorAll("[data-grid]").forEach((b) => {
+        b.addEventListener("click", () => setGrid(b.dataset.grid));
+      });
+      document.querySelectorAll("[data-expand]").forEach((b) => {
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const term = b.closest(".term");
+          document.querySelectorAll(".term").forEach((el) => el.classList.remove("is-on"));
+          term.classList.add("is-on");
+          setGrid("1:1");
+        });
+      });
+      document.querySelectorAll(".term").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll(".term").forEach((el) => el.classList.remove("is-on"));
+          b.classList.add("is-on");
+        });
+      });
+      document.addEventListener("click", () => {
+        if (root.dataset.plus === "open") root.dataset.plus = "shut";
+        closeLayout();
+      });
+      window.addEventListener("resize", closeLayout);
+    </script>
+  </body>
+</html>

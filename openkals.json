@@ -1,0 +1,32 @@
+{
+  "worktree": {
+    "setup": [
+      "npm ci",
+      "node ./scripts/seed-ios-native-cache.mjs",
+      "node ./scripts/seed-worktree-dev-state.mjs",
+      "npm run build:server",
+      "npm run build --workspace=@openkals/expo-two-way-audio"
+    ]
+  },
+  "scripts": {
+    "daemon": {
+      "type": "service",
+      "command": "OPENKALS_DEV_MANAGED_HOME=1 OPENKALS_DEV_ROOT=\"${OPENKALS_WORKTREE_PATH:-$PWD}\" OPENKALS_HOME=\"${OPENKALS_WORKTREE_PATH:-$PWD}/.dev/openkals-home\" OPENKALS_SKIP_DEV_SERVER_BUILD=1 OPENKALS_LISTEN=0.0.0.0:${OPENKALS_PORT:-6768} ./scripts/dev-daemon.sh"
+    },
+    "app": {
+      "type": "service",
+      "command": "OPENKALS_DEV_MANAGED_HOME=1 OPENKALS_DEV_ROOT=\"${OPENKALS_WORKTREE_PATH:-$PWD}\" OPENKALS_HOME=\"${OPENKALS_WORKTREE_PATH:-$PWD}/.dev/openkals-home\" OPENKALS_LISTEN=0.0.0.0:${OPENKALS_SERVICE_DAEMON_PORT:-6768} OPENKALS_DEV_DAEMON_ENDPOINT=localhost:${OPENKALS_SERVICE_DAEMON_PORT:-6768} EXPO_PORT=${OPENKALS_PORT:-} ./scripts/dev-app.sh"
+    },
+    "desktop": {
+      "type": "service",
+      "command": "OPENKALS_DEV_MANAGED_HOME=1 OPENKALS_DEV_ROOT=\"${OPENKALS_WORKTREE_PATH:-$PWD}\" OPENKALS_HOME=\"${OPENKALS_WORKTREE_PATH:-$PWD}/.dev/openkals-home\" OPENKALS_LISTEN=0.0.0.0:${OPENKALS_SERVICE_DAEMON_PORT:-6768} OPENKALS_DEV_DAEMON_ENDPOINT=localhost:${OPENKALS_SERVICE_DAEMON_PORT:-6768} EXPO_PORT=${OPENKALS_PORT:-} exec ./packages/desktop/scripts/dev.sh"
+    },
+    "ios-simulator": {
+      "type": "service",
+      "command": "OPENKALS_DEV_MANAGED_HOME=1 OPENKALS_DEV_ROOT=\"$PWD\" OPENKALS_HOME=\"$PWD/.dev/openkals-home\" OPENKALS_LISTEN=0.0.0.0:${OPENKALS_SERVICE_DAEMON_PORT} OPENKALS_DEV_DAEMON_ENDPOINT=localhost:${OPENKALS_SERVICE_DAEMON_PORT} ./scripts/openkals-ios-simulator-service.sh"
+    },
+    "typecheck": {
+      "command": "npm run typecheck"
+    }
+  }
+}

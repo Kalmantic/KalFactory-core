@@ -1,0 +1,12 @@
+context platform=android timeout=90000 retries=0
+env APP_ID=sh.openkals
+env EVIDENCE_DIR=batch0-android-native-evidence
+
+open "${APP_ID}"
+wait "id=\"welcome-scan-qr\"" 30000
+press "id=\"welcome-scan-qr\"" --settle
+wait "text=\"Camera permission\"" 10000
+wait "role=\"button\" label=\"Grant permission\"" 10000
+screenshot "${EVIDENCE_DIR}/screenshots/scanner-permission.png"
+close
+

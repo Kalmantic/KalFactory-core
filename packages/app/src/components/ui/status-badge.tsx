@@ -1,0 +1,57 @@
+import React, { useMemo, type ReactNode } from "react";
+import { View, Text } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
+
+export type StatusBadgeVariant = "success" | "warning" | "error" | "muted";
+
+interface StatusBadgeProps {
+  label: string;
+  variant?: StatusBadgeVariant;
+  leading?: ReactNode;
+}
+
+export function StatusBadge({ label, variant = "muted", leading }: StatusBadgeProps) {
+  const textStyle = useMemo(
+    () => [
+      styles.pillText,
+      variant === "success" && styles.pillTextSuccess,
+      variant === "warning" && styles.pillTextWarning,
+      variant === "error" && styles.pillTextError,
+    ],
+    [variant],
+  );
+
+  return (
+    <View style={styles.pill}>
+      {leading}
+      <Text style={textStyle}>{label}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  pill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
+    borderRadius: theme.borderRadius.none,
+    backgroundColor: theme.colors.surface2,
+    paddingHorizontal: theme.spacing[2],
+    paddingVertical: theme.spacing[1],
+  },
+  pillText: {
+    fontFamily: theme.fontFamily.mono,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.normal,
+    color: theme.colors.foreground,
+  },
+  pillTextSuccess: {
+    color: theme.colors.statusSuccess,
+  },
+  pillTextWarning: {
+    color: theme.colors.statusWarning,
+  },
+  pillTextError: {
+    color: theme.colors.statusDanger,
+  },
+}));

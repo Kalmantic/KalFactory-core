@@ -1,0 +1,14 @@
+{
+  "hosting": {
+    "site": "openfactoryai-pair",
+    "public": "dist",
+    "ignore": ["firebase-browser-hosting.json", "**/.*", "**/node_modules/**"],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+      }
+    ],
+    "rewrites": [{ "source": "**", "destination": "/index.html" }]
+  }
+}

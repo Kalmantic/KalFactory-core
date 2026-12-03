@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>openKals — settings side nav, redesign options</title>
+    <style>
+      /* ---------------------------------------------------------------
+     Tokens copied verbatim from packages/app/src/styles/theme.ts
+     Nothing here is invented. If a value looks wrong, the theme is
+     the source of truth, not this file.
+     --------------------------------------------------------------- */
+      :root[data-theme="light"] {
+        --surface0: #ffffff;
+        --surface1: #fafafa;
+        --surface2: #f4f4f5;
+        --surface3: #e4e4e7;
+        --surface-sidebar: #f4f4f5;
+        --surface-sidebar-hover: #fafafa;
+        --foreground: #0f0f11;
+        --foreground-muted: #5c5c63;
+        --foreground-extra-muted: #6b6b72;
+        --border: #e4e4e7;
+        --border-accent: #ececf1;
+        --accent: #3d5afe;
+        --status-dot-success: #35c264;
+        --identity: #3d7ea6; /* identity-colors.ts → sky (light) */
+        --page: #ffffff;
+      }
+      :root[data-theme="dark"] {
+        --surface0: #15171c;
+        --surface1: #1b1e25;
+        --surface2: #242830;
+        --surface3: #3a3f4a;
+        --surface-sidebar: #111318;
+        --surface-sidebar-hover: #1b1e25;
+        --foreground: #fafafa;
+        --foreground-muted: #838994;
+        --foreground-extra-muted: #5c616c;
+        --border: #2a2e38;
+        --border-accent: #343944;
+        --accent: #3d5afe;
+        --status-dot-success: #35c264;
+        --identity: #3d6985; /* identity-colors.ts → sky (dark) */
+        --page: #15171c;
+      }
+
+      /* spacing: 2 4 6 8 12 16 24 32 48 · radius: 2 4 6 8 12 16 · type: 12 14 16 18 20 */
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--page);
+        color: var(--foreground);
+        font-family: "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+        font-size: 14px;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .page {
+        padding: 32px;
+      }
+
+      .page-head {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        margin-bottom: 8px;
+      }
+      .page-head h1 {
+        font-size: 20px;
+        font-weight: 500;
+        margin: 0;
+        letter-spacing: -0.01em;
+      }
+      .page-head p {
+        margin: 0;
+        color: var(--foreground-muted);
+        font-size: 14px;
+      }
+      .toggle {
+        margin-left: auto;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border-accent);
+        background: transparent;
+        color: var(--foreground);
+        font: inherit;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .toggle:hover {
+        background: var(--surface2);
+      }
+
+      .rail {
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+        overflow-x: auto;
+        padding: 24px 0 8px;
+      }
+      .col {
+        flex: 0 0 320px;
+      }
+
+      .col > h2 {
+        font-size: 14px;
+        font-weight: 500;
+        margin: 0 0 2px;
+      }
+      .col > .note {
+        font-size: 12px;
+        color: var(--foreground-muted);
+        margin: 0 0 12px;
+        line-height: 1.5;
+        min-height: 54px;
+      }
+
+      /* ---- the sidebar frame ------------------------------------------------ */
+      .sidebar {
+        width: 320px;
+        height: 700px;
+        background: var(--surface-sidebar);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .sb-head {
+        height: 48px;
+        flex: 0 0 48px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        border-bottom: 1px solid var(--border);
+        color: var(--foreground-muted);
+      }
+      .sb-head span {
+        font-size: 14px;
+      }
+      .sb-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 8px 12px 16px;
+      }
+      .sb-foot {
+        flex: 0 0 auto;
+        border-top: 1px solid var(--border);
+        padding: 8px 12px;
+      }
+
+      /* ---- section label ---------------------------------------------------- */
+      .label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--foreground-muted);
+        padding: 0 8px;
+        margin: 24px 0 6px;
+      }
+      .sb-body > .label:first-child {
+        margin-top: 8px;
+      }
+      .label.sub {
+        color: var(--foreground-extra-muted);
+        font-weight: 500;
+      }
+
+      /* ---- row -------------------------------------------------------------- */
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 32px;
+        padding: 0 8px;
+        border-radius: 6px;
+        color: var(--foreground-muted);
+        cursor: default;
+      }
+      .row svg {
+        flex: 0 0 16px;
+        width: 16px;
+        height: 16px;
+      }
+      .row .txt {
+        font-size: 14px;
+        font-weight: normal;
+        line-height: 1;
+      }
+      .row:hover {
+        background: var(--surface-sidebar-hover);
+      }
+      .row.is-selected {
+        background: var(--surface-sidebar-hover);
+        color: var(--foreground);
+      }
+      .row .trail {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* selection variant used only in option A2 annotation */
+      .row.is-selected.solid {
+        background: var(--surface0);
+      }
+      :root[data-theme="dark"] .row.is-selected.solid {
+        background: var(--surface2);
+      }
+
+      /* ---- current-state column (reproduction of today) --------------------- */
+      .row.today {
+        height: 44px;
+        padding: 0 12px;
+        gap: 12px;
+        border-radius: 8px;
+      }
+      .row.today.is-selected {
+        background: var(--surface0);
+        border: 1px solid var(--border);
+        color: var(--foreground);
+      }
+      :root[data-theme="dark"] .row.today.is-selected {
+        background: var(--surface2);
+      }
+      .today-label {
+        font-size: 14px;
+        font-weight: normal;
+        color: var(--foreground);
+        padding: 0 12px;
+        margin: 16px 0 8px;
+      }
+
+      /* ---- host scope header (options B, C) --------------------------------- */
+      .scope {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 8px;
+        margin: 24px 0 4px;
+        border-radius: 6px;
+        color: var(--foreground);
+      }
+      .scope:hover {
+        background: var(--surface-sidebar-hover);
+      }
+      .badge {
+        flex: 0 0 20px;
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        background: var(--identity);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1;
+      }
+      .scope .name {
+        font-size: 14px;
+        font-weight: 500;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .scope .trail {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--foreground-muted);
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 9999px;
+        background: var(--status-dot-success);
+        flex: 0 0 6px;
+      }
+
+      /* the indent rail that says "these belong to the host above" */
+      .scoped {
+        padding-left: 10px;
+        margin-left: 8px;
+        border-left: 1px solid var(--border);
+      }
+      .scoped .row {
+        padding-left: 6px;
+      }
+
+      /* ---- host switcher in the footer (option A) --------------------------- */
+      .switcher {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 32px;
+        padding: 0 8px;
+        border-radius: 6px;
+        color: var(--foreground);
+      }
+      .switcher:hover {
+        background: var(--surface-sidebar-hover);
+      }
+      .switcher .name {
+        font-size: 14px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .switcher .trail {
+        margin-left: auto;
+        color: var(--foreground-muted);
+        display: flex;
+      }
+
+      /* ---- filter field (option D) ------------------------------------------ */
+      .filter {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 32px;
+        padding: 0 8px;
+        margin: 0 0 8px;
+        background: var(--surface0);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--foreground-muted);
+      }
+      :root[data-theme="dark"] .filter {
+        background: var(--surface1);
+      }
+      .filter .txt {
+        font-size: 14px;
+      }
+      .filter.is-active {
+        border-color: var(--accent);
+        color: var(--foreground);
+      }
+      .filter .caret {
+        width: 1px;
+        height: 15px;
+        background: var(--accent);
+        margin-left: -2px;
+      }
+
+      .hint {
+        font-size: 12px;
+        color: var(--foreground-muted);
+        padding: 0 8px;
+        margin: 8px 0 0;
+      }
+
+      svg {
+        stroke: currentColor;
+        stroke-width: 1.5;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .badge svg {
+        stroke-width: 2;
+      }
+
+      .legend {
+        margin-top: 24px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 24px;
+        max-width: 1400px;
+      }
+      .legend h3 {
+        font-size: 14px;
+        font-weight: 500;
+        margin: 0 0 6px;
+      }
+      .legend p,
+      .legend li {
+        font-size: 13px;
+        color: var(--foreground-muted);
+        line-height: 1.6;
+        margin: 0 0 6px;
+      }
+      .legend ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="page-head">
+        <h1>Settings side nav</h1>
+        <p>Four options, real tokens, 320px column</p>
+        <button
+          class="toggle"
+          onclick="
+            document.documentElement.dataset.theme =
+              document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'
+          "
+        >
+          Toggle theme
+        </button>
+      </div>
+
+      <!-- ================= icon sprite ================= -->
+      <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+        <defs>
+          <g id="i-gear">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"
+            />
+          </g>
+          <g id="i-palette">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="8.5" cy="9.5" r="1" />
+            <circle cx="12" cy="7.5" r="1" />
+            <circle cx="15.5" cy="9.5" r="1" />
+          </g>
+          <g id="i-code"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6" /></g>
+          <g id="i-activity"><path d="M3 12h4l3-8 4 16 3-8h4" /></g>
+          <g id="i-info">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5M12 8h.01" />
+          </g>
+          <g id="i-server">
+            <rect x="3" y="4" width="18" height="7" rx="2" />
+            <rect x="3" y="13" width="18" height="7" rx="2" />
+            <path d="M7 7.5h.01M7 16.5h.01" />
+          </g>
+          <g id="i-folder">
+            <path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+          </g>
+          <g id="i-network">
+            <rect x="9" y="3" width="6" height="5" rx="1" />
+            <rect x="2" y="16" width="6" height="5" rx="1" />
+            <rect x="16" y="16" width="6" height="5" rx="1" />
+            <path d="M12 8v3M5 16v-2h14v2" />
+          </g>
+          <g id="i-phone">
+            <rect x="7" y="2" width="10" height="20" rx="2" />
+            <path d="M11 18.5h2" />
+          </g>
+          <g id="i-bot">
+            <rect x="4" y="8" width="16" height="12" rx="3" />
+            <path d="M12 5.5v2.5M9 13h.01M15 13h.01" />
+            <circle cx="12" cy="4" r="1.5" />
+          </g>
+          <g id="i-meta">
+            <path d="M4 7h8M17 7h3M4 17h3M12 17h8" />
+            <circle cx="14.5" cy="7" r="2.2" />
+            <circle cx="9.5" cy="17" r="2.2" />
+          </g>
+          <g id="i-layout">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M3 10h18M9 10v10" />
+          </g>
+          <g id="i-boxes">
+            <path d="M12 3l7 4v10l-7 4-7-4V7z" />
+            <path d="M5 7l7 4 7-4M12 11v10" />
+          </g>
+          <g id="i-gauge">
+            <path d="M3.5 16a9 9 0 1117 0" />
+            <path d="M12 16l3.5-4" />
+          </g>
+          <g id="i-terminal">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M7 9.5l3 2.5-3 2.5M13 15h4" />
+          </g>
+          <g id="i-grid">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </g>
+          <g id="i-chev-d"><path d="M6 9.5l6 6 6-6" /></g>
+          <g id="i-chev-r"><path d="M9.5 6l6 6-6 6" /></g>
+          <g id="i-chev-ud"><path d="M8 10l4-4 4 4M8 14l4 4 4-4" /></g>
+          <g id="i-search">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20.5 20.5l-4-4" />
+          </g>
+          <g id="i-back"><path d="M19 12H5M11 6l-6 6 6 6" /></g>
+        </defs>
+      </svg>
+
+      <div class="rail">
+        <!-- ========================================================= TODAY -->
+        <div class="col">
+          <h2>Today</h2>
+          <p class="note">
+            17 destinations in one flat run at 44px each. The host switcher sits where a nav row
+            sits. Selected state is a bordered card. The list overruns the fold.
+          </p>
+          <div class="sidebar">
+            <div class="sb-head">
+              <svg viewBox="0 0 24 24" width="16" height="16"><use href="#i-back" /></svg
+              ><span>Back</span>
+            </div>
+            <div class="sb-body" style="padding: 8px 12px 16px">
+              <div class="today-label">App</div>
+              <div class="row today is-selected">
+                <svg viewBox="0 0 24 24"><use href="#i-gear" /></svg
+                ><span class="txt">General</span>
+              </div>
+              <div class="row today">
+                <svg viewBox="0 0 24 24"><use href="#i-palette" /></svg
+                ><span class="txt">Appearance</span>
+              </div>
+              <div class="row today">
+                <svg viewBox="0 0 24 24"><use href="#i-code" /></svg><span class="txt">Editor</span>
+              </div>
+              <div class="row today">
+                <svg viewBox="0 0 24 24"><use href="#i-activity" /></svg
+                ><span class="txt">Diagnostics</span>
+              </div>
+              <div class="row today">
+                <svg viewBox="0 0 24 24"><use href="#i-info" /></svg><span class="txt">About</span>
+              </div>
+              <div class="today-label">Host</div>
+              <div class="row today">
+                <span class="dot"></span><span class="txt">Ks-MacBook-Pro.local</span
+                ><span class="trail"
+                  ><svg viewBox="0 0 24 24" width="16" height="16"><use href="#i-chev-d" /></svg
+                ></span>
+              </div>
+              <div class="row today">
+                <svg viewBox="0 0 24 24"><use href="#i-server" /></svg
+                ><span class="txt">Overview</span>
+              </div>
+              <div class="row today">
+                <svg viewBox="0 0 24 24"><use href="#i-folder" /></svg
+                ><span class="txt">Projects</span>
+              </div>
+              <div class="row today">
+                <svg viewBox="0 0 24 24"><use href="#i-network" /></svg
+                ><span class="txt">Connections</span>
+              </div>
+              <div class="row today">
+                <svg viewBox="0 0 24 24"><use href="#i-phone" /></svg
+                ><span class="txt">Pair device</span>
+              </div>
+              <div class="row today">
+                <svg viewBox="0 0 24 24"><use href="#i-bot" /></svg><span class="txt">Agents</span>
+              </div>
+              <div class="row today">
+                <svg viewBox="0 0 24 24"><use href="#i-meta" /></svg
+                ><span class="txt">Metadata</span>
+              </div>
+              <div class="row today">
+                <svg viewBox="0 0 24 24"><use href="#i-layout" /></svg
+                ><span class="txt">Workspaces</span>
+              </div>
+              <div class="row today">
+                <svg viewBox="0 0 24 24"><use href="#i-boxes" /></svg
+                ><span class="txt">Providers</span>
+              </div>
+              <div class="row today">
+                <svg viewBox="0 0 24 24"><use href="#i-gauge" /></svg><span class="txt">Usage</span>
+              </div>
+              <div class="row today">
+                <svg viewBox="0 0 24 24"><use href="#i-terminal" /></svg
+                ><span class="txt">Terminals</span>
+              </div>
+              <div class="row today">
+                <svg viewBox="0 0 24 24"><use href="#i-grid" /></svg
+                ><span class="txt">Plugins</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= A -->
+        <div class="col">
+          <h2>A — Tighten</h2>
+          <p class="note">
+            Same items, same order. 32px rows, flat selection, host switcher pulled down to the
+            footer where the main sidebar already keeps it. Everything fits above the fold.
+          </p>
+          <div class="sidebar">
+            <div class="sb-head">
+              <svg viewBox="0 0 24 24" width="16" height="16"><use href="#i-back" /></svg
+              ><span>Back</span>
+            </div>
+            <div class="sb-body">
+              <div class="label">App</div>
+              <div class="row is-selected">
+                <svg viewBox="0 0 24 24"><use href="#i-gear" /></svg
+                ><span class="txt">General</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-palette" /></svg
+                ><span class="txt">Appearance</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-code" /></svg><span class="txt">Editor</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-activity" /></svg
+                ><span class="txt">Diagnostics</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-info" /></svg><span class="txt">About</span>
+              </div>
+              <div class="label">Host</div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-server" /></svg
+                ><span class="txt">Overview</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-folder" /></svg
+                ><span class="txt">Projects</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-network" /></svg
+                ><span class="txt">Connections</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-phone" /></svg
+                ><span class="txt">Pair device</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-bot" /></svg><span class="txt">Agents</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-meta" /></svg
+                ><span class="txt">Metadata</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-layout" /></svg
+                ><span class="txt">Workspaces</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-boxes" /></svg
+                ><span class="txt">Providers</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-gauge" /></svg><span class="txt">Usage</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-terminal" /></svg
+                ><span class="txt">Terminals</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-grid" /></svg
+                ><span class="txt">Plugins</span>
+              </div>
+            </div>
+            <div class="sb-foot">
+              <div class="switcher">
+                <span class="badge">K</span>
+                <span class="name">Ks-MacBook-Pro.local</span>
+                <span class="trail"
+                  ><span class="dot"></span
+                  ><svg viewBox="0 0 24 24" width="14" height="14"><use href="#i-chev-ud" /></svg
+                ></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= B -->
+        <div class="col">
+          <h2>B — Host as scope</h2>
+          <p class="note">
+            The host stops pretending to be a destination and becomes the header of its own group,
+            with the rows below on an indent rail. The scoping relationship is now structural, not
+            implied.
+          </p>
+          <div class="sidebar">
+            <div class="sb-head">
+              <svg viewBox="0 0 24 24" width="16" height="16"><use href="#i-back" /></svg
+              ><span>Back</span>
+            </div>
+            <div class="sb-body">
+              <div class="label">App</div>
+              <div class="row is-selected">
+                <svg viewBox="0 0 24 24"><use href="#i-gear" /></svg
+                ><span class="txt">General</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-palette" /></svg
+                ><span class="txt">Appearance</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-code" /></svg><span class="txt">Editor</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-activity" /></svg
+                ><span class="txt">Diagnostics</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-info" /></svg><span class="txt">About</span>
+              </div>
+
+              <div class="scope">
+                <span class="badge">K</span>
+                <span class="name">Ks-MacBook-Pro.local</span>
+                <span class="trail"
+                  ><span class="dot"></span
+                  ><svg viewBox="0 0 24 24" width="14" height="14"><use href="#i-chev-ud" /></svg
+                ></span>
+              </div>
+              <div class="scoped">
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-server" /></svg
+                  ><span class="txt">Overview</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-folder" /></svg
+                  ><span class="txt">Projects</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-network" /></svg
+                  ><span class="txt">Connections</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-phone" /></svg
+                  ><span class="txt">Pair device</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-bot" /></svg
+                  ><span class="txt">Agents</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-meta" /></svg
+                  ><span class="txt">Metadata</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-layout" /></svg
+                  ><span class="txt">Workspaces</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-boxes" /></svg
+                  ><span class="txt">Providers</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-gauge" /></svg
+                  ><span class="txt">Usage</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-terminal" /></svg
+                  ><span class="txt">Terminals</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-grid" /></svg
+                  ><span class="txt">Plugins</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= C -->
+        <div class="col">
+          <h2>C — Grouped</h2>
+          <p class="note">
+            B, plus the twelve host rows split into named groups. You stop reading a list and start
+            reading three short ones. Costs ~72px of vertical space in sub-labels.
+          </p>
+          <div class="sidebar">
+            <div class="sb-head">
+              <svg viewBox="0 0 24 24" width="16" height="16"><use href="#i-back" /></svg
+              ><span>Back</span>
+            </div>
+            <div class="sb-body">
+              <div class="label">App</div>
+              <div class="row is-selected">
+                <svg viewBox="0 0 24 24"><use href="#i-gear" /></svg
+                ><span class="txt">General</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-palette" /></svg
+                ><span class="txt">Appearance</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-code" /></svg><span class="txt">Editor</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-activity" /></svg
+                ><span class="txt">Diagnostics</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-info" /></svg><span class="txt">About</span>
+              </div>
+
+              <div class="scope">
+                <span class="badge">K</span>
+                <span class="name">Ks-MacBook-Pro.local</span>
+                <span class="trail"
+                  ><span class="dot"></span
+                  ><svg viewBox="0 0 24 24" width="14" height="14"><use href="#i-chev-ud" /></svg
+                ></span>
+              </div>
+              <div class="scoped">
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-server" /></svg
+                  ><span class="txt">Overview</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-gauge" /></svg
+                  ><span class="txt">Usage</span>
+                </div>
+
+                <div class="label sub" style="margin: 16px 0 4px">Work</div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-folder" /></svg
+                  ><span class="txt">Projects</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-layout" /></svg
+                  ><span class="txt">Workspaces</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-bot" /></svg
+                  ><span class="txt">Agents</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-terminal" /></svg
+                  ><span class="txt">Terminals</span>
+                </div>
+
+                <div class="label sub" style="margin: 16px 0 4px">Configuration</div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-boxes" /></svg
+                  ><span class="txt">Providers</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-grid" /></svg
+                  ><span class="txt">Plugins</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-meta" /></svg
+                  ><span class="txt">Metadata</span>
+                </div>
+
+                <div class="label sub" style="margin: 16px 0 4px">Access</div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-network" /></svg
+                  ><span class="txt">Connections</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-phone" /></svg
+                  ><span class="txt">Pair device</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= D -->
+        <div class="col">
+          <h2>D — Filter first</h2>
+          <p class="note">
+            A filter above the list. Scales past 17 destinations and past one host — type "term" and
+            get there in three keystrokes instead of scanning. Adds a control to a surface that has
+            none.
+          </p>
+          <div class="sidebar">
+            <div class="sb-head">
+              <svg viewBox="0 0 24 24" width="16" height="16"><use href="#i-back" /></svg
+              ><span>Back</span>
+            </div>
+            <div class="sb-body">
+              <div class="filter">
+                <svg viewBox="0 0 24 24" width="14" height="14"><use href="#i-search" /></svg
+                ><span class="txt">Filter settings</span>
+              </div>
+              <div class="label">App</div>
+              <div class="row is-selected">
+                <svg viewBox="0 0 24 24"><use href="#i-gear" /></svg
+                ><span class="txt">General</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-palette" /></svg
+                ><span class="txt">Appearance</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-code" /></svg><span class="txt">Editor</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-activity" /></svg
+                ><span class="txt">Diagnostics</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-info" /></svg><span class="txt">About</span>
+              </div>
+              <div class="scope">
+                <span class="badge">K</span>
+                <span class="name">Ks-MacBook-Pro.local</span>
+                <span class="trail"
+                  ><span class="dot"></span
+                  ><svg viewBox="0 0 24 24" width="14" height="14"><use href="#i-chev-ud" /></svg
+                ></span>
+              </div>
+              <div class="scoped">
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-server" /></svg
+                  ><span class="txt">Overview</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-folder" /></svg
+                  ><span class="txt">Projects</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-network" /></svg
+                  ><span class="txt">Connections</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-phone" /></svg
+                  ><span class="txt">Pair device</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-bot" /></svg
+                  ><span class="txt">Agents</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-meta" /></svg
+                  ><span class="txt">Metadata</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-layout" /></svg
+                  ><span class="txt">Workspaces</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-boxes" /></svg
+                  ><span class="txt">Providers</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-gauge" /></svg
+                  ><span class="txt">Usage</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-terminal" /></svg
+                  ><span class="txt">Terminals</span>
+                </div>
+                <div class="row">
+                  <svg viewBox="0 0 24 24"><use href="#i-grid" /></svg
+                  ><span class="txt">Plugins</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= D typing -->
+        <div class="col">
+          <h2>D — while typing</h2>
+          <p class="note">
+            Groups collapse to whatever still matches. Section labels persist so a result never
+            loses its scope — you always see which host a hit belongs to.
+          </p>
+          <div class="sidebar">
+            <div class="sb-head">
+              <svg viewBox="0 0 24 24" width="16" height="16"><use href="#i-back" /></svg
+              ><span>Back</span>
+            </div>
+            <div class="sb-body">
+              <div class="filter is-active">
+                <svg viewBox="0 0 24 24" width="14" height="14"><use href="#i-search" /></svg
+                ><span class="txt">term</span><span class="caret"></span>
+              </div>
+              <div class="label">App</div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><use href="#i-gear" /></svg
+                ><span class="txt">General</span>
+              </div>
+              <div class="scope">
+                <span class="badge">K</span>
+                <span class="name">Ks-MacBook-Pro.local</span>
+                <span class="trail"
+                  ><span class="dot"></span
+                  ><svg viewBox="0 0 24 24" width="14" height="14"><use href="#i-chev-ud" /></svg
+                ></span>
+              </div>
+              <div class="scoped">
+                <div class="row is-selected">
+                  <svg viewBox="0 0 24 24"><use href="#i-terminal" /></svg
+                  ><span class="txt">Terminals</span>
+                </div>
+              </div>
+              <div class="hint">2 of 17</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= notes ================= -->
+      <div class="legend">
+        <div>
+          <h3>What is wrong today</h3>
+          <ul>
+            <li>
+              <b>Rhythm.</b> 44px rows in a nav list. The doc puts sidebar items at 8–12px vertical
+              padding; these are closer to 16. The list runs past the fold on a laptop.
+            </li>
+            <li>
+              <b>The host row is a lie.</b> It sits in a nav slot, with a nav-row shape, but it is a
+              picker that re-scopes the twelve rows under it. Nothing shows that relationship.
+            </li>
+            <li>
+              <b>Selected state is heavier than the rule.</b> A white card with a border, next to a
+              white card with a border in the detail pane. The doc says
+              <code>surfaceSidebarHover</code>, no border.
+            </li>
+            <li><b>Seventeen destinations, no filter</b> and no grouping past two labels.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Shared across all four</h3>
+          <ul>
+            <li>Row: 32px tall, 8px padding, 8px gap, radius 6. Icon 16px.</li>
+            <li>
+              Idle row is <code>foregroundMuted</code>; selected is <code>foreground</code> on
+              <code>surfaceSidebarHover</code>. Color carries selection, the fill only confirms it.
+            </li>
+            <li>Section labels: 12px / weight 500 / muted, 24px above, 6px below.</li>
+            <li>
+              Alignment rail: icon left edge at 20px, label at 44px. Every row holds both, including
+              rows with no icon.
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h3>Open question</h3>
+          <p>
+            In light theme the sidebar is <code>#f4f4f5</code> and
+            <code>surfaceSidebarHover</code> is <code>#fafafa</code> — a 6-value step. Selection
+            reads mostly from the text going full-contrast. In dark the step is
+            <code>#111318</code> → <code>#1B1E25</code> and reads fine.
+          </p>
+          <p>
+            If light selection feels too quiet, the fix is a token conversation, not a local
+            override — either the light sidebar hover step widens, or selected rows take
+            <code>surface0</code>. Say which and I will carry it into the plan.
+          </p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

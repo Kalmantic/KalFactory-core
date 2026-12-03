@@ -1,0 +1,76 @@
+name: 0.79 release review
+
+on:
+  push:
+    branches: [codex/release-0.79-ci]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-review-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  NODE_OPTIONS: --max-old-space-size=2048
+  ONNXRUNTIME_NODE_INSTALL: skip
+  ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+
+jobs:
+  review:
+    name: 0.79 release review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Require signed source ancestry
+        run: git merge-base --is-ancestor db26aeb2f362da42be6e464e463cdb5590345e7f HEAD
+      - name: Reject unreviewed source changes
+        run: git diff --exit-code db26aeb2f362da42be6e464e463cdb5590345e7f HEAD -- . ':!packages/desktop/e2e/packaged-app-smoke.js' ':!.github/workflows/release-review.yml' ':!scripts/release-review.test.mjs' ':!packages/desktop/scripts/firebase-release-publish.mjs' ':!packages/desktop/scripts/firebase-release-publish.test.mjs' ':!packages/desktop/src/features/auto-updater.test.ts' ':!packages/client/src/index.ts' ':!packages/client/src/agent-history-api.test.ts' ':!public-docs/sdk/reference.md' ':!docs/timeline-sync.md' ':!packages/server/src/server/agent/agent-manager.test.ts' ':!packages/server/src/server/agent/agent-manager.ts' ':!packages/server/src/server/agent/agent-timeline-store-types.ts' ':!packages/server/src/server/agent/agent-timeline-store.ts' ':!packages/server/src/server/agent/assistant-message-projection.test.ts' ':!packages/server/src/server/agent/assistant-message-projection.ts' ':!packages/server/src/server/agent/durable-timeline-buffer.test.ts' ':!packages/server/src/server/agent/file-agent-timeline-store.test.ts' ':!packages/server/src/server/agent/file-agent-timeline-store.ts' ':!packages/server/src/server/agent/providers/codex-app-server-agent.ts'
+      - name: Require exact approved publisher tooling
+        run: git diff --exit-code dd6024f74185177ad770a1e2c1d338a0e2cbd958 HEAD -- packages/desktop/scripts/firebase-release-publish.mjs packages/desktop/scripts/firebase-release-publish.test.mjs
+      - name: Require exact approved auto-updater test
+        run: git diff --exit-code ebef5fc713e8be88e014c1b05bd257bb46353e09 HEAD -- packages/desktop/src/features/auto-updater.test.ts
+      - name: Require exact approved SDK source
+        run: git diff --exit-code 44e9407412a3441aa73d468a93c7d6353eef7765 HEAD -- packages/client/src/index.ts packages/client/src/agent-history-api.test.ts public-docs/sdk/reference.md
+      - name: Require exact approved machine-result source
+        run: git diff --exit-code 454d11aff97a5a76a7ebf67ae67e2c0e3054624a HEAD -- docs/timeline-sync.md packages/server/src/server/agent/agent-manager.test.ts packages/server/src/server/agent/agent-manager.ts packages/server/src/server/agent/agent-timeline-store-types.ts packages/server/src/server/agent/agent-timeline-store.ts packages/server/src/server/agent/assistant-message-projection.test.ts packages/server/src/server/agent/assistant-message-projection.ts packages/server/src/server/agent/durable-timeline-buffer.test.ts packages/server/src/server/agent/file-agent-timeline-store.test.ts packages/server/src/server/agent/file-agent-timeline-store.ts packages/server/src/server/agent/providers/codex-app-server-agent.ts
+      - name: Print reviewed commit
+        run: git rev-parse HEAD
+      - name: Install registry dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Verify release review workflow contract
+        run: node --test scripts/release-review.test.mjs
+      - name: Check formatting
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
+      - name: Build client
+        run: npm run build:client
+      - name: Build highlight
+        run: npm run build:highlight
+      - name: Build plugin SDK
+        run: npm run build:plugin
+      - name: Build relay
+        run: npm run build:relay
+      - name: Build server
+        run: npm run build --workspace=@openkals/server
+      - name: Build CLI
+        run: npm run build --workspace=@openkals/cli
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Run approved desktop release tests
+        run: npx --no-install vitest run packages/client/src/agent-history-api.test.ts packages/desktop/scripts/bundled-factory-plugin-stage.test.mjs packages/desktop/scripts/firebase-release-build.test.mjs packages/desktop/scripts/firebase-release-plan.test.mjs packages/desktop/scripts/firebase-release-publish.test.mjs packages/desktop/scripts/mac-signing-config.test.mjs packages/desktop/src/account/credential-store.test.ts packages/desktop/src/account/firebase-account-service.test.ts packages/desktop/src/account/firebase-auth-sdk.test.ts packages/desktop/src/features/app-update-rollout.test.ts packages/desktop/src/features/app-update-service.test.ts packages/desktop/src/features/auto-updater.test.ts packages/desktop/src/features/billing-release-update-provider.test.ts packages/server/src/server/agent/agent-manager.test.ts packages/server/src/server/agent/assistant-message-projection.test.ts packages/server/src/server/agent/file-agent-timeline-store.test.ts packages/server/src/server/agent/durable-timeline-buffer.test.ts packages/server/src/server/agent/providers/codex-app-server-agent.test.ts --bail=1 --maxWorkers=1 --no-file-parallelism
+      - name: Require clean review result
+        run: git diff --exit-code

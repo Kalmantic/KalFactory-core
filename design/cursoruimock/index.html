@@ -1,0 +1,2524 @@
+<!doctype html>
+<html
+  lang="en"
+  data-factory="open"
+  data-view="watch"
+  data-vtab="artifacts"
+  data-wmode="write"
+  data-wtab="dag"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>openKal — Factory planes</title>
+    <style>
+      :root {
+        --s0: #ffffff;
+        --s1: #fafafa;
+        --s2: #f4f4f5;
+        --s3: #e4e4e7;
+        --s4: #d4d4d8;
+        --fg: #0f0f11;
+        --muted: #5c5c63;
+        --extra: #6b6b72;
+        --bd: #e4e4e7;
+        --bda: #ececf1;
+        --ac: #3d5afe;
+        --acf: #ffffff;
+        --live: #00ced1;
+        --ok: #3e704a;
+        --warn: #7b5d39;
+        --dot-ok: #299f51;
+        --dot-run: #268ae0;
+        --dot-wait: #6b6b72;
+        --dot-warn: #b37824;
+        --id: #7a6aa8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: var(--s2);
+        overflow: hidden;
+      }
+      body {
+        font-family: "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--fg);
+        -webkit-font-smoothing: antialiased;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+      }
+
+      .app {
+        display: flex;
+        height: 100%;
+        min-height: 0;
+      }
+      .sidebar {
+        flex: 0 0 280px;
+        width: 280px;
+        min-width: 280px;
+        display: flex;
+        flex-direction: column;
+        background: var(--s2);
+        border-right: 1px solid var(--bd);
+      }
+      .nav {
+        padding: 8px 8px 4px;
+      }
+      .nav-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 36px;
+        margin-bottom: 2px;
+        padding: 8px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        text-align: left;
+      }
+      .nav-row:hover {
+        background: var(--s1);
+        color: var(--fg);
+      }
+      .nav-row svg {
+        width: 14px;
+        height: 14px;
+        flex: 0 0 14px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.5;
+      }
+      .workspaces {
+        padding: 8px 8px 0;
+      }
+      .ws {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 36px;
+        margin-bottom: 2px;
+        padding: 8px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        text-align: left;
+      }
+      .ws:hover {
+        background: var(--s1);
+        color: var(--fg);
+      }
+      .sb-foot {
+        margin-top: auto;
+        padding: 12px 16px;
+        border-top: 1px solid var(--bd);
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .factory {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 8px 8px 12px;
+      }
+      .section {
+        padding: 4px 4px 4px 8px;
+      }
+      .section span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .project {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 36px;
+        margin-bottom: 4px;
+        padding: 8px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        text-align: left;
+      }
+      .project:hover {
+        background: var(--s1);
+      }
+      .ident {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        flex: 0 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--id);
+        color: #fff;
+        font-size: 9px;
+      }
+      .project .chev {
+        width: 14px;
+        height: 14px;
+        color: #9ca3af;
+        flex: 0 0 14px;
+        display: none;
+      }
+      .project:hover .ident,
+      html[data-factory="closed"] .project .ident {
+        display: none;
+      }
+      .project:hover .chev,
+      html[data-factory="closed"] .project .chev {
+        display: block;
+      }
+      html[data-factory="closed"] .menu {
+        display: none;
+      }
+      html[data-factory="closed"] .factory {
+        padding-bottom: 0;
+      }
+      .item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 36px;
+        margin-bottom: 2px;
+        padding: 8px 12px 8px 8px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--fg);
+        text-align: left;
+      }
+      .item > span:last-child {
+        opacity: 0.76;
+        line-height: 20px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .item:hover,
+      .item[data-view].is-on {
+        background: var(--s1);
+      }
+      .item:hover > span:last-child,
+      .item.is-on > span:last-child {
+        opacity: 1;
+      }
+      .item[data-station].is-on {
+        background: transparent;
+        box-shadow: inset 2px 0 0 var(--ac);
+      }
+      .slot {
+        width: 14px;
+        height: 16px;
+        flex: 0 0 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 99px;
+        background: var(--dot-ok);
+      }
+      .dot.run {
+        background: var(--dot-run);
+      }
+      .dot.wait {
+        background: var(--dot-wait);
+      }
+      .dot.warn {
+        background: var(--dot-warn);
+      }
+
+      /* Workspace chrome. */
+      .stage {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--s0);
+      }
+      html[data-factory="closed"] .stage {
+        display: none;
+      }
+      .empty {
+        display: none;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+      }
+      html[data-factory="closed"] .empty {
+        display: flex;
+      }
+      .head {
+        flex: 0 0 36px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        border-bottom: 1px solid var(--bd);
+        user-select: none;
+      }
+      .head h1 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 300;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .head .sp {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .icon-btn {
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .icon-btn:hover {
+        background: var(--s2);
+        color: var(--fg);
+      }
+      .icon-btn svg {
+        width: 14px;
+        height: 14px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.5;
+      }
+
+      .body {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        overflow: auto;
+      }
+      .pane {
+        display: none;
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+      }
+      html[data-view="watch"] .p-watch,
+      html[data-view="brief"] .p-brief,
+      html[data-view="input"] .p-input,
+      html[data-view="wiki"] .p-wiki,
+      html[data-view="verification"] .p-verify,
+      html[data-view="output"] .p-output {
+        display: flex;
+      }
+
+      .read {
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 24px 24px 48px;
+      }
+      .wide {
+        width: 100%;
+        padding: 16px 24px 32px;
+      }
+      .sec {
+        margin-bottom: 24px;
+      }
+      .lab {
+        margin: 0 0 12px 4px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .card {
+        background: var(--s1);
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px;
+      }
+      .row + .row {
+        border-top: 1px solid var(--bd);
+      }
+      .row .t {
+        color: var(--fg);
+      }
+      .row .h {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 4px;
+      }
+      .row .k {
+        color: var(--muted);
+        font-size: 12px;
+        width: 112px;
+        flex: 0 0 112px;
+      }
+      .row .v {
+        flex: 1;
+        min-width: 0;
+      }
+      .trail {
+        color: var(--muted);
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+      .trail.ok {
+        color: var(--ok);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 22px;
+        padding: 0 8px;
+        border: 1px solid var(--bd);
+        border-radius: 999px;
+        background: var(--s3);
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .badge.ok {
+        color: var(--ok);
+      }
+      .badge.warn {
+        color: var(--warn);
+      }
+
+      .alert {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 16px;
+        padding: 12px 16px;
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+      }
+      .alert .at {
+        font-weight: 500;
+      }
+      .alert .ah {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 4px;
+        max-width: 62ch;
+      }
+
+      .btn {
+        height: 32px;
+        padding: 0 12px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: var(--s3);
+        color: var(--fg);
+        font-size: 14px;
+      }
+      .btn.p {
+        background: var(--ac);
+        border-color: var(--ac);
+        color: var(--acf);
+      }
+      .btn.g {
+        background: transparent;
+        color: var(--muted);
+      }
+      .btn.g:hover {
+        background: var(--s2);
+        color: var(--fg);
+      }
+      .btn.o {
+        background: transparent;
+        border-color: var(--bda);
+      }
+      .btn.xs {
+        height: 28px;
+        font-size: 12px;
+        padding: 0 10px;
+        border-radius: 6px;
+      }
+
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        background: var(--s2);
+        border-radius: 6px;
+      }
+      .seg button {
+        height: 26px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .seg button.is-on {
+        background: var(--s3);
+        color: var(--fg);
+      }
+
+      /* Input: conversation + brief side panel. */
+      .p-input {
+        flex-direction: row;
+        overflow: hidden;
+      }
+      .thread {
+        flex: 1;
+        min-width: 0;
+        overflow: auto;
+        padding: 24px 32px;
+      }
+      .msg {
+        max-width: 720px;
+        margin: 0 auto 16px;
+      }
+      .msg .who {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .you {
+        display: flex;
+        justify-content: flex-end;
+      }
+      .you .bubble {
+        background: var(--s3);
+        border-radius: 16px;
+        border-top-right-radius: 4px;
+        padding: 16px;
+        max-width: 520px;
+      }
+      .as .bodyt {
+        max-width: 620px;
+        line-height: 1.45;
+      }
+      .choices {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        max-width: 720px;
+        margin: 24px auto 0;
+      }
+      .choice {
+        text-align: left;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        background: var(--s1);
+        padding: 16px;
+      }
+      .choice.is-on {
+        box-shadow: inset 2px 0 0 var(--ac);
+      }
+      .choice .mini {
+        height: 72px;
+        margin: 12px 0 8px;
+        border-radius: 6px;
+        background: var(--s2);
+        border: 1px solid var(--bd);
+        display: grid;
+        grid-template-columns: 20px 1fr 24px;
+        gap: 4px;
+        padding: 8px;
+      }
+      .choice .mini i {
+        background: var(--s3);
+        border-radius: 3px;
+      }
+      .side {
+        flex: 0 0 300px;
+        width: 300px;
+        min-width: 300px;
+        border-left: 1px solid var(--bd);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        background: var(--s0);
+      }
+      .side .sh {
+        flex: 0 0 36px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 12px;
+        border-bottom: 1px solid var(--bd);
+        min-width: 0;
+      }
+      .side .sh .n,
+      .side .sh .s {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .side .sh .n {
+        font-weight: 300;
+      }
+      .side .sh .s {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .side .sc {
+        flex: 1;
+        overflow: auto;
+        padding: 16px;
+      }
+      .kv {
+        display: grid;
+        grid-template-columns: 88px minmax(0, 1fr);
+        gap: 4px 12px;
+        padding: 6px 0;
+        font-size: 12px;
+      }
+      .kv .k {
+        width: auto;
+        color: var(--muted);
+      }
+      .kv span:last-child {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .note {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0 0 12px;
+      }
+
+      /* Watch: Factory DAG + waterfall in openKals chrome. */
+      .p-watch {
+        flex-direction: column;
+        overflow: auto;
+      }
+      .wbar {
+        flex: 0 0 36px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .wbar .route {
+        color: var(--muted);
+        font-size: 12px;
+        margin-left: 8px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .wbar .sp {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .hint-move {
+        display: none;
+      }
+      @media (min-width: 1280px) {
+        .hint-move {
+          display: inline;
+        }
+      }
+      .receipt {
+        flex: 0 0 32px;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        padding: 0 12px;
+        border-bottom: 1px solid var(--bd);
+        color: var(--muted);
+        font-size: 12px;
+        background: var(--s0);
+      }
+      .receipt b {
+        font-weight: 500;
+        color: var(--fg);
+      }
+      .receipt span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      html[data-wtab="waterfall"] .hint-move,
+      html[data-wtab="waterfall"] #fitDag {
+        display: none;
+      }
+      .wstage {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        min-width: 0;
+      }
+      @media (max-width: 1600px) {
+        .p-watch .wstage {
+          flex-direction: column;
+        }
+        .p-watch .side {
+          flex: 0 0 260px;
+          width: auto;
+          min-width: 0;
+          border-left: 0;
+          border-top: 1px solid var(--bd);
+        }
+      }
+      .wmain {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+      }
+      html[data-wtab="dag"] .waterfall {
+        display: none;
+      }
+      html[data-wtab="waterfall"] .canvas {
+        display: none;
+      }
+      .canvas {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+        overflow: auto;
+        cursor: grab;
+        background:
+          radial-gradient(rgba(15, 15, 17, 0.08) 1px, transparent 1.2px) 0 0 / 16px 16px,
+          var(--s2);
+      }
+      .board {
+        position: relative;
+        width: 900px;
+        height: 520px;
+      }
+      .edges {
+        position: absolute;
+        inset: 0;
+        width: 900px;
+        height: 520px;
+        pointer-events: none;
+        overflow: visible;
+      }
+      .band {
+        position: absolute;
+        color: var(--extra);
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .canvas.panning {
+        cursor: grabbing;
+      }
+      .termcard {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        background: var(--s0);
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+      }
+      .termcard.is-on {
+        border-color: var(--ac);
+        box-shadow: inset 2px 0 0 var(--ac);
+        z-index: 3;
+      }
+      .termcard.is-run {
+        border-color: var(--live);
+      }
+      .termcard.is-wait {
+        border-style: dashed;
+      }
+      .termcard.is-max {
+        z-index: 6;
+      }
+      .termcard .th {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 10px 4px;
+        cursor: grab;
+        background: var(--s0);
+      }
+      .termcard .th:active {
+        cursor: grabbing;
+      }
+      .termcard .nid {
+        font-size: 11px;
+        color: var(--extra);
+        font-family: ui-monospace, Menlo, monospace;
+      }
+      .termcard .tn {
+        padding: 4px 10px 6px;
+        font-size: 14px;
+        line-height: 20px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .termcard .tm {
+        padding: 0 10px 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .term {
+        flex: 1;
+        min-height: 48px;
+        overflow: hidden;
+        padding: 8px 10px;
+        background: #16171c;
+        color: #d4d6db;
+        font-family: ui-monospace, Menlo, Monaco, Consolas, monospace;
+        font-size: 11px;
+        line-height: 1.45;
+      }
+      .term .dim {
+        color: #7f8794;
+      }
+      .termcard .tf {
+        display: flex;
+        justify-content: space-between;
+        padding: 6px 10px;
+        border-top: 1px solid var(--bd);
+        color: var(--extra);
+        font-size: 11px;
+        font-family: ui-monospace, Menlo, monospace;
+      }
+      .rh {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 12px;
+        height: 12px;
+        cursor: nwse-resize;
+        background: linear-gradient(135deg, transparent 50%, var(--s4) 50%);
+      }
+      .termcard.is-on .rh {
+        background: linear-gradient(135deg, transparent 50%, var(--ac) 50%);
+      }
+      .waterfall {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+      }
+      .wf-head,
+      .wf-row {
+        display: grid;
+        grid-template-columns: minmax(240px, 34%) 1fr 72px;
+        min-height: 36px;
+        align-items: center;
+      }
+      .wf-head {
+        position: sticky;
+        top: 0;
+        background: var(--s0);
+        border-bottom: 1px solid var(--bd);
+        color: var(--muted);
+        font-size: 12px;
+        padding: 0 12px;
+      }
+      .wf-row {
+        padding: 0 12px;
+        border-bottom: 1px solid var(--bd);
+        cursor: pointer;
+      }
+      .wf-row:hover {
+        background: var(--s1);
+      }
+      .wf-row.is-on {
+        background: var(--s2);
+        box-shadow: inset 2px 0 0 var(--ac);
+      }
+      .wf-name {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .kd {
+        width: 7px;
+        height: 7px;
+        flex: 0 0 7px;
+        border-radius: 1px;
+        background: var(--extra);
+      }
+      .kd.agent {
+        background: var(--live);
+      }
+      .kd.llm {
+        background: #6a70b8;
+      }
+      .kd.task {
+        background: var(--dot-ok);
+      }
+      .kd.routing {
+        background: var(--dot-warn);
+      }
+      .kd.tool {
+        background: var(--dot-warn);
+      }
+      .kd.plan {
+        background: var(--ac);
+      }
+      .kd.run {
+        background: var(--s4);
+      }
+      .wf-track {
+        position: relative;
+        height: 12px;
+        background: var(--s2);
+        border-radius: 2px;
+        margin: 0 12px;
+      }
+      .wf-bar {
+        position: absolute;
+        top: 0;
+        height: 12px;
+        min-width: 3px;
+        border-radius: 2px;
+        background: var(--live);
+        opacity: 0.85;
+      }
+      .wf-bar.llm {
+        background: #6a70b8;
+      }
+      .wf-bar.task {
+        background: var(--dot-ok);
+      }
+      .wf-bar.routing {
+        background: var(--dot-warn);
+      }
+      .wf-bar.agent {
+        background: var(--live);
+      }
+      .wf-bar.plan {
+        background: var(--ac);
+      }
+      .wf-bar.run {
+        background: var(--s4);
+      }
+      .wf-dur {
+        text-align: right;
+        color: var(--muted);
+        font-size: 12px;
+        font-family: ui-monospace, Menlo, monospace;
+      }
+      .prov {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .prov button {
+        text-align: left;
+        padding: 10px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        background: var(--s1);
+        min-height: 52px;
+      }
+      .prov button.is-on {
+        box-shadow: inset 2px 0 0 var(--ac);
+      }
+      .prov button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .prov .pl {
+        display: block;
+      }
+      .prov .ps {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .prov .ps.warn {
+        color: var(--warn);
+      }
+      .log {
+        margin-top: 12px;
+      }
+      .log .ln {
+        display: flex;
+        gap: 8px;
+        padding: 6px 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .log .ln + .ln {
+        border-top: 1px solid var(--bd);
+      }
+      .log .q {
+        width: 28px;
+        flex: 0 0 28px;
+        color: var(--extra);
+      }
+
+      /* Wiki: knowledge tree + document. */
+      .p-wiki {
+        flex-direction: row;
+        overflow: hidden;
+      }
+      .tree {
+        flex: 0 0 240px;
+        border-right: 1px solid var(--bd);
+        overflow: auto;
+        padding: 8px;
+      }
+      .tree input {
+        width: 100%;
+        height: 32px;
+        margin-bottom: 8px;
+        padding: 0 8px;
+        border: 1px solid var(--bda);
+        border-radius: 6px;
+        background: var(--s1);
+        font: inherit;
+        color: var(--fg);
+      }
+      .tree .glab {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+        padding: 10px 8px 4px;
+      }
+      .tree button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 32px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--muted);
+        text-align: left;
+      }
+      .tree button:hover,
+      .tree button.is-on {
+        background: var(--s1);
+        color: var(--fg);
+      }
+      .doc {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .docbar {
+        flex: 0 0 36px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .docbar .crumb {
+        color: var(--muted);
+        font-size: 12px;
+        flex: 1;
+        min-width: 0;
+      }
+      .docbody {
+        flex: 1;
+        overflow: auto;
+        padding: 24px 32px;
+        max-width: 820px;
+      }
+      .docbody h2 {
+        margin: 0 0 12px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .docbody p {
+        margin: 0 0 12px;
+        color: var(--muted);
+        max-width: 62ch;
+      }
+      .flow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .flow b {
+        font-weight: 400;
+        color: var(--fg);
+      }
+
+      /* Verification tabs. */
+      .p-verify {
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .vhead {
+        padding: 16px 24px 0;
+      }
+      .metrics {
+        display: flex;
+        gap: 24px;
+        padding: 16px;
+      }
+      .metrics div {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .metrics b {
+        display: block;
+        color: var(--fg);
+        font-size: 14px;
+        font-weight: 400;
+        margin-bottom: 2px;
+      }
+      .vtable {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .vtable th,
+      .vtable td {
+        text-align: left;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--bd);
+        vertical-align: top;
+      }
+      .vtable th {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 400;
+      }
+      .vtable tr:last-child td {
+        border-bottom: 0;
+      }
+      .vtab {
+        display: none;
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 0 24px 32px;
+      }
+      html[data-vtab="artifacts"] .vt-art,
+      html[data-vtab="agent"] .vt-agent,
+      html[data-vtab="specs"] .vt-specs,
+      html[data-vtab="visual"] .vt-visual {
+        display: block;
+      }
+      .shot {
+        margin-top: 12px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--s2);
+        padding: 16px;
+        min-height: 280px;
+      }
+      .shot .mini-floor {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      .shot .box {
+        height: 64px;
+        background: var(--s0);
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        padding: 8px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* Composer. */
+      .steer {
+        display: none;
+        flex: 0 0 auto;
+        justify-content: center;
+        padding: 12px 24px 16px;
+        border-top: 1px solid var(--bd);
+        background: var(--s0);
+      }
+      html[data-view="input"] .steer,
+      html[data-view="watch"] .steer {
+        display: flex;
+      }
+      .composer {
+        width: 100%;
+        max-width: 820px;
+        background: var(--s1);
+        border: 1px solid var(--bda);
+        border-radius: 16px;
+        padding: 16px;
+      }
+      .composer .hint {
+        float: right;
+        font-size: 12px;
+        color: var(--muted);
+        opacity: 0.5;
+      }
+      .composer .ph {
+        color: var(--muted);
+        margin: 0 0 12px;
+      }
+      .composer .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .composer .plus {
+        color: var(--muted);
+      }
+      .send {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 0;
+        border-radius: 99px;
+        background: var(--ac);
+        color: var(--acf);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .send svg {
+        width: 14px;
+        height: 14px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app" id="frame">
+      <aside class="sidebar">
+        <div class="nav">
+          <button class="nav-row" type="button">
+            <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg>
+            New workspace
+          </button>
+          <button class="nav-row" type="button">
+            <svg viewBox="0 0 16 16">
+              <circle cx="8" cy="8" r="5.5" />
+              <path d="M8 5v3.5L10 10" />
+            </svg>
+            History
+          </button>
+          <button class="nav-row" type="button">
+            <svg viewBox="0 0 16 16">
+              <rect x="3" y="4" width="10" height="10" rx="1.5" />
+              <path d="M3 7h10M6 2.5v3M10 2.5v3" />
+            </svg>
+            Schedules
+          </button>
+        </div>
+        <div class="workspaces">
+          <div class="section"><span>Workspaces</span></div>
+          <button class="ws" type="button"><i class="ident">k</i>openKals</button>
+        </div>
+        <div class="factory">
+          <div class="section"><span>Factory</span></div>
+          <button class="project" type="button" id="toggle" aria-expanded="true">
+            <i class="ident">G</i>
+            <svg
+              class="chev"
+              viewBox="0 0 12 12"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <path d="M4.5 3L8 6 4.5 9" />
+            </svg>
+            Goal 01
+          </button>
+          <div class="menu">
+            <button class="item" data-view="brief" type="button">
+              <i class="slot"></i><span>Brief</span>
+            </button>
+            <button class="item" data-view="input" type="button">
+              <i class="slot"></i><span>Input</span>
+            </button>
+            <button class="item" data-view="wiki" type="button">
+              <i class="slot"></i><span>Wiki</span>
+            </button>
+            <button class="item is-on" data-view="watch" type="button">
+              <i class="slot"></i><span>Watch</span>
+            </button>
+            <button class="item" data-view="verification" type="button">
+              <i class="slot"></i><span>Verification</span>
+            </button>
+            <button class="item" data-view="output" type="button">
+              <i class="slot"></i><span>Output</span>
+            </button>
+            <button class="item" data-station="gov" type="button">
+              <i class="slot"><i class="dot"></i></i><span>Governor</span>
+            </button>
+            <button class="item" data-station="pen" type="button">
+              <i class="slot"><i class="dot run"></i></i><span>Maker Pen</span>
+            </button>
+            <button class="item" data-station="reed" type="button">
+              <i class="slot"><i class="dot run"></i></i><span>Maker Reed</span>
+            </button>
+            <button class="item" data-station="chk" type="button">
+              <i class="slot"><i class="dot wait"></i></i><span>Checker</span>
+            </button>
+          </div>
+        </div>
+        <div class="sb-foot">Local · 127.0.0.1:6768</div>
+      </aside>
+      <div class="empty">Select a Factory</div>
+      <div class="stage">
+        <header class="head">
+          <button class="icon-btn" type="button" aria-label="Toggle sidebar">
+            <svg viewBox="0 0 16 16">
+              <rect x="2" y="3" width="4" height="10" rx="1" />
+              <rect x="8" y="3" width="6" height="10" rx="1" />
+            </svg>
+          </button>
+          <h1 id="planeTitle">Watch</h1>
+          <div class="sp" id="headRight">
+            <span class="badge"><i class="dot run"></i> Running</span
+            ><button class="btn o xs" type="button">Pause</button>
+          </div>
+        </header>
+
+        <div class="body">
+          <!-- Brief -->
+          <div class="pane p-brief">
+            <div class="read">
+              <div class="sec">
+                <div class="lab">Goal</div>
+                <div class="card">
+                  <div class="row">
+                    <div class="v">
+                      Ship the first verified factory outcome. A runnable product built by stations
+                      and independently checked.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="sec">
+                <div class="lab">Intent · rev 2</div>
+                <div class="card">
+                  <div class="row">
+                    <span class="k mono">O1</span>
+                    <div class="v">Watch stations on a canvas, move them, inspect one</div>
+                  </div>
+                  <div class="row">
+                    <span class="k mono">O2</span>
+                    <div class="v">Talk before, during, and after work</div>
+                  </div>
+                  <div class="row">
+                    <span class="k mono">O3</span>
+                    <div class="v">Wiki stays bound to the captured commit</div>
+                  </div>
+                  <div class="row">
+                    <span class="k mono">O4</span>
+                    <div class="v">Verification shows artifact-bound proof</div>
+                  </div>
+                </div>
+              </div>
+              <div class="sec">
+                <div class="lab">Approach · rev 2</div>
+                <div class="card">
+                  <div class="row">
+                    <div class="v">
+                      <div class="t">
+                        Input is conversation. Watch is the floor. Wiki is project knowledge.
+                        Verification is independent evidence.
+                      </div>
+                      <div class="h">Downstream stations cite this revision.</div>
+                    </div>
+                    <span class="badge ok">accepted</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Input -->
+          <div class="pane p-input">
+            <div class="thread">
+              <div class="lab">Conversation</div>
+              <div class="msg you">
+                <div>
+                  <div class="who" style="text-align: right">You</div>
+                  <div class="bubble">
+                    Build a workspace where I can watch accountable agents work, inspect proof, and
+                    keep the Wiki current.
+                  </div>
+                </div>
+              </div>
+              <div class="msg as">
+                <div class="who">Product Tory · Claude</div>
+                <div class="bodyt">
+                  Two directions still change product behavior. Recommend Choice A: conversation
+                  first, canvas for watching, proof in Verification. Choice B puts the canvas first
+                  and treats talk as a side panel.
+                </div>
+              </div>
+              <div class="msg you">
+                <div>
+                  <div class="who" style="text-align: right">You</div>
+                  <div class="bubble">Choice A.</div>
+                </div>
+              </div>
+              <div class="lab" style="margin-top: 28px">Choose the experience worth building</div>
+              <div class="choices">
+                <button class="choice is-on" type="button" data-choice="a">
+                  <div class="t">Choice A</div>
+                  <div class="mini" aria-hidden="true"><i></i><i></i><i></i></div>
+                  <div class="h">
+                    Conversation stays the Input plane. Watch is a separate canvas. Recommended.
+                  </div>
+                </button>
+                <button class="choice" type="button" data-choice="b">
+                  <div class="t">Choice B</div>
+                  <div class="mini" aria-hidden="true"><i></i><i></i><i></i></div>
+                  <div class="h">
+                    Canvas first. Talk lives in a side panel. Stronger if watching is the whole job.
+                  </div>
+                </button>
+              </div>
+            </div>
+            <aside class="side">
+              <div class="sh">
+                <span class="n">Product brief</span><span class="s">v003 · draft</span>
+              </div>
+              <div class="sc">
+                <p class="note">
+                  Continue the conversation to lock a direction. Product keeps the goal coherent.
+                </p>
+                <div class="kv"><span class="k">Planning</span><span>3 notes · v003</span></div>
+                <div class="kv">
+                  <span class="k">Why now</span
+                  ><span>Layout choice changes every downstream station.</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Wiki -->
+          <div class="pane p-wiki">
+            <div class="tree">
+              <input type="search" placeholder="Search project knowledge" />
+              <div class="glab">Direction</div>
+              <button type="button">Current goal</button>
+              <button type="button" class="is-on" data-page="brief">Product brief v003</button>
+              <div class="glab">Specifications</div>
+              <button type="button" data-page="mile">Current milestone</button>
+              <div class="glab">Evidence</div>
+              <button type="button" data-page="ver">Verification summary</button>
+            </div>
+            <div class="doc">
+              <div class="docbar">
+                <span class="crumb">Project knowledge · Product brief v003</span>
+                <span class="badge ok">Approved</span>
+                <div class="seg" id="wikiMode">
+                  <button type="button" data-wmode="read">Read</button>
+                  <button type="button" class="is-on" data-wmode="write">Write</button>
+                  <button type="button" data-wmode="source">Source</button>
+                  <button type="button" data-wmode="preview">Preview</button>
+                </div>
+                <button class="btn g xs" type="button">Cancel</button>
+                <button class="btn p xs" type="button">Save changes</button>
+              </div>
+              <div class="docbody" id="wikiBody">
+                <h2>Approved direction</h2>
+                <p>
+                  Input is conversational. Watch is the Factory run — DAG and waterfall — executed
+                  by openKals agents. Verification holds artifact-bound proof. Wiki pages are bound
+                  to the captured commit.
+                </p>
+                <p>
+                  OpenWiki never stores Factory state. Green is reserved for verified or healthy
+                  status.
+                </p>
+                <div class="flow"><b>Input</b> → <b>Product</b> → <b>Build</b> → <b>Verify</b></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Watch: Factory run on openKals agents -->
+          <div class="pane p-watch">
+            <div class="wbar">
+              <div class="seg" id="wtabs">
+                <button type="button" class="is-on" data-wtab="dag">Team DAG</button>
+                <button type="button" data-wtab="waterfall">Waterfall</button>
+              </div>
+              <span class="route">Factory · research → design → implement · independent check</span>
+              <div class="sp">
+                <button class="btn g xs" type="button" id="fitDag">Fit</button>
+                <span class="hint-move mono" style="color: var(--muted); font-size: 12px"
+                  >Drag to move · corner to resize · double-click to expand</span
+                >
+              </div>
+            </div>
+            <div class="receipt">
+              <span><b>Decided</b> team · router</span>
+              <span><b>Why</b> goal length benefits from team decomposition</span>
+              <span><b>Ran</b> researcher → designer → builder · independent check</span>
+            </div>
+            <div class="wstage">
+              <div class="wmain">
+                <div class="canvas" id="viewport">
+                  <div class="board" id="board">
+                    <svg class="edges" id="edges" viewBox="0 0 900 520" aria-hidden="true"></svg>
+                  </div>
+                </div>
+                <div class="waterfall" id="waterfall"></div>
+              </div>
+              <aside class="side">
+                <div class="sh">
+                  <span class="n" id="inspName">Maker Pen</span>
+                  <span class="s" id="inspMeta">builder · Codex</span>
+                </div>
+                <div class="sc" id="inspBody"></div>
+              </aside>
+            </div>
+          </div>
+
+          <!-- Verification -->
+          <div class="pane p-verify">
+            <div class="vhead">
+              <div class="alert">
+                <div>
+                  <div class="at">Awaiting check</div>
+                  <div class="ah">
+                    Saved state claims verification, but artifact-bound proof is missing or
+                    inconsistent.
+                  </div>
+                </div>
+                <button class="btn p xs" type="button">See recovery details</button>
+              </div>
+              <div class="seg" id="vtabs" style="margin-bottom: 16px">
+                <button type="button" class="is-on" data-vtab="artifacts">Artifacts</button>
+                <button type="button" data-vtab="agent">Agent</button>
+                <button type="button" data-vtab="specs">Specs</button>
+                <button type="button" data-vtab="visual">Visual</button>
+              </div>
+            </div>
+            <div class="vtab vt-art">
+              <div class="card" style="margin-bottom: 16px">
+                <div class="row">
+                  <div class="v">
+                    <div class="t">Ship the first verified factory outcome</div>
+                    <div class="h">
+                      The system is responsible for verification. 2/2 host checks passed.
+                      Independent review is still pending.
+                    </div>
+                  </div>
+                </div>
+                <div class="metrics">
+                  <div><b>52</b>Tests</div>
+                  <div><b>2</b>Host checks</div>
+                  <div><b>4</b>Iterations</div>
+                  <div><b>0</b>Findings</div>
+                  <div><b>1</b>Screenshots</div>
+                </div>
+              </div>
+              <div class="lab">Submitted artifacts and evidence</div>
+              <div class="card">
+                <table class="vtable">
+                  <thead>
+                    <tr>
+                      <th>Artifact</th>
+                      <th>Creator</th>
+                      <th>Checker</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div>WatchScreen.tsx</div>
+                        <div class="h mono">app/src/watch</div>
+                      </td>
+                      <td>Maker Pen</td>
+                      <td>Checker</td>
+                      <td><button class="btn g xs" type="button">View proof</button></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div>runtime-application.ts</div>
+                        <div class="h mono">packages/server</div>
+                      </td>
+                      <td>Maker Reed</td>
+                      <td>Checker</td>
+                      <td><button class="btn g xs" type="button">View proof</button></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div>runtime-steering.test.ts</div>
+                        <div class="h mono">packages/server</div>
+                      </td>
+                      <td>Maker Reed</td>
+                      <td>Checker</td>
+                      <td><button class="btn g xs" type="button">View proof</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="vtab vt-agent">
+              <div class="card">
+                <div class="row">
+                  <div class="v">Checker · Claude</div>
+                  <span class="trail">queued · fresh agent</span>
+                </div>
+                <div class="row">
+                  <div class="v">Independence</div>
+                  <span class="trail">codex → claude when both classes are healthy</span>
+                </div>
+                <div class="row">
+                  <div class="v">Host checks</div>
+                  <span class="trail ok">2/2 passed</span>
+                </div>
+              </div>
+            </div>
+            <div class="vtab vt-specs">
+              <div class="card">
+                <div class="row">
+                  <span class="k">Approach</span>
+                  <div class="v">pass · reviewed by Claude</div>
+                </div>
+                <div class="row">
+                  <span class="k">Intent</span>
+                  <div class="v">pass · 4 of 4 outcomes</div>
+                </div>
+                <div class="row">
+                  <span class="k">Experience</span>
+                  <div class="v">pending</div>
+                </div>
+                <div class="row">
+                  <span class="k">Technical</span>
+                  <div class="v">pending</div>
+                </div>
+                <div class="row">
+                  <span class="k">Runnable</span>
+                  <div class="v">pending</div>
+                </div>
+                <div class="row">
+                  <span class="k">Knowledge</span>
+                  <div class="v">Wiki rev 7 bound to 9f2c1ab</div>
+                </div>
+              </div>
+            </div>
+            <div class="vtab vt-visual">
+              <div class="lab">Visual evidence · 1 screenshot bound to this milestone</div>
+              <div class="shot">
+                <div class="mini-floor">
+                  <div class="box">Control</div>
+                  <div class="box">Shape</div>
+                  <div class="box">Build</div>
+                  <div class="box">Verify</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Output -->
+          <div class="pane p-output">
+            <div class="read">
+              <div class="sec">
+                <div class="lab">Accepted approach</div>
+                <div class="card">
+                  <div class="row">
+                    <div class="v">
+                      Conversation on Input. Canvas on Watch. Knowledge on Wiki. Artifact-bound
+                      proof on Verification.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="sec">
+                <div class="lab">Working actions</div>
+                <div class="card">
+                  <div class="row">
+                    <span class="k">Setup</span>
+                    <div class="v mono">npm ci && npm run db:init</div>
+                  </div>
+                  <div class="row">
+                    <span class="k">Verify</span>
+                    <div class="v mono">npm run verify</div>
+                  </div>
+                  <div class="row">
+                    <span class="k">Start</span>
+                    <div class="v mono">npm start -- --port $OPENKALS_PORT</div>
+                  </div>
+                </div>
+              </div>
+              <div class="sec">
+                <div class="lab">Improvement backlog</div>
+                <div class="card">
+                  <div class="row">
+                    <span class="k mono">IMP-1</span>
+                    <div class="v">Stream CSV import above 50k rows</div>
+                  </div>
+                  <div class="row">
+                    <span class="k mono">IMP-3</span>
+                    <div class="v">Raise summary contrast to 4.5:1</div>
+                  </div>
+                </div>
+              </div>
+              <button class="btn p" type="button">Continue improving</button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="steer">
+          <div class="composer">
+            <span class="hint">⌘L to focus</span>
+            <p class="ph" id="steerPh">Talk naturally before, during, and after factory work…</p>
+            <div class="bar">
+              <span class="plus">+ Select model</span>
+              <button class="send" type="button" aria-label="Send">
+                <svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+              </button>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      const html = document.documentElement;
+      const titles = {
+        brief: "Brief",
+        input: "Input",
+        wiki: "Wiki",
+        watch: "Watch",
+        verification: "Verification",
+        output: "Output",
+      };
+      const placeholders = {
+        input: "Talk naturally before, during, and after factory work…",
+        watch: "Steer Maker Pen — correction or new direction…",
+      };
+      function headFor(view) {
+        const el = document.getElementById("headRight");
+        if (view === "input") el.innerHTML = `<span class="badge warn">Draft</span>`;
+        else if (view === "watch")
+          el.innerHTML = `<span class="badge"><i class="dot run"></i> Running</span><button class="btn o xs" type="button">Pause</button>`;
+        else if (view === "verification")
+          el.innerHTML = `<span class="badge warn">Awaiting check</span>`;
+        else if (view === "wiki") el.innerHTML = `<span class="badge ok">Approved</span>`;
+        else el.innerHTML = "";
+      }
+      function setView(view) {
+        html.dataset.view = view;
+        document.getElementById("planeTitle").textContent = titles[view] || view;
+        document.querySelectorAll(".menu .item[data-view]").forEach((el) => {
+          el.classList.toggle("is-on", el.dataset.view === view);
+        });
+        if (view !== "watch") {
+          document.querySelectorAll(".menu .item[data-station]").forEach((el) => {
+            el.classList.remove("is-on");
+          });
+        }
+        const ph = document.getElementById("steerPh");
+        if (ph && placeholders[view]) ph.textContent = placeholders[view];
+        headFor(view);
+      }
+
+      document.getElementById("toggle").onclick = () => {
+        const open = html.dataset.factory !== "closed";
+        html.dataset.factory = open ? "closed" : "open";
+        document.getElementById("toggle").setAttribute("aria-expanded", String(!open));
+      };
+      document.querySelectorAll("[data-view]").forEach((btn) => {
+        btn.onclick = () => setView(btn.dataset.view);
+      });
+      document.querySelectorAll("[data-choice]").forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll("[data-choice]").forEach((el) => el.classList.remove("is-on"));
+          btn.classList.add("is-on");
+        };
+      });
+      document.querySelectorAll("[data-vtab]").forEach((btn) => {
+        btn.onclick = () => {
+          html.dataset.vtab = btn.dataset.vtab;
+          document.querySelectorAll("#vtabs [data-vtab]").forEach((el) => {
+            el.classList.toggle("is-on", el === btn);
+          });
+        };
+      });
+      document.querySelectorAll("[data-wmode]").forEach((btn) => {
+        btn.onclick = () => {
+          html.dataset.wmode = btn.dataset.wmode;
+          document.querySelectorAll("#wikiMode [data-wmode]").forEach((el) => {
+            el.classList.toggle("is-on", el === btn);
+          });
+        };
+      });
+      document.querySelectorAll("[data-wtab]").forEach((btn) => {
+        btn.onclick = () => {
+          html.dataset.wtab = btn.dataset.wtab;
+          document.querySelectorAll("#wtabs [data-wtab]").forEach((el) => {
+            el.classList.toggle("is-on", el === btn);
+          });
+        };
+      });
+
+      const hosts = [
+        { id: "claude", label: "Claude Code", note: "ready" },
+        { id: "codex", label: "Codex", note: "ready" },
+        { id: "copilot", label: "GitHub Copilot", note: "ready" },
+        { id: "opencode", label: "OpenCode", note: "degraded", warn: true },
+        { id: "pi", label: "Pi", note: "sign in required", disabled: true },
+      ];
+      const tasks = [
+        {
+          id: "research",
+          station: "po",
+          title: "Research",
+          role: "product",
+          name: "Product Tory",
+          host: "claude",
+          status: "completed",
+          badge: "done",
+          duration: "2m 14s",
+          tokens: "4.1k → 1.8k",
+          working: false,
+          x: 16,
+          y: 48,
+          w: 200,
+          h: 200,
+          dependsOn: [],
+          term: `<span class="dim">execute_task</span> Research<br>intent rev 2 accepted<br><span class="dim">invoke_agent · Claude Code</span>`,
+          facts: [
+            ["Station", "product"],
+            ["Task", "Research"],
+            ["Output", "intent rev 2"],
+            ["Span", "execute_task"],
+          ],
+          log: [["018", "Original goal preserved verbatim."]],
+        },
+        {
+          id: "design",
+          station: "arc",
+          title: "Design",
+          role: "architect",
+          name: "Architect",
+          host: "codex",
+          status: "completed",
+          badge: "done",
+          duration: "1m 02s",
+          tokens: "3.2k → 1.1k",
+          working: false,
+          x: 232,
+          y: 48,
+          w: 200,
+          h: 200,
+          dependsOn: ["research"],
+          term: `<span class="dim">execute_task</span> Design<br>importer · summary · share<br><span class="dim">depends_on → Research</span>`,
+          facts: [
+            ["Station", "architect"],
+            ["Task", "Design"],
+            ["Modules", "importer · summary · share"],
+            ["Link", "depends_on Research"],
+          ],
+          log: [["022", "Contract rev 1 written to wiki."]],
+        },
+        {
+          id: "implement",
+          station: "pen",
+          title: "Implement",
+          role: "maker",
+          name: "Maker Pen",
+          host: "codex",
+          status: "working",
+          badge: "working",
+          duration: "4m 12s",
+          tokens: "8.6k → 3.4k",
+          working: true,
+          x: 448,
+          y: 48,
+          w: 200,
+          h: 200,
+          dependsOn: ["design"],
+          term: `<span class="dim">execute_task</span> Implement<br>repairing F-12 delimiter sniff<br><span class="dim">wt-fe @ 61ba0d2</span>`,
+          facts: [
+            ["Station", "maker"],
+            ["Task", "Implement"],
+            ["Generation", "2 of 3"],
+            ["Worktree", "wt-fe @ 61ba0d2"],
+            ["Link", "depends_on Design"],
+          ],
+          log: [
+            ["037", "Fixing delimiter sniffing for semicolon CSVs."],
+            ["038", "npm run test -- importer"],
+          ],
+        },
+        {
+          id: "api",
+          station: "reed",
+          title: "Order API",
+          role: "maker",
+          name: "Maker Reed",
+          host: "claude",
+          status: "working",
+          badge: "working",
+          duration: "3m 40s",
+          tokens: "6.0k → 2.2k",
+          working: true,
+          x: 448,
+          y: 276,
+          w: 200,
+          h: 200,
+          dependsOn: ["design"],
+          term: `<span class="dim">execute_task</span> Order API<br>POST /orders draft<br><span class="dim">invoke_agent · Claude Code</span>`,
+          facts: [
+            ["Station", "maker"],
+            ["Task", "Order API"],
+            ["Assignment", "Backend build"],
+            ["Link", "depends_on Design"],
+          ],
+          log: [["041", "Route table matches architect contract."]],
+        },
+        {
+          id: "review",
+          station: "chk",
+          title: "Independent review",
+          role: "checker",
+          name: "Checker",
+          host: "claude",
+          status: "queued",
+          badge: "queued",
+          duration: "—",
+          tokens: "—",
+          working: false,
+          x: 664,
+          y: 148,
+          w: 200,
+          h: 196,
+          dependsOn: ["implement", "api"],
+          term: `<span class="dim">independentReviewOccurred</span><br>waiting on artifact<br><span class="dim">fresh agent · no writes</span>`,
+          facts: [
+            ["Station", "checker"],
+            ["Task", "Independent review"],
+            ["Authority", "verification · no writes"],
+            ["Receipt", "independent check pending"],
+          ],
+          log: [["—", "Every new artifact gets a fresh checker."]],
+        },
+      ];
+      const coordinator = {
+        station: "gov",
+        name: "Governor",
+        role: "governor",
+        host: "claude",
+        working: false,
+        tokens: "1.2k → 0.8k",
+        facts: [
+          ["Station", "governor"],
+          ["Phase", "decomposition → synthesis"],
+          ["Routing", "team · router"],
+          ["Plan", "revision 3 of 4"],
+          ["Receipt", "researcher → designer → builder"],
+        ],
+        log: [["044", "Next: importer check, then integrate."]],
+      };
+      const spans = [
+        {
+          key: "run",
+          name: "factory.run",
+          kind: "run",
+          duration: "12m 08s",
+          depth: 0,
+          offset: 0,
+          width: 100,
+        },
+        {
+          key: "route",
+          name: "decide_execution_route",
+          kind: "routing",
+          duration: "0.4s",
+          depth: 1,
+          offset: 1,
+          width: 3,
+          station: "gov",
+        },
+        {
+          key: "coord",
+          name: "invoke_agent",
+          kind: "agent",
+          duration: "41s",
+          depth: 1,
+          offset: 5,
+          width: 14,
+          station: "gov",
+          agent: "coordinator",
+        },
+        {
+          key: "coord-llm",
+          name: "chat",
+          kind: "llm",
+          duration: "16s",
+          depth: 2,
+          offset: 8,
+          width: 8,
+          station: "gov",
+          agent: "coordinator",
+        },
+        {
+          key: "plan",
+          name: "prepare_plan",
+          kind: "plan",
+          duration: "0.2s",
+          depth: 1,
+          offset: 20,
+          width: 2,
+          station: "gov",
+        },
+        {
+          key: "t-research",
+          name: "execute_task",
+          kind: "task",
+          duration: "2m 14s",
+          depth: 1,
+          offset: 23,
+          width: 16,
+          task: "research",
+          agent: "researcher",
+        },
+        {
+          key: "a-research",
+          name: "invoke_agent",
+          kind: "agent",
+          duration: "2m 14s",
+          depth: 2,
+          offset: 23,
+          width: 16,
+          task: "research",
+          agent: "researcher",
+        },
+        {
+          key: "l-research",
+          name: "chat",
+          kind: "llm",
+          duration: "1m 48s",
+          depth: 3,
+          offset: 25,
+          width: 12,
+          task: "research",
+          agent: "researcher",
+        },
+        {
+          key: "t-design",
+          name: "execute_task",
+          kind: "task",
+          duration: "1m 02s",
+          depth: 1,
+          offset: 40,
+          width: 10,
+          task: "design",
+          agent: "designer",
+        },
+        {
+          key: "a-design",
+          name: "invoke_agent",
+          kind: "agent",
+          duration: "1m 02s",
+          depth: 2,
+          offset: 40,
+          width: 10,
+          task: "design",
+          agent: "designer",
+        },
+        {
+          key: "l-design",
+          name: "chat",
+          kind: "llm",
+          duration: "48s",
+          depth: 3,
+          offset: 41,
+          width: 8,
+          task: "design",
+          agent: "designer",
+        },
+        {
+          key: "t-impl",
+          name: "execute_task",
+          kind: "task",
+          duration: "4m 12s",
+          depth: 1,
+          offset: 52,
+          width: 28,
+          task: "implement",
+          agent: "builder",
+        },
+        {
+          key: "a-impl",
+          name: "invoke_agent",
+          kind: "agent",
+          duration: "4m 12s",
+          depth: 2,
+          offset: 52,
+          width: 28,
+          task: "implement",
+          agent: "builder",
+        },
+        {
+          key: "l-impl",
+          name: "chat",
+          kind: "llm",
+          duration: "3m 50s",
+          depth: 3,
+          offset: 54,
+          width: 24,
+          task: "implement",
+          agent: "builder",
+        },
+        {
+          key: "t-api",
+          name: "execute_task",
+          kind: "task",
+          duration: "3m 40s",
+          depth: 1,
+          offset: 58,
+          width: 22,
+          task: "api",
+          agent: "builder",
+        },
+        {
+          key: "a-api",
+          name: "invoke_agent",
+          kind: "agent",
+          duration: "3m 40s",
+          depth: 2,
+          offset: 58,
+          width: 22,
+          task: "api",
+          agent: "builder",
+        },
+        {
+          key: "t-review",
+          name: "execute_task",
+          kind: "task",
+          duration: "queued",
+          depth: 1,
+          offset: 96,
+          width: 4,
+          task: "review",
+          agent: "checker",
+        },
+        {
+          key: "coord2",
+          name: "invoke_agent",
+          kind: "agent",
+          duration: "2s",
+          depth: 1,
+          offset: 94,
+          width: 4,
+          station: "gov",
+          agent: "coordinator",
+        },
+      ];
+
+      const board = document.getElementById("board");
+      const edges = document.getElementById("edges");
+      const viewport = document.getElementById("viewport");
+      const byId = Object.fromEntries(tasks.map((t) => [t.id, t]));
+      const byStation = Object.fromEntries(tasks.map((t) => [t.station, t]));
+      let selectedTask = "implement";
+      let selectedSpan = "t-impl";
+      let maxId = null;
+
+      function hostLabel(id) {
+        return hosts.find((h) => h.id === id).label;
+      }
+      function badgeClass(status) {
+        if (status === "completed") return "ok";
+        if (status === "queued") return "warn";
+        return "";
+      }
+      function toBoard(clientX, clientY) {
+        const rect = board.getBoundingClientRect();
+        return {
+          x: (clientX - rect.left) * (board.offsetWidth / rect.width),
+          y: (clientY - rect.top) * (board.offsetHeight / rect.height),
+        };
+      }
+      function layoutCard(t) {
+        const el = board.querySelector(`[data-task="${t.id}"]`);
+        if (!el) return;
+        if (maxId === t.id) {
+          el.style.left = `${viewport.scrollLeft + 16}px`;
+          el.style.top = `${viewport.scrollTop + 16}px`;
+          el.style.width = `${viewport.clientWidth - 32}px`;
+          el.style.height = `${viewport.clientHeight - 32}px`;
+          return;
+        }
+        el.style.left = `${t.x}px`;
+        el.style.top = `${t.y}px`;
+        el.style.width = `${t.w}px`;
+        el.style.height = `${t.h}px`;
+      }
+      function edgePath(from, to) {
+        const x1 = from.x + from.w;
+        const y1 = from.y + from.h / 2;
+        const x2 = to.x;
+        const y2 = to.y + to.h / 2;
+        return `M ${x1} ${y1} C ${x1 + 48} ${y1}, ${x2 - 48} ${y2}, ${x2} ${y2}`;
+      }
+      function drawEdges() {
+        const ns = "http://www.w3.org/2000/svg";
+        edges.setAttribute("viewBox", "0 0 900 520");
+        edges.replaceChildren();
+        const defs = document.createElementNS(ns, "defs");
+        const marker = document.createElementNS(ns, "marker");
+        marker.setAttribute("id", "dag-arrow");
+        marker.setAttribute("markerWidth", "8");
+        marker.setAttribute("markerHeight", "8");
+        marker.setAttribute("refX", "7");
+        marker.setAttribute("refY", "4");
+        marker.setAttribute("orient", "auto");
+        const arrow = document.createElementNS(ns, "path");
+        arrow.setAttribute("d", "M0 0 L8 4 L0 8 z");
+        arrow.setAttribute("fill", "#d4d4d8");
+        marker.appendChild(arrow);
+        defs.appendChild(marker);
+        edges.appendChild(defs);
+        if (maxId) return;
+        tasks.forEach((task) => {
+          task.dependsOn.forEach((depId) => {
+            const from = byId[depId];
+            const path = document.createElementNS(ns, "path");
+            path.setAttribute("d", edgePath(from, task));
+            path.setAttribute("fill", "none");
+            path.setAttribute("stroke", "#d4d4d8");
+            path.setAttribute("stroke-width", "1.5");
+            path.setAttribute("marker-end", "url(#dag-arrow)");
+            edges.appendChild(path);
+          });
+        });
+      }
+      function renderBoard() {
+        board.querySelectorAll(".band, .termcard").forEach((el) => el.remove());
+        [
+          ["Shape", 16, 20],
+          ["Build", 448, 20],
+          ["Verify", 664, 124],
+        ].forEach(([label, x, y]) => {
+          const band = document.createElement("div");
+          band.className = "band";
+          band.style.left = `${x}px`;
+          band.style.top = `${y}px`;
+          band.textContent = label;
+          board.appendChild(band);
+        });
+        tasks.forEach((t) => {
+          const card = document.createElement("div");
+          card.className = `termcard${t.working ? " is-run" : ""}${t.status === "queued" ? " is-wait" : ""}`;
+          card.dataset.task = t.id;
+          card.innerHTML = `
+      <div class="th">
+        <span class="nid">${t.id.slice(0, 8)}</span>
+        <span class="badge ${badgeClass(t.status)}">${t.badge}</span>
+      </div>
+      <div class="tn">${t.title}</div>
+      <div class="tm">${t.role} · ${t.name}</div>
+      <div class="term">${t.term}</div>
+      <div class="tf"><span>${hostLabel(t.host)}</span><span>${t.duration}</span></div>
+      <i class="rh"></i>`;
+          board.appendChild(card);
+          layoutCard(t);
+          bindCard(card, t);
+        });
+        markCards();
+        drawEdges();
+      }
+      function bindCard(card, t) {
+        const head = card.querySelector(".th");
+        const handle = card.querySelector(".rh");
+        head.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0 || maxId) return;
+          e.preventDefault();
+          const start = toBoard(e.clientX, e.clientY);
+          const ox = start.x - t.x;
+          const oy = start.y - t.y;
+          head.setPointerCapture(e.pointerId);
+          const move = (ev) => {
+            const p = toBoard(ev.clientX, ev.clientY);
+            t.x = Math.max(0, p.x - ox);
+            t.y = Math.max(0, p.y - oy);
+            layoutCard(t);
+            drawEdges();
+          };
+          const up = () => {
+            head.removeEventListener("pointermove", move);
+            head.removeEventListener("pointerup", up);
+          };
+          head.addEventListener("pointermove", move);
+          head.addEventListener("pointerup", up);
+        });
+        handle.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0 || maxId) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const start = toBoard(e.clientX, e.clientY);
+          const ow = t.w;
+          const oh = t.h;
+          handle.setPointerCapture(e.pointerId);
+          const move = (ev) => {
+            const p = toBoard(ev.clientX, ev.clientY);
+            t.w = Math.max(240, ow + p.x - start.x);
+            t.h = Math.max(160, oh + p.y - start.y);
+            layoutCard(t);
+            drawEdges();
+          };
+          const up = () => {
+            handle.removeEventListener("pointermove", move);
+            handle.removeEventListener("pointerup", up);
+          };
+          handle.addEventListener("pointermove", move);
+          handle.addEventListener("pointerup", up);
+        });
+        card.addEventListener("click", () => selectTask(t.id));
+        card.addEventListener("dblclick", (e) => {
+          e.preventDefault();
+          maxId = maxId === t.id ? null : t.id;
+          tasks.forEach(layoutCard);
+          drawEdges();
+          selectTask(t.id);
+        });
+      }
+      function markCards() {
+        board.querySelectorAll(".termcard").forEach((el) => {
+          el.classList.toggle("is-on", el.dataset.task === selectedTask);
+          el.classList.toggle("is-max", el.dataset.task === maxId);
+        });
+      }
+      function providerGrid(activeId) {
+        return `<div class="lab" style="margin:16px 0 8px">Host agent</div>
+    <div class="prov">${hosts
+      .map(
+        (h) => `
+      <button type="button" data-host="${h.id}" class="${h.id === activeId ? "is-on" : ""}" ${h.disabled ? "disabled" : ""}>
+        <span class="pl">${h.label}</span>
+        <span class="ps${h.warn ? " warn" : ""}">${h.note}</span>
+      </button>`,
+      )
+      .join("")}</div>`;
+      }
+      function inspectBody(item) {
+        const facts = item.facts
+          .map(([k, v]) => `<div class="kv"><span class="k">${k}</span><span>${v}</span></div>`)
+          .join("");
+        const log = item.log
+          .map(
+            ([q, line]) => `<div class="ln"><span class="q">${q}</span><span>${line}</span></div>`,
+          )
+          .join("");
+        const cta = item.working
+          ? `<div style="margin-top:16px"><button class="btn p" type="button">Open agent</button></div>`
+          : "";
+        return `${facts}
+    <div class="kv"><span class="k">Host</span><span>${hostLabel(item.host)}</span></div>
+    <div class="kv"><span class="k">Tokens</span><span>${item.tokens || "—"}</span></div>
+    <div class="log">${log}</div>
+    ${providerGrid(item.host)}
+    ${cta}`;
+      }
+      function paintInspector(item, meta) {
+        document.getElementById("inspName").textContent = item.name;
+        document.getElementById("inspMeta").textContent = meta;
+        document.getElementById("inspBody").innerHTML = inspectBody(item);
+        document
+          .getElementById("inspBody")
+          .querySelectorAll("[data-host]")
+          .forEach((btn) => {
+            btn.onclick = () => {
+              if (item.host === btn.dataset.host) return;
+              item.host = btn.dataset.host;
+              paintInspector(item, `${item.role} · ${hostLabel(item.host)}`);
+              renderBoard();
+            };
+          });
+      }
+      function selectTask(id) {
+        const t = byId[id];
+        if (!t) return;
+        selectedTask = id;
+        const span = spans.find((s) => s.task === id && s.kind === "task");
+        if (span) selectedSpan = span.key;
+        markCards();
+        markWaterfall();
+        document.querySelectorAll(".menu .item[data-station]").forEach((el) => {
+          el.classList.toggle("is-on", el.dataset.station === t.station);
+        });
+        document.querySelectorAll(".menu .item[data-view]").forEach((el) => {
+          el.classList.toggle("is-on", el.dataset.view === "watch");
+        });
+        paintInspector(t, `${t.role} · ${hostLabel(t.host)}`);
+        placeholders.watch = t.working
+          ? `Steer ${t.name} — correction or new direction…`
+          : `${t.name} is not steerable`;
+        if (html.dataset.view === "watch")
+          document.getElementById("steerPh").textContent = placeholders.watch;
+      }
+      function selectStation(id) {
+        if (id === "gov") {
+          selectedTask = null;
+          selectedSpan = "coord";
+          markCards();
+          markWaterfall();
+          document.querySelectorAll(".menu .item[data-station]").forEach((el) => {
+            el.classList.toggle("is-on", el.dataset.station === "gov");
+          });
+          paintInspector(coordinator, `${coordinator.role} · ${hostLabel(coordinator.host)}`);
+          placeholders.watch = "Governor is not steerable";
+          if (html.dataset.view === "watch")
+            document.getElementById("steerPh").textContent = placeholders.watch;
+          return;
+        }
+        const t = byStation[id];
+        if (t) selectTask(t.id);
+      }
+      function markWaterfall() {
+        document.querySelectorAll("#waterfall .wf-row").forEach((el) => {
+          el.classList.toggle("is-on", el.dataset.span === selectedSpan);
+        });
+      }
+      function renderWaterfall() {
+        const root = document.getElementById("waterfall");
+        root.innerHTML = `<div class="wf-head"><span>Operation hierarchy</span><span>Relative execution time</span><span>Duration</span></div>`;
+        spans.forEach((s) => {
+          const row = document.createElement("div");
+          row.className = "wf-row";
+          row.dataset.span = s.key;
+          row.innerHTML = `
+      <div class="wf-name" style="padding-left:${8 + s.depth * 16}px">
+        <i class="kd ${s.kind}"></i>
+        <span>${s.name} · ${s.kind}${s.agent ? " · " + s.agent : ""}</span>
+      </div>
+      <div class="wf-track"><i class="wf-bar ${s.kind}" style="left:${s.offset}%;width:${Math.max(s.width, 1.2)}%"></i></div>
+      <span class="wf-dur">${s.duration}</span>`;
+          row.onclick = () => {
+            selectedSpan = s.key;
+            markWaterfall();
+            if (s.task) selectTask(s.task);
+            else if (s.station === "gov") selectStation("gov");
+          };
+          root.appendChild(row);
+        });
+        markWaterfall();
+      }
+      function fitDag() {
+        maxId = null;
+        viewport.scrollTo({ left: 0, top: 0, behavior: "smooth" });
+        tasks.forEach(layoutCard);
+        markCards();
+        drawEdges();
+      }
+
+      renderBoard();
+      renderWaterfall();
+      selectTask("implement");
+      setView("watch");
+
+      document.getElementById("fitDag").onclick = fitDag;
+      document.querySelectorAll("[data-station]").forEach((btn) => {
+        btn.onclick = () => {
+          setView("watch");
+          selectStation(btn.dataset.station);
+        };
+      });
+
+      let pan = null;
+      viewport.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || e.target.closest(".termcard")) return;
+        pan = { x: e.clientX, y: e.clientY, sl: viewport.scrollLeft, st: viewport.scrollTop };
+        viewport.classList.add("panning");
+        viewport.setPointerCapture(e.pointerId);
+      });
+      viewport.addEventListener("pointermove", (e) => {
+        if (!pan) return;
+        const scale = viewport.getBoundingClientRect().width / viewport.clientWidth;
+        viewport.scrollLeft = pan.sl - (e.clientX - pan.x) / scale;
+        viewport.scrollTop = pan.st - (e.clientY - pan.y) / scale;
+      });
+      viewport.addEventListener("pointerup", () => {
+        pan = null;
+        viewport.classList.remove("panning");
+      });
+
+      const wikiPages = {
+        brief: [
+          "Product brief v003",
+          "Input is conversational. Watch is the Factory run — DAG and waterfall — executed by openKals agents. Verification holds artifact-bound proof. Wiki pages are bound to the captured commit.",
+          "OpenWiki never stores Factory state. Green is reserved for verified or healthy status.",
+        ],
+        mile: [
+          "Current milestone",
+          "Ship the first verified factory outcome.",
+          "Independent review is still pending. Host checks passed.",
+        ],
+        ver: [
+          "Verification summary",
+          "2/2 host checks passed. Artifact-bound proof still needs reconciliation.",
+          "Visual evidence: 1 screenshot of Watch bound to this milestone.",
+        ],
+      };
+      document.querySelectorAll(".tree [data-page]").forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll(".tree button").forEach((el) => el.classList.remove("is-on"));
+          btn.classList.add("is-on");
+          const [t, a, b] = wikiPages[btn.dataset.page];
+          document.querySelector(".crumb").textContent = `Project knowledge · ${t}`;
+          document.getElementById("wikiBody").innerHTML = `<h2>${t}</h2><p>${a}</p><p>${b}</p>`;
+        };
+      });
+    </script>
+  </body>
+</html>

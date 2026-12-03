@@ -1,0 +1,9 @@
+{
+  "name": "openfactory-rea-runtime",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "rea-agents": "6.5.0"
+  }
+}

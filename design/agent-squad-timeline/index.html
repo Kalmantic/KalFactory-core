@@ -1,0 +1,1638 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>OpenFactoryAI — Agent Squad timeline</title>
+    <style>
+      /* Quiet Factory tokens. The squad is one drawn object; labels are type, not boxes. */
+      :root {
+        --ground: #fafdf7;
+        --panel: #f1f4eb;
+        --hairline: #dee3d5;
+        --fg: #14120d;
+        --body: #41443b;
+        --caption: #666a5c;
+        --lemon: #f5c518;
+        --amber: #f59e0b;
+        --teal: #4f8f93;
+        --off: #e4e8dc;
+        --off-side: #d6dbcb;
+        --off-deep: #c8cebb;
+        --body-hi: #ffffff;
+        --body-lo: #e3e7db;
+        --floor: rgba(20, 18, 13, 0.07);
+        --shadow: rgba(20, 18, 13, 0.08);
+        --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, monospace;
+        --ease: cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      [data-theme="dark"] {
+        --ground: #14120d;
+        --panel: #221e16;
+        --hairline: #3a3628;
+        --fg: #fafdf7;
+        --body: #d2cdbd;
+        --caption: #a39d8a;
+        --teal: #8fc3c6;
+        --off: #34301f;
+        --off-side: #2a2619;
+        --off-deep: #221f14;
+        --body-hi: #3d382a;
+        --body-lo: #24201a;
+        --floor: rgba(0, 0, 0, 0.35);
+        --shadow: rgba(0, 0, 0, 0.4);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--fg);
+        font-family: var(--ui);
+        -webkit-font-smoothing: antialiased;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+
+      /* prototype chrome */
+      .proto {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        align-items: center;
+        padding: 10px 16px;
+        font-size: 12px;
+        color: var(--caption);
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        background: var(--panel);
+        border-radius: 10px;
+        padding: 2px;
+      }
+      .seg button {
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+        padding: 5px 10px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--ground);
+        color: var(--fg);
+        box-shadow: 0 1px 2px var(--shadow);
+      }
+
+      .frame {
+        margin: 0 auto;
+        max-width: 1320px;
+        padding: 0 16px 40px;
+      }
+      .frame.phone {
+        width: 390px;
+        padding: 0;
+        margin: 8px auto 40px;
+      }
+      .device {
+        position: relative;
+        background: var(--ground);
+        overflow: hidden;
+      }
+      .phone .device {
+        height: 820px;
+        border-radius: 36px;
+        box-shadow: 0 0 0 1px var(--hairline);
+        display: flex;
+        flex-direction: column;
+      }
+
+      header.run {
+        display: flex;
+        align-items: flex-end;
+        gap: 16px;
+        padding: 14px 8px 4px;
+      }
+      .phone header.run {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 24px 18px 6px;
+      }
+      .goal {
+        flex: 1;
+        min-width: 0;
+      }
+      .kicker {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--caption);
+      }
+      .goal h1 {
+        margin: 3px 0 0;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .phone .goal h1 {
+        white-space: normal;
+        font-size: 18px;
+      }
+      .headline {
+        font-size: 13px;
+        color: var(--body);
+        margin-top: 4px;
+      }
+      .actions {
+        display: flex;
+        gap: 6px;
+      }
+      .btn {
+        font-size: 13px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 0;
+        cursor: pointer;
+        background: transparent;
+        color: var(--fg);
+        white-space: nowrap;
+        position: relative;
+        transition:
+          background 0.2s var(--ease),
+          box-shadow 0.2s var(--ease),
+          transform 0.08s var(--ease);
+      }
+      .btn:hover {
+        background: var(--panel);
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn.primary {
+        background: var(--lemon);
+        color: #14120d;
+        box-shadow: 0 1px 2px var(--shadow);
+      }
+      .btn.primary:hover {
+        box-shadow: 0 6px 14px -6px rgba(20, 18, 13, 0.45);
+      }
+      [data-tip]:hover::after {
+        content: attr(data-tip);
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: var(--fg);
+        color: var(--ground);
+        pointer-events: none;
+        z-index: 20;
+      }
+
+      /* the stage: one SVG object, labels laid out in reserved slots */
+      .scroller {
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-behavior: smooth;
+        padding: 0 0 12px;
+      }
+      .phone .scroller {
+        overflow-x: hidden;
+        overflow-y: auto;
+        flex: 1;
+        padding: 4px 0 120px;
+      }
+      .stage {
+        position: relative;
+      }
+      .stage svg {
+        position: absolute;
+        inset: 0;
+        overflow: visible;
+      }
+      .hit {
+        cursor: pointer;
+      }
+      .hit:hover .lift {
+        transform: translateY(-4px);
+      }
+      .lift {
+        transition: transform 0.25s var(--ease);
+      }
+      .enter {
+        animation: drop 0.5s var(--ease) both;
+      }
+      @keyframes drop {
+        from {
+          opacity: 0;
+          transform: translateY(-18px);
+        }
+      }
+      .halo {
+        animation: halo 1.4s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      @keyframes halo {
+        0%,
+        100% {
+          opacity: 0.15;
+          transform: scale(0.92);
+        }
+        50% {
+          opacity: 0.5;
+          transform: scale(1.08);
+        }
+      }
+
+      /* a label is typography: number, group, then who is on it */
+      .label {
+        position: absolute;
+        display: grid;
+        gap: 3px;
+        align-content: start;
+        justify-items: start;
+      }
+      .label.fresh {
+        animation: fade 0.4s var(--ease) both;
+      }
+      .label.center {
+        justify-items: center;
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+        }
+      }
+      .lab-head {
+        display: flex;
+        gap: 6px;
+        align-items: baseline;
+        max-width: 100%;
+        cursor: pointer;
+        background: none;
+        border: 0;
+        padding: 0;
+      }
+      .lab-num {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--caption);
+        font-variant-numeric: tabular-nums;
+        flex: none;
+      }
+      .lab-title {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+      .lab-head:hover .lab-title {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .who {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        max-width: 100%;
+        min-width: 0;
+        font-size: 12.5px;
+        color: var(--body);
+        background: none;
+        border: 0;
+        padding: 1px 0;
+        cursor: pointer;
+      }
+      .who:hover {
+        color: var(--fg);
+      }
+      .who:hover .nm {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .who .nm {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+        flex: none;
+        max-width: 60%;
+      }
+      .who .rl {
+        color: var(--caption);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--off-deep);
+        flex: none;
+      }
+      .dot.working {
+        background: var(--lemon);
+      }
+      .dot.waiting {
+        background: var(--amber);
+      }
+      .dot.done {
+        background: var(--teal);
+      }
+      .chip {
+        font-size: 11px;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: rgba(245, 158, 11, 0.22);
+        color: var(--fg);
+        white-space: nowrap;
+        flex: none;
+      }
+      .more {
+        font-size: 12px;
+        color: var(--caption);
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+      }
+      .more:hover {
+        color: var(--fg);
+      }
+      .bar {
+        width: 64px;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--off);
+        overflow: hidden;
+        margin-top: 3px;
+      }
+      .bar span {
+        display: block;
+        height: 100%;
+        background: var(--teal);
+        transition: width 0.5s var(--ease);
+      }
+
+      /* sheet: detail and edit, side on desktop, bottom on phone */
+      .sheet {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 360px;
+        background: var(--ground);
+        box-shadow: -24px 0 40px -30px rgba(20, 18, 13, 0.4);
+        transform: translateX(100%);
+        visibility: hidden;
+        transition:
+          transform 0.35s var(--ease),
+          visibility 0s linear 0.35s;
+        padding: 20px;
+        overflow: auto;
+        z-index: 10;
+        display: grid;
+        gap: 14px;
+        align-content: start;
+      }
+      .sheet.open {
+        transform: none;
+        visibility: visible;
+        transition: transform 0.35s var(--ease);
+      }
+      .phone .sheet {
+        top: auto;
+        left: 0;
+        width: 100%;
+        max-height: 78%;
+        border-radius: 24px 24px 0 0;
+        transform: translateY(100%);
+        box-shadow: 0 -20px 40px -24px rgba(20, 18, 13, 0.4);
+      }
+      .phone .sheet.open {
+        transform: none;
+      }
+      .sheet .top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .sheet h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .sub {
+        font-size: 12px;
+        color: var(--caption);
+      }
+      .icon-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        font-size: 17px;
+        color: var(--caption);
+        flex: none;
+      }
+      .icon-btn:hover {
+        background: var(--panel);
+        color: var(--fg);
+      }
+      .goaltext {
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--body);
+        margin: 0;
+      }
+      .plan {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 7px;
+      }
+      .plan li {
+        display: grid;
+        grid-template-columns: 18px 1fr;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--body);
+      }
+      .plan .box {
+        width: 16px;
+        height: 16px;
+        border-radius: 5px;
+        background: var(--panel);
+        margin-top: 1px;
+      }
+      .plan li.done {
+        color: var(--caption);
+      }
+      .plan li.done .box {
+        background: var(--teal);
+      }
+      .plan li.now {
+        color: var(--fg);
+      }
+      .plan li.now .box {
+        background: var(--lemon);
+      }
+      .ask {
+        background: var(--panel);
+        border-radius: 14px;
+        padding: 12px;
+        display: grid;
+        gap: 10px;
+      }
+      .ask code {
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .row {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .list {
+        display: grid;
+        gap: 2px;
+      }
+      .list button {
+        display: grid;
+        grid-template-columns: 10px minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        text-align: left;
+        border: 0;
+        background: transparent;
+        padding: 9px 10px;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      .list button:hover {
+        background: var(--panel);
+      }
+      .list .t {
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .list .s {
+        font-size: 12px;
+        color: var(--caption);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+      .field label {
+        font-size: 12px;
+        color: var(--caption);
+      }
+      .field input,
+      .field textarea,
+      .field select {
+        font: inherit;
+        font-size: 14px;
+        color: var(--fg);
+        background: var(--panel);
+        border: 0;
+        border-radius: 10px;
+        padding: 9px 11px;
+        outline: none;
+      }
+      .field textarea {
+        min-height: 84px;
+        resize: vertical;
+        line-height: 1.45;
+      }
+      .field :focus {
+        box-shadow: 0 0 0 2px var(--fg);
+      }
+      .pills {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      .pills button {
+        font-size: 12px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 0;
+        background: var(--panel);
+        cursor: pointer;
+      }
+      .pills button[aria-pressed="true"] {
+        background: var(--fg);
+        color: var(--ground);
+      }
+      details.layers summary {
+        cursor: pointer;
+        font-size: 12px;
+        color: var(--caption);
+        list-style: none;
+      }
+      details.layers summary::before {
+        content: "+ ";
+      }
+      details.layers[open] summary::before {
+        content: "– ";
+      }
+      .layer {
+        font-size: 12px;
+        color: var(--body);
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: var(--panel);
+        margin-top: 6px;
+      }
+      .layer b {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--caption);
+        margin-bottom: 2px;
+      }
+      .report ul {
+        margin: 4px 0 0;
+        padding-left: 18px;
+        font-size: 13px;
+        color: var(--body);
+        display: grid;
+        gap: 4px;
+      }
+
+      /* mini panel: the same object, small, plus one line */
+      .mini {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        width: 280px;
+        background: var(--ground);
+        border-radius: 18px;
+        box-shadow:
+          0 0 0 1px var(--hairline),
+          0 18px 40px -20px rgba(20, 18, 13, 0.4);
+        padding: 10px 14px 12px;
+        display: none;
+        gap: 4px;
+        cursor: pointer;
+        z-index: 30;
+      }
+      .mini.on {
+        display: grid;
+      }
+      .mini .t {
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .mini .s {
+        font-size: 12px;
+        color: var(--caption);
+        display: flex;
+        justify-content: space-between;
+      }
+      .notes {
+        max-width: 1000px;
+        margin: 0 auto 60px;
+        padding: 0 16px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--body);
+      }
+      .notes summary {
+        cursor: pointer;
+        color: var(--caption);
+      }
+      .notes th,
+      .notes td {
+        text-align: left;
+        padding: 4px 16px 4px 0;
+        vertical-align: top;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="proto" role="toolbar" aria-label="Prototype controls">
+      <span class="seg" aria-label="Shape">
+        <button data-shape="tiles" aria-pressed="true">Tiles</button>
+        <button data-shape="pillars" aria-pressed="false">Pillars</button>
+      </span>
+      <span class="seg" aria-label="Phase">
+        <button data-phase="forming" aria-pressed="false">Forming</button>
+        <button data-phase="proposal" aria-pressed="true">Proposal</button>
+        <button data-phase="running" aria-pressed="false">Running</button>
+        <button data-phase="done" aria-pressed="false">Done</button>
+      </span>
+      <span class="seg" aria-label="Team size">
+        <button data-size="2" aria-pressed="false">2</button>
+        <button data-size="5" aria-pressed="true">5</button>
+        <button data-size="12" aria-pressed="false">12</button>
+        <button data-size="25" aria-pressed="false">25 stations</button>
+      </span>
+      <span class="seg" aria-label="Theme">
+        <button data-theme-btn="light" aria-pressed="true">Light</button>
+        <button data-theme-btn="dark" aria-pressed="false">Dark</button>
+      </span>
+      <span class="seg" aria-label="Device">
+        <button data-device="desktop" aria-pressed="true">Desktop</button>
+        <button data-device="phone" aria-pressed="false">Phone</button>
+      </span>
+      <span class="seg"><button id="miniToggle" aria-pressed="false">Mini panel</button></span>
+    </div>
+
+    <div class="frame" id="frame">
+      <div class="device" id="device">
+        <header class="run">
+          <div class="goal">
+            <div class="kicker" id="kicker"></div>
+            <h1 id="goal"></h1>
+            <div class="headline" id="headline"></div>
+          </div>
+          <div class="actions" id="actions"></div>
+        </header>
+        <div class="scroller" id="scroller"><div class="stage" id="stage"></div></div>
+        <aside class="sheet" id="sheet" aria-live="polite"></aside>
+      </div>
+    </div>
+
+    <div class="mini" id="mini" title="Open Agent Squad">
+      <div class="t" id="miniGoal"></div>
+      <div id="miniStage" class="stage"></div>
+      <div class="s"><span id="miniLine"></span><span>Open ↗</span></div>
+    </div>
+
+    <details class="notes">
+      <summary>How it stays right for any team</summary>
+      <table>
+        <tr>
+          <th>One rule</th>
+          <td>
+            A step is a dependency depth. Stations at the same depth run in parallel and share the
+            step: a stacked tile, or a banded pillar.
+          </td>
+        </tr>
+        <tr>
+          <th>Groups are the team's</th>
+          <td>
+            A step is titled by its stations' own group when they share one, else by their role,
+            else "N stations". Colours are dealt in the order groups first appear, so any names work
+            and neighbours differ.
+          </td>
+        </tr>
+        <tr>
+          <th>No overlap</th>
+          <td>
+            Every label owns a slot computed with the layout. Tiles alternate sides, so a label gets
+            two columns of width; pillar labels stagger under their pillar. Text truncates inside
+            its slot; three names show, then "+N".
+          </td>
+        </tr>
+        <tr>
+          <th>Size</th>
+          <td>
+            Columns narrow past seven steps and the stage scrolls; the running step scrolls into
+            view.
+          </td>
+        </tr>
+        <tr>
+          <th>Phone</th>
+          <td>
+            The same object upright: a zigzag rail on the left, labels on the right, each row as
+            tall as its label.
+          </td>
+        </tr>
+        <tr>
+          <th>One surface</th>
+          <td>
+            Forming (steps drop in as the planner proposes) → Proposal (any name opens its edit; add
+            or remove a station) → Running (work moves along the path; a decision opens on its
+            station) → Done (the report).
+          </td>
+        </tr>
+      </table>
+    </details>
+
+    <script>
+      /* ============================ teams ============================ */
+      const PROVIDERS = [
+        "Codex · gpt-6-luna",
+        "Pi · MiniMax-M3.1-Flash",
+        "Goose · GLM-5.3-Flash",
+        "OpenCode · Muse",
+        "Pi · GLM-5.3-Flash",
+      ];
+      const NAMES = [
+        "Julie",
+        "Kent",
+        "Martin",
+        "Ana",
+        "Peter",
+        "Lisa",
+        "Jakob",
+        "Dana",
+        "Ravi",
+        "Mei",
+        "Omar",
+        "Sofia",
+        "Tom",
+        "Ines",
+        "Leo",
+        "Nora",
+        "Ivan",
+        "Zoe",
+        "Hugo",
+        "Ada",
+        "Ben",
+        "Cleo",
+        "Max",
+        "Rosa",
+        "Yuki",
+      ];
+      const st = (id, role, group, deps, goal, plan, i) => ({
+        id,
+        role,
+        group,
+        deps,
+        goal,
+        plan,
+        name: NAMES[i % NAMES.length],
+        provider: PROVIDERS[i % PROVIDERS.length],
+      });
+      function shaped(goal, kicker, shape) {
+        // shape: [[group or null, role, count]] — each entry is a step after the previous one
+        const out = [];
+        let prev = [];
+        let i = 0;
+        for (const [group, role, count] of shape) {
+          const step = [];
+          for (let k = 0; k < count; k++) {
+            step.push(
+              st(
+                `${role.toLowerCase().replace(/\W+/g, "-")}-${k + 1}`,
+                count > 1 ? `${role} ${k + 1}` : role,
+                group,
+                prev.map((p) => p.id),
+                `${role}: own one slice of the work and hand it on.`,
+                ["Read the handoff", "Do the slice", "Check it", "Hand it on"],
+                i++,
+              ),
+            );
+          }
+          out.push(...step);
+          prev = step;
+        }
+        return { goal, kicker, stations: out };
+      }
+      const TEAMS = {
+        2: {
+          goal: "Verify GET /version returns the app version",
+          kicker: "Pull request · Add GET /version (#1)",
+          stations: [
+            st(
+              "maker",
+              "Maker",
+              null,
+              [],
+              "Confirm the route and add a repeatable run check.",
+              ["Read the diff", "Add the run check", "Run it"],
+              1,
+            ),
+            st(
+              "checker",
+              "Checker",
+              null,
+              ["maker"],
+              "Independently re-run the checks and confirm the diff stays small.",
+              ["Re-run the checks", "Probe neighbours", "Write the verdict"],
+              5,
+            ),
+          ],
+        },
+        5: {
+          goal: "Migrate authentication from API keys to per-user sessions",
+          kicker: "Factory · auth-sessions",
+          stations: [
+            st(
+              "scope",
+              "Scope",
+              "Scope",
+              [],
+              "Split the migration into two non-overlapping modules with a cutover order.",
+              ["Read the auth modules", "Name the write scopes", "Write the cutover order"],
+              0,
+            ),
+            st(
+              "sessions",
+              "Maker · sessions",
+              "Build",
+              ["scope"],
+              "Build the session store, sign-in path and middleware.",
+              ["Session store", "Sign-in path", "Middleware", "Round-trip tests"],
+              1,
+            ),
+            st(
+              "keys",
+              "Maker · keys",
+              "Build",
+              ["scope"],
+              "Keep existing API keys working for one release.",
+              ["Key lookup shim", "Deprecation header", "Old-key tests"],
+              2,
+            ),
+            st(
+              "assemble",
+              "Assemble",
+              "Assemble",
+              ["sessions", "keys"],
+              "Assemble both modules and run the combined suite.",
+              ["Merge branches", "Shared interface", "Combined suite"],
+              4,
+            ),
+            st(
+              "prove",
+              "Checker",
+              "Prove",
+              ["assemble"],
+              "Verify end to end, including that an old key still authenticates.",
+              ["Run the suite", "Sign in with a session", "Old key still works", "Verdict"],
+              5,
+            ),
+          ],
+        },
+        12: shaped(
+          "Ship the booking flow: search, checkout and receipts",
+          "Factory · booking-flow",
+          [
+            ["Spec", "Spec", 1],
+            ["Screens", "Designer", 2],
+            ["Make", "Maker", 4],
+            ["Wire-up", "Integrator", 1],
+            ["Prove", "Checker", 3],
+            ["Write-up", "Writer", 1],
+          ],
+        ),
+        25: shaped(
+          "Rebuild the partner portal on the new design system",
+          "Factory · partner-portal",
+          [
+            ["Discover", "Discovery", 1],
+            [null, "Researcher", 2],
+            ["Look & feel", "Designer", 2],
+            [null, "Architect", 1],
+            ["Make", "Maker", 8],
+            ["Join", "Integrator", 2],
+            ["Prove", "Checker", 6],
+            ["Docs", "Writer", 2],
+            ["Hand over", "Release", 1],
+          ],
+        ),
+      };
+      /* Colours are dealt to step titles in order of appearance, so custom names never break it. */
+      const PALETTE = [
+        ["#F5C518", "#DDB013", "#C29A0C", "#14120D"],
+        ["#F59A4B", "#E07F2C", "#C46A1E", "#14120D"],
+        ["#E8737F", "#D35A67", "#B84A56", "#FFFFFF"],
+        ["#8B74D6", "#7560C0", "#6150A6", "#FFFFFF"],
+        ["#5C8FE0", "#4677C8", "#3A63AB", "#FFFFFF"],
+        ["#5FA8A4", "#4C918D", "#3E7975", "#FFFFFF"],
+        ["#8BC26E", "#73AA57", "#5E9046", "#14120D"],
+      ];
+      const OFF = ["var(--off)", "var(--off-side)", "var(--off-deep)", "var(--caption)"];
+      const AMBER = ["#F59E0B", "#DB8A07", "#B87405", "#14120D"];
+
+      function steps(stations) {
+        const level = {};
+        const byId = Object.fromEntries(stations.map((s) => [s.id, s]));
+        const deps = (s) => s.deps.filter((d) => byId[d]);
+        const depth = (s) =>
+          level[s.id] ??
+          (level[s.id] = deps(s).length ? 1 + Math.max(...deps(s).map((d) => depth(byId[d]))) : 0);
+        stations.forEach(depth);
+        const out = [];
+        for (const s of stations) (out[level[s.id]] ??= []).push(s);
+        return out.filter(Boolean);
+      }
+      function stepTitle(ids) {
+        const groups = new Set(ids.map((s) => s.group || ""));
+        if (groups.size === 1 && ids[0].group) return ids[0].group;
+        if (ids.length === 1) return ids[0].role;
+        const roles = new Set(ids.map((s) => s.role.replace(/\s+\d+$/, "")));
+        return roles.size === 1 ? [...roles][0] : `${ids.length} stations`;
+      }
+      function laneColours(all) {
+        const seen = [];
+        return all.map((ids) => {
+          const key = stepTitle(ids);
+          if (!seen.includes(key)) seen.push(key);
+          return PALETTE[seen.indexOf(key) % PALETTE.length];
+        });
+      }
+
+      /* ============================ state ============================ */
+      const S = {
+        size: 5,
+        phase: "proposal",
+        shape: "tiles",
+        status: {},
+        planAt: {},
+        sheet: null,
+        ask: null,
+        asked: false,
+        timer: null,
+        formed: 0,
+        team: null,
+        packet: null,
+        entered: 0,
+      };
+      const $ = (id) => document.getElementById(id);
+      const phone = () => $("frame").classList.contains("phone");
+      function freshTeam() {
+        S.team = structuredClone(TEAMS[S.size]);
+        resetStatus();
+      }
+      function resetStatus() {
+        for (const s of S.team.stations) ((S.status[s.id] = "pending"), (S.planAt[s.id] = 0));
+        S.ask = null;
+        S.asked = false;
+        S.packet = null;
+      }
+      function stop() {
+        clearInterval(S.timer);
+        S.timer = null;
+      }
+      function setPhase(phase) {
+        stop();
+        S.phase = phase;
+        S.sheet = null;
+        document
+          .querySelectorAll("[data-phase]")
+          .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.phase === phase)));
+        if (phase === "forming") {
+          freshTeam();
+          S.formed = 0;
+          S.entered = 0;
+          S.timer = setInterval(
+            () => {
+              S.formed++;
+              render();
+              if (S.formed >= S.team.stations.length) {
+                stop();
+                setTimeout(() => S.phase === "forming" && setPhase("proposal"), 900);
+              }
+            },
+            Math.max(110, 1400 / S.team.stations.length),
+          );
+        } else if (phase === "proposal") resetStatus();
+        else if (phase === "running") {
+          if (Object.values(S.status).every((x) => x === "done")) resetStatus();
+          S.timer = setInterval(tick, 650);
+        } else if (phase === "done") {
+          for (const s of S.team.stations)
+            ((S.status[s.id] = "done"), (S.planAt[s.id] = s.plan.length));
+          S.ask = null;
+          S.sheet = { kind: "report" };
+        }
+        render();
+      }
+      function tick() {
+        if (S.ask) return; // a decision waits for the user
+        const all = steps(S.team.stations);
+        const cur = all.find((ids) => ids.some((s) => S.status[s.id] !== "done"));
+        if (!cur) return setPhase("done");
+        const index = all.indexOf(cur);
+        if (cur.every((s) => S.status[s.id] === "pending")) {
+          cur.forEach((s) => (S.status[s.id] = "working"));
+          scrollToStep(index);
+        } else {
+          for (const s of cur) {
+            if (S.status[s.id] !== "working") continue;
+            if (S.planAt[s.id] < s.plan.length - 1) S.planAt[s.id]++;
+            else ((S.status[s.id] = "done"), (S.planAt[s.id] = s.plan.length));
+          }
+          if (!S.asked && cur.length > 1 && S.planAt[cur[1].id] === 1) {
+            S.asked = true;
+            S.status[cur[1].id] = "waiting";
+            S.ask = {
+              station: cur[1].id,
+              why: "Wants to run this station's tests",
+              command: `npm test -- ${cur[1].id}`,
+            };
+            S.sheet = { kind: "station", id: cur[1].id };
+          }
+          if (cur.every((s) => S.status[s.id] === "done") && all[index + 1])
+            S.packet = { from: index, to: index + 1, t: performance.now() };
+        }
+        render();
+      }
+
+      /* ============================ geometry ============================ */
+      // Every node gets a position and a reserved label slot. Nothing is nudged after the fact.
+      function geometry(all, opts = {}) {
+        const n = all.length;
+        const pillars = S.shape === "pillars";
+        if (opts.mini) {
+          const W = Math.min(40, 248 / Math.max(n, 1));
+          const scale = Math.min(0.42, W / 100);
+          return {
+            width: 252,
+            height: 58,
+            labels: false,
+            nodes: all.map((_, i) => ({
+              x: W / 2 + 2 + i * W,
+              y: (pillars ? 14 : 24) + (i % 2 ? 10 : 0),
+              scale,
+            })),
+          };
+        }
+        if (phone()) {
+          const nodes = [];
+          let y = 14;
+          for (let i = 0; i < n; i++) {
+            const k = all[i].length;
+            const labelH =
+              22 + Math.min(k, 3) * 21 + (k > 3 ? 18 : 0) + (S.phase === "running" ? 8 : 0);
+            const h = Math.max(pillars ? 108 : 94, labelH + 22);
+            const x = i % 2 ? 114 : 56;
+            const cy = pillars ? y + h / 2 - 26 : y + h / 2;
+            nodes.push({
+              x,
+              y: cy,
+              scale: 0.85,
+              label: {
+                left: 170,
+                top: y + Math.max(6, h / 2 - labelH / 2),
+                width: 204,
+                align: "left",
+                side: "bottom",
+              },
+            });
+            y += h;
+          }
+          return { width: 390, height: y + 20, nodes, labels: true };
+        }
+        const W = n > 7 ? 128 : n > 4 ? 156 : 190;
+        if (pillars) {
+          // pillars: labels below their own pillar, one column wide, staggered with it
+          const nodes = all.map((_, i) => {
+            const x = W + i * W;
+            const y = i % 2 === 0 ? 40 : 82;
+            return {
+              x,
+              y,
+              scale: 1,
+              label: {
+                left: x - W / 2 + 8,
+                top: y + 112,
+                width: W - 16,
+                align: "left",
+                side: "bottom",
+              },
+            };
+          });
+          return { width: W * (n + 1), height: 82 + 112 + 128, nodes, labels: true };
+        }
+        // tiles: up and down alternate; a label sits on the free side and owns two columns
+        const LH = 112,
+          RB = 150,
+          lw = 2 * W - 20;
+        const nodes = all.map((_, i) => {
+          const x = W + i * W;
+          const up = i % 2 === 0;
+          return {
+            x,
+            y: up ? LH + 48 : LH + RB - 44,
+            scale: 1,
+            label: up
+              ? { left: x - lw / 2, top: LH + RB + 2, width: lw, align: "center", side: "bottom" }
+              : { left: x - lw / 2, bottom: LH + RB, width: lw, align: "center", side: "top" },
+          };
+        });
+        return { width: W * (n + 1), height: LH + RB + LH, nodes, labels: true };
+      }
+
+      /* ============================ drawing ============================ */
+      const SL = { s: 58, r: 12, d: 12 };
+      const A = (SL.s / 2 - SL.r) * Math.SQRT2 + SL.r; // half width of a rounded iso slab
+      function face(fill, dy) {
+        return `<rect x="${-SL.s / 2}" y="${-SL.s / 2}" width="${SL.s}" height="${SL.s}" rx="${SL.r}" transform="translate(0 ${dy}) scale(1 0.5) rotate(45)" fill="${fill}"/>`;
+      }
+      function slab(c, oy) {
+        return `<g transform="translate(0 ${oy})">${face(c[2], SL.d)}<rect x="${-A}" y="0" width="${2 * A}" height="${SL.d}" fill="${c[2]}"/>
+          <g clip-path="url(#lh)">${face(c[1], SL.d)}<rect x="${-A}" y="0" width="${A}" height="${SL.d}" fill="${c[1]}"/></g>${face(c[0], 0)}</g>`;
+      }
+      const pulse = () => `animation-delay:-${Math.round(performance.now() % 1400)}ms`;
+      function tileShape(c, num, k, status) {
+        const layers = Math.min(k, 3);
+        let g = `<ellipse cx="6" cy="${SL.d + 6}" rx="${A}" ry="${A / 2.2}" fill="var(--floor)"/>`;
+        if (status === "working" || status === "waiting")
+          g += `<ellipse class="halo" style="${pulse()}" cx="0" cy="${SL.d / 2}" rx="${A + 14}" ry="${(A + 14) / 2}" fill="${c[0]}"/>`;
+        for (let i = 0; i < layers; i++) g += slab(c, -i * (SL.d + 4));
+        const top = -(layers - 1) * (SL.d + 4);
+        g += `<text transform="translate(0 ${top}) scale(1 0.5) rotate(-45)" text-anchor="middle" dominant-baseline="central" font-size="21" font-weight="800" fill="${c[3]}" font-family="system-ui, sans-serif">${String(num).padStart(2, "0")}</text>`;
+        if (status === "done") g += check(A - 4, top - 10);
+        return g;
+      }
+      const P = { r: 30, h: 58 };
+      function pillarShape(c, num, k, status) {
+        const r = P.r,
+          ry = r / 2,
+          h = P.h;
+        let g = `<ellipse cx="8" cy="${h + 6}" rx="${r + 12}" ry="${ry + 4}" fill="var(--floor)"/>`;
+        if (status === "working" || status === "waiting")
+          g += `<ellipse class="halo" style="${pulse()}" cx="0" cy="0" rx="${r + 12}" ry="${ry + 6}" fill="${c[0]}"/>`;
+        g += `<path d="M${-r} 0 V${h} A${r} ${ry} 0 0 0 ${r} ${h} V0 Z" fill="url(#pbody)" stroke="var(--hairline)" stroke-width="1"/>`;
+        // parallel stations band the pillar
+        const bands = Math.min(k, 4);
+        for (let b = 1; b < bands; b++) {
+          const y = (h * b) / bands;
+          g += `<path d="M${-r} ${y} A${r} ${ry} 0 0 0 ${r} ${y}" fill="none" stroke="var(--hairline)" stroke-width="1.5"/>`;
+        }
+        g += `<ellipse cx="0" cy="0" rx="${r}" ry="${ry}" fill="${c[0]}"/>`;
+        g += `<text x="0" y="1" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" fill="${c[3]}" font-family="system-ui, sans-serif">${num}</text>`;
+        if (status === "done") g += check(r - 4, -10);
+        return g;
+      }
+      function check(x, y) {
+        return `<g transform="translate(${x} ${y})"><circle r="8" fill="var(--teal)" stroke="var(--ground)" stroke-width="2"/><path d="M-3.5 0 L-1 2.6 L3.6 -2.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+      }
+      const DEFS = `<defs><clipPath id="lh" clipPathUnits="userSpaceOnUse"><rect x="-200" y="-200" width="200" height="400"/></clipPath>
+        <linearGradient id="pbody" x1="0" x2="1"><stop offset="0" stop-color="var(--body-lo)"/><stop offset="0.45" stop-color="var(--body-hi)"/><stop offset="1" stop-color="var(--body-lo)"/></linearGradient>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="var(--caption)"/></marker></defs>`;
+
+      /* the path between steps: a ribbon for tiles, floor arrows for pillars */
+      function pathPoints(geo) {
+        const pillars = S.shape === "pillars";
+        return geo.nodes.map((nd) => [nd.x, nd.y + (pillars ? P.h : SL.d / 2) * nd.scale]);
+      }
+      function connectors(geo, doneSteps, mini) {
+        const pts = pathPoints(geo);
+        if (pts.length < 2) return "";
+        if (S.shape === "pillars" && !phone() && !mini) {
+          return pts
+            .slice(1)
+            .map((p, i) => {
+              const a = pts[i];
+              const dx = p[0] - a[0],
+                dy = p[1] - a[1],
+                L = Math.hypot(dx, dy);
+              const ux = dx / L,
+                uy = dy / L,
+                pad = P.r + 10;
+              const done = i < doneSteps;
+              return `<line x1="${a[0] + ux * pad}" y1="${a[1] + uy * pad}" x2="${p[0] - ux * pad}" y2="${p[1] - uy * pad}" stroke="${done ? "var(--teal)" : "var(--caption)"}" stroke-width="1.5" marker-end="url(#arrow)" opacity="${done ? 1 : 0.55}"/>`;
+            })
+            .join("");
+        }
+        const line = (list) => list.map((p) => p.join(",")).join(" ");
+        let g = `<polyline points="${line(pts)}" fill="none" stroke="var(--off)" stroke-width="${mini ? 5 : 16}" stroke-linejoin="round" stroke-linecap="round"/>`;
+        if (doneSteps > 0)
+          g += `<polyline points="${line(pts.slice(0, Math.min(doneSteps + 1, pts.length)))}" fill="none" stroke="var(--teal)" stroke-width="${mini ? 2 : 3}" stroke-linejoin="round" stroke-linecap="round"/>`;
+        return g;
+      }
+
+      /* ============================ render ============================ */
+      const WORD = { pending: "Queued", working: "Working", waiting: "Needs you", done: "Done" };
+      const visibleTeam = () =>
+        S.phase === "forming" ? S.team.stations.slice(0, S.formed) : S.team.stations;
+      function stepStatus(ids) {
+        const ss = ids.map((s) => S.status[s.id]);
+        if (ss.includes("waiting")) return "waiting";
+        if (ss.includes("working")) return "working";
+        if (ss.length && ss.every((x) => x === "done")) return "done";
+        return "pending";
+      }
+      function colours(all) {
+        const lane = laneColours(all);
+        return all.map((ids, i) => {
+          const status = stepStatus(ids);
+          if (status === "waiting") return AMBER;
+          if ((S.phase === "running" || S.phase === "done") && status === "pending") return OFF;
+          return lane[i];
+        });
+      }
+      function drawStage(el, all, opts = {}) {
+        const geo = geometry(all, opts);
+        const cols = colours(all);
+        const doneSteps = all.filter((ids) => stepStatus(ids) === "done").length;
+        let svg = `<svg width="${geo.width}" height="${geo.height}" viewBox="0 0 ${geo.width} ${geo.height}">${DEFS}${connectors(geo, doneSteps, opts.mini)}`;
+        // back to front, so nearer shapes overlap farther ones the way solids do
+        const order = geo.nodes.map((_, i) => i).sort((a, b) => geo.nodes[a].y - geo.nodes[b].y);
+        for (const i of order) {
+          const nd = geo.nodes[i];
+          const status = stepStatus(all[i]);
+          const shape =
+            S.shape === "pillars"
+              ? pillarShape(cols[i], i + 1, all[i].length, status)
+              : tileShape(cols[i], i + 1, all[i].length, status);
+          const enter = !opts.mini && S.phase === "forming" && i >= S.entered ? "enter" : "";
+          svg += `<g class="hit" data-step="${i}" transform="translate(${nd.x} ${nd.y}) scale(${nd.scale})"><g class="${enter}"><g class="lift">${shape}</g></g><title>${String(i + 1).padStart(2, "0")} ${stepTitle(all[i])}</title></g>`;
+        }
+        svg += `<g class="packets"></g></svg>`;
+        el.style.width = `${geo.width}px`;
+        el.style.height = `${geo.height}px`;
+        el.innerHTML =
+          svg +
+          (geo.labels
+            ? geo.nodes
+                .map((nd, i) => label(all[i], i, nd.label, S.phase === "forming" && i >= S.entered))
+                .join("")
+            : "");
+        if (!opts.mini) S.entered = all.length;
+        return geo;
+      }
+      function label(ids, i, slot, fresh) {
+        const pos = `left:${slot.left}px;width:${slot.width}px;${slot.side === "top" ? `bottom:${slot.bottom}px` : `top:${slot.top}px`}`;
+        // a station that needs you is always among the three shown
+        const shown = [...ids]
+          .sort((a, b) => (S.status[b.id] === "waiting") - (S.status[a.id] === "waiting"))
+          .slice(0, 3);
+        const live = S.phase === "running" || S.phase === "done";
+        const rows = shown
+          .map((s) => {
+            const second =
+              ids.length > 1 || s.role !== stepTitle(ids) ? s.role : s.provider.split(" · ")[0];
+            return `<button class="who" data-id="${s.id}" title="${s.name} · ${s.role} · ${s.provider}"><i class="dot ${live ? S.status[s.id] : ""}"></i><span class="nm">${s.name}</span>${S.status[s.id] === "waiting" ? `<span class="chip">Needs you</span>` : `<span class="rl">${second}</span>`}</button>`;
+          })
+          .join("");
+        const more =
+          ids.length > 3
+            ? `<button class="more" data-step-open="${i}">+${ids.length - 3} more</button>`
+            : "";
+        const total = ids.reduce((n, s) => n + s.plan.length, 0);
+        const doneItems = ids.reduce((n, s) => n + Math.min(S.planAt[s.id], s.plan.length), 0);
+        const bar =
+          S.phase === "running" && ["working", "waiting"].includes(stepStatus(ids))
+            ? `<div class="bar"><span style="width:${(doneItems / total) * 100}%"></span></div>`
+            : "";
+        const par = ids.length > 1 ? `<span class="lab-num">×${ids.length}</span>` : "";
+        return `<div class="label ${slot.align === "center" ? "center" : ""} ${fresh ? "fresh" : ""}" style="${pos}">
+            <button class="lab-head" data-step-open="${i}"><span class="lab-num">${String(i + 1).padStart(2, "0")}</span><span class="lab-title">${stepTitle(ids)}</span>${par}</button>
+            ${rows}${more}${bar}</div>`;
+      }
+
+      function render() {
+        const t = S.team;
+        $("kicker").textContent = t.kicker;
+        $("goal").textContent = t.goal;
+        renderHeadline();
+        renderActions();
+        const all = steps(visibleTeam());
+        const geo = drawStage($("stage"), all);
+        wireStage();
+        runPacket(geo, $("stage"));
+        renderSheet();
+        if ($("mini").classList.contains("on")) renderMini(all);
+      }
+      function wireStage() {
+        const stage = $("stage");
+        stage
+          .querySelectorAll("[data-step]")
+          .forEach((g) => (g.onclick = () => openStep(Number(g.dataset.step))));
+        stage
+          .querySelectorAll("[data-step-open]")
+          .forEach((b) => (b.onclick = () => openStep(Number(b.dataset.stepOpen))));
+        stage
+          .querySelectorAll(".who")
+          .forEach((b) => (b.onclick = () => openStation(b.dataset.id)));
+      }
+      function runPacket(geo, el) {
+        if (!S.packet || performance.now() - S.packet.t > 120) return;
+        const pts = pathPoints(geo);
+        const a = pts[S.packet.from],
+          b = pts[S.packet.to];
+        if (!a || !b) return;
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("r", "6");
+        dot.setAttribute("fill", "var(--lemon)");
+        dot.setAttribute("stroke", "var(--ground)");
+        dot.setAttribute("stroke-width", "2");
+        el.querySelector(".packets").appendChild(dot);
+        const t0 = performance.now();
+        const step = (now) => {
+          const k = Math.min(1, (now - t0) / 560);
+          const e = 1 - Math.pow(1 - k, 3);
+          dot.setAttribute("cx", a[0] + (b[0] - a[0]) * e);
+          dot.setAttribute("cy", a[1] + (b[1] - a[1]) * e);
+          if (k < 1 && dot.isConnected) requestAnimationFrame(step);
+          else dot.remove();
+        };
+        requestAnimationFrame(step);
+      }
+      function counts() {
+        const all = S.team.stations;
+        return {
+          n: all.length,
+          done: all.filter((s) => S.status[s.id] === "done").length,
+          working: all.filter((s) => S.status[s.id] === "working").length,
+        };
+      }
+      function renderHeadline() {
+        const { n, done, working } = counts();
+        const k = steps(S.team.stations).length;
+        $("headline").textContent = {
+          forming: `Shaping your team… ${Math.min(S.formed, n)} of ${n} stations`,
+          proposal: `${n} stations in ${k} steps · nothing starts until you approve`,
+          running: S.ask
+            ? `${done} of ${n} done · a decision waits for you`
+            : `${done} of ${n} done${working ? ` · ${working} working` : ""}`,
+          done: `Delivered · ${n} of ${n} stations`,
+        }[S.phase];
+      }
+      function renderActions() {
+        const a = $("actions");
+        if (S.phase === "proposal") {
+          a.innerHTML = `<button class="btn" data-tip="Keep this team for next time">Save as template</button><button class="btn primary" id="startBtn">Start with this team</button>`;
+          $("startBtn").onclick = () => setPhase("running");
+        } else if (S.phase === "running") {
+          a.innerHTML = `<button class="btn" id="pauseBtn" data-tip="Stations finish their current turn">${S.timer ? "Pause" : "Resume"}</button>`;
+          $("pauseBtn").onclick = () => {
+            if (S.timer) stop();
+            else S.timer = setInterval(tick, 650);
+            render();
+          };
+        } else if (S.phase === "done") {
+          a.innerHTML = `<button class="btn" id="reportBtn">Report</button><button class="btn primary">Open the result</button>`;
+          $("reportBtn").onclick = () => ((S.sheet = { kind: "report" }), render());
+        } else a.innerHTML = "";
+      }
+      function scrollToStep(i) {
+        const nd = geometry(steps(S.team.stations)).nodes[i];
+        if (!nd) return;
+        const sc = $("scroller");
+        if (phone()) sc.scrollTo({ top: Math.max(0, nd.y - 120) });
+        else sc.scrollTo({ left: Math.max(0, nd.x - sc.clientWidth / 2) });
+      }
+
+      /* ============================ sheets ============================ */
+      function openStep(i) {
+        const ids = steps(S.team.stations)[i];
+        if (ids.length === 1) return openStation(ids[0].id);
+        S.sheet = { kind: "step", step: i };
+        render();
+      }
+      function openStation(id, from) {
+        S.sheet = {
+          kind: S.phase === "proposal" ? "edit" : "station",
+          id,
+          from: from ?? S.sheet?.step,
+        };
+        render();
+      }
+      let lastSheet = "";
+      function renderSheet() {
+        const sh = $("sheet");
+        if (!S.sheet) {
+          sh.classList.remove("open");
+          lastSheet = "";
+          return;
+        }
+        const html = sheetHtml();
+        if (html === lastSheet) return; // a tick must not reset what the user is reading or typing
+        lastSheet = html;
+        sh.innerHTML = html;
+        sh.classList.add("open");
+        sh.querySelector("[data-close]")?.addEventListener(
+          "click",
+          () => ((S.sheet = null), render()),
+        );
+        sh.querySelector("[data-back]")?.addEventListener(
+          "click",
+          () => ((S.sheet = { kind: "step", step: S.sheet.from }), render()),
+        );
+        sh.querySelectorAll("[data-open]").forEach(
+          (b) => (b.onclick = () => openStation(b.dataset.open, S.sheet.step)),
+        );
+        sh.querySelectorAll("[data-decide]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              S.status[S.ask.station] = "working";
+              S.ask = null;
+              render();
+            }),
+        );
+        sh.querySelector("[data-add]")?.addEventListener("click", () => addStation(S.sheet.step));
+        sh.querySelectorAll(".pills button").forEach(
+          (b) =>
+            (b.onclick = () =>
+              sh
+                .querySelectorAll(".pills button")
+                .forEach((x) => x.setAttribute("aria-pressed", String(x === b)))),
+        );
+        sh.querySelector("[data-save]")?.addEventListener("click", save);
+        sh.querySelector("[data-remove]")?.addEventListener("click", () =>
+          removeStation(S.sheet.id),
+        );
+      }
+      const CLOSE = `<button class="icon-btn" data-close aria-label="Close">×</button>`;
+      const num = (i) => String(i + 1).padStart(2, "0");
+      function sheetHtml() {
+        const t = S.team;
+        const all = steps(t.stations);
+        if (S.sheet.kind === "report") {
+          return `<div class="top"><div style="flex:1;min-width:0"><h2>Run report</h2><div class="sub">Also posted in the conversation</div></div>${CLOSE}</div>
+            <div class="report"><b style="font-size:13px">Done</b><ul>${all.map((ids, i) => `<li>${num(i)} ${stepTitle(ids)} — ${ids.length > 1 ? `${ids.length} stations` : ids[0].name}</li>`).join("")}</ul></div>
+            <div class="report"><b style="font-size:13px">Not done</b><ul><li>Nothing outside the brief</li></ul></div>
+            <div class="row"><button class="btn primary">Open the result</button><button class="btn">Continue in chat</button></div>`;
+        }
+        if (S.sheet.kind === "step") {
+          const ids = all[S.sheet.step];
+          if (!ids) return "";
+          const live = S.phase !== "proposal";
+          return `<div class="top"><div style="flex:1;min-width:0"><div class="sub">Step ${num(S.sheet.step)} · ${ids.length} in parallel</div><h2>${stepTitle(ids)}</h2></div>${CLOSE}</div>
+            <div class="list">${ids.map((s) => `<button data-open="${s.id}"><i class="dot ${live ? S.status[s.id] : ""}"></i><span style="min-width:0"><div class="t">${s.name} · ${s.role}</div><div class="s">${s.provider}</div></span><span class="sub">${live ? WORD[S.status[s.id]] : "Edit"}</span></button>`).join("")}</div>
+            ${live ? "" : `<div class="row"><button class="btn" data-add>+ Add a station to this step</button></div>`}`;
+        }
+        const s = t.stations.find((x) => x.id === S.sheet.id);
+        if (!s) return "";
+        const back =
+          S.sheet.from != null && all[S.sheet.from]?.length > 1
+            ? `<button class="icon-btn" data-back aria-label="Back">‹</button>`
+            : "";
+        const stepIndex = all.findIndex((ids) => ids.includes(s));
+        if (S.sheet.kind === "edit") {
+          const groups = [...new Set(t.stations.map((x) => x.group).filter(Boolean))];
+          return `<div class="top">${back}<div style="flex:1;min-width:0"><div class="sub">Step ${num(stepIndex)}</div><h2>Edit station</h2></div>${CLOSE}</div>
+            <div class="field"><label for="f-name">Name</label><input id="f-name" value="${s.name}"/></div>
+            <div class="field"><label for="f-role">Role</label><input id="f-role" value="${s.role}"/></div>
+            <div class="field"><label for="f-group">Group</label><input id="f-group" list="groups" placeholder="None" value="${s.group ?? ""}"/><datalist id="groups">${groups.map((g) => `<option value="${g}">`).join("")}</datalist><span class="sub">Any name, or none. A step takes the group its stations share.</span></div>
+            <div class="field"><label for="f-goal">What this station owns</label><textarea id="f-goal">${s.goal}</textarea></div>
+            <details class="layers"><summary>Where the charge comes from</summary>
+              <div class="layer"><b>Pack</b>The pack's default for this role.</div>
+              <div class="layer"><b>Your role library</b>Your standing guidance for ${s.role.replace(/\s+\d+$/, "")}.</div>
+              <div class="layer"><b>This goal · wins</b>${s.goal}</div></details>
+            <div class="field"><label>Can</label><div class="pills">${["Read", "Write", "Verify", "Use the network"].map((x, k) => `<button aria-pressed="${k === (/check|prove/i.test(`${s.role} ${s.group}`) ? 2 : 1)}">${x}</button>`).join("")}</div></div>
+            <div class="field"><label for="f-model">Model</label><select id="f-model">${PROVIDERS.map((p) => `<option ${p === s.provider ? "selected" : ""}>${p}</option>`).join("")}</select><span class="sub">Signed-in providers, in your host's order</span></div>
+            <div class="row"><button class="btn primary" data-save>Save</button><button class="btn" data-remove>Remove station</button></div>`;
+        }
+        const status = S.status[s.id];
+        const at = S.planAt[s.id];
+        return `<div class="top">${back}<div style="flex:1;min-width:0"><div class="sub">Step ${num(stepIndex)} · ${WORD[status]}</div><h2>${s.name} · ${s.role}</h2></div>${CLOSE}</div>
+          <div class="sub">${s.provider}</div>
+          ${S.ask?.station === s.id ? `<div class="ask"><div class="sub">${S.ask.why}</div><code>${S.ask.command}</code><div class="row"><button class="btn primary" data-decide>Allow once</button><button class="btn" data-decide>Always allow</button><button class="btn" data-decide>Deny</button></div></div>` : ""}
+          <p class="goaltext">${s.goal}</p>
+          <ul class="plan">${s.plan.map((p, k) => `<li class="${status === "done" || k < at ? "done" : k === at && status !== "pending" ? "now" : ""}"><span class="box"></span><span>${p}</span></li>`).join("")}</ul>
+          <div class="row"><button class="btn" data-tip="Open the agent's conversation">Open agent</button></div>`;
+      }
+      function save() {
+        const s = S.team.stations.find((x) => x.id === S.sheet.id);
+        s.name = $("f-name").value.trim() || s.name;
+        s.role = $("f-role").value.trim() || s.role;
+        s.group = $("f-group").value.trim() || null;
+        s.goal = $("f-goal").value.trim() || s.goal;
+        s.provider = $("f-model").value;
+        S.sheet = null;
+        render();
+      }
+      function addStation(stepIndex) {
+        const peers = steps(S.team.stations)[stepIndex];
+        const i = S.team.stations.length;
+        const s = st(
+          `added-${i}`,
+          "New station",
+          peers[0].group,
+          [...peers[0].deps],
+          "Describe what this station owns.",
+          ["Read the handoff", "Do the work", "Hand it on"],
+          i,
+        );
+        S.team.stations.splice(S.team.stations.indexOf(peers.at(-1)) + 1, 0, s);
+        S.status[s.id] = "pending";
+        S.planAt[s.id] = 0;
+        S.sheet = { kind: "edit", id: s.id, from: stepIndex };
+        render();
+      }
+      function removeStation(id) {
+        const t = S.team;
+        const s = t.stations.find((x) => x.id === id);
+        // dependants inherit its dependencies, so the order holds
+        for (const o of t.stations)
+          if (o.deps.includes(id))
+            o.deps = [...new Set([...o.deps.filter((d) => d !== id), ...s.deps])];
+        t.stations = t.stations.filter((x) => x.id !== id);
+        S.sheet = null;
+        render();
+      }
+      function renderMini(all) {
+        const { n, done } = counts();
+        $("miniGoal").textContent = S.team.goal;
+        drawStage($("miniStage"), all, { mini: true });
+        const waiting = S.ask && S.team.stations.find((s) => s.id === S.ask.station);
+        $("miniLine").textContent = waiting
+          ? `Needs you · ${waiting.name}`
+          : S.phase === "done"
+            ? "Delivered"
+            : `${done} of ${n} done`;
+      }
+
+      /* ============================ wiring ============================ */
+      const group = (attr, pick) =>
+        document.querySelectorAll(`[${attr}]`).forEach((b) =>
+          b.addEventListener("click", () => {
+            document
+              .querySelectorAll(`[${attr}]`)
+              .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+            pick(b.getAttribute(attr));
+          }),
+        );
+      group("data-phase", setPhase);
+      group("data-shape", (v) => ((S.shape = v), render()));
+      group("data-size", (v) => {
+        S.size = Number(v);
+        freshTeam();
+        setPhase(S.phase);
+      });
+      group("data-theme-btn", (v) => ((document.documentElement.dataset.theme = v), render()));
+      group("data-device", (v) => ($("frame").classList.toggle("phone", v === "phone"), render()));
+      $("miniToggle").onclick = () => {
+        const on = !$("mini").classList.contains("on");
+        $("mini").classList.toggle("on", on);
+        $("miniToggle").setAttribute("aria-pressed", String(on));
+        if (on && S.phase !== "running") setPhase("running");
+        else render();
+      };
+      $("mini").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+      freshTeam();
+      setPhase("proposal");
+    </script>
+  </body>
+</html>

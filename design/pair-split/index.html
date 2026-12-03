@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pair split · prototype</title>
+    <style>
+      :root {
+        --ground: #fafdf7;
+        --panel: #f1f4eb;
+        --hairline: #dee3d5;
+        --fg: #14120d;
+        --body: #41443b;
+        --caption: #666a5c;
+        --lemon: #f5c518;
+        --working: #479a67;
+        --done: #4677c8;
+        --amber-soft: rgba(245, 158, 11, 0.14);
+        --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, monospace;
+        --ease: cubic-bezier(0.32, 0.72, 0, 1);
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ground: #14120d;
+          --panel: #2a2519;
+          --hairline: #3a3628;
+          --fg: #fafdf7;
+          --body: #d2cdbd;
+          --caption: #a39d8a;
+          --working: #74c393;
+          --done: #7ea6ec;
+          --amber-soft: rgba(245, 158, 11, 0.16);
+          color-scheme: dark;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      body {
+        background: var(--ground);
+        color: var(--fg);
+        font: 14px/1.5 var(--ui);
+        -webkit-font-smoothing: antialiased;
+        display: flex;
+        flex-direction: column;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      textarea:focus-visible {
+        outline: 2px solid var(--fg);
+        outline-offset: 2px;
+      }
+      svg.i {
+        width: 14px;
+        height: 14px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      svg.i.sm {
+        width: 13px;
+        height: 13px;
+      }
+
+      /* Window chrome: project title and the pair bar */
+      .titlebar {
+        height: 40px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .titlebar .project {
+        font-weight: 500;
+      }
+      .titlebar .muted {
+        color: var(--caption);
+      }
+      .pairbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        border-bottom: 1px solid var(--hairline);
+        color: var(--body);
+        font-size: 13px;
+      }
+      .pairbar .who {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--fg);
+      }
+      .pairbar .swap {
+        color: var(--caption);
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 8px;
+        background: var(--panel);
+        color: var(--body);
+        font-size: 12px;
+      }
+      .chip.on {
+        color: var(--fg);
+      }
+      .spacer {
+        flex: 1;
+      }
+      .ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 28px;
+        padding: 0 8px;
+        border-radius: 8px;
+        color: var(--body);
+        font-size: 13px;
+      }
+      .ghost:hover {
+        background: var(--panel);
+        color: var(--fg);
+      }
+
+      /* The locked split */
+      .split {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .pane {
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .pane + .pane {
+        border-left: 1px solid var(--hairline);
+      }
+      .pane-head {
+        height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .pane-head .name {
+        font-weight: 500;
+      }
+      .pane-head .model {
+        color: var(--caption);
+        font-size: 12px;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--caption);
+      }
+      .dot.working {
+        background: var(--working);
+        animation: breathe 1.6s var(--ease) infinite;
+      }
+      @keyframes breathe {
+        50% {
+          opacity: 0.35;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .dot.working {
+          animation: none;
+        }
+      }
+
+      .thread {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 20px 24px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .msg {
+        position: relative;
+        max-width: 680px;
+      }
+      .msg .who {
+        font-size: 12px;
+        color: var(--caption);
+        margin-bottom: 4px;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .msg.user .bubble {
+        background: var(--panel);
+        border-radius: 8px;
+        padding: 10px 12px;
+        color: var(--fg);
+      }
+      .msg.agent .bubble {
+        color: var(--body);
+      }
+      .msg .bubble p {
+        margin: 0 0 8px;
+      }
+      .msg .bubble p:last-child {
+        margin-bottom: 0;
+      }
+      .msg code {
+        font-family: var(--mono);
+        font-size: 12px;
+        background: var(--panel);
+        padding: 1px 4px;
+        border-radius: 4px;
+      }
+
+      /* Message actions: icon buttons, quiet until the message is hovered */
+      .actions {
+        display: flex;
+        gap: 2px;
+        margin-top: 6px;
+        opacity: 0;
+        transition: opacity 120ms var(--ease);
+      }
+      .msg:hover .actions,
+      .msg:focus-within .actions {
+        opacity: 1;
+      }
+      @media (hover: none) {
+        .actions {
+          opacity: 1;
+        }
+      }
+      .icon-btn {
+        position: relative;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--caption);
+      }
+      .icon-btn:hover {
+        background: var(--panel);
+        color: var(--fg);
+      }
+      .icon-btn[data-tip]:hover::after {
+        content: attr(data-tip);
+        position: absolute;
+        bottom: calc(100% + 6px);
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        background: var(--fg);
+        color: var(--ground);
+        font-size: 12px;
+        padding: 3px 8px;
+        border-radius: 8px;
+        pointer-events: none;
+      }
+
+      /* A message that came over from the partner */
+      .handoff {
+        border-left: 2px solid var(--fg);
+        padding: 2px 0 2px 12px;
+      }
+      .handoff .from {
+        font-size: 12px;
+        color: var(--caption);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .handoff .from b {
+        color: var(--fg);
+        font-weight: 500;
+      }
+      .handoff .ask {
+        margin: 4px 0 6px;
+        color: var(--fg);
+      }
+      .handoff details {
+        color: var(--body);
+        font-size: 13px;
+      }
+      .handoff summary {
+        cursor: pointer;
+        color: var(--caption);
+        list-style: none;
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .handoff summary::-webkit-details-marker {
+        display: none;
+      }
+      .handoff .quoted {
+        margin-top: 6px;
+        padding: 8px 10px;
+        background: var(--panel);
+        border-radius: 8px;
+        max-height: 180px;
+        overflow: auto;
+        white-space: pre-wrap;
+      }
+      .arrive {
+        animation: arrive 420ms var(--ease);
+      }
+      @keyframes arrive {
+        from {
+          opacity: 0;
+          transform: translateX(-16px);
+        }
+      }
+
+      /* Composer */
+      .composer {
+        margin: 8px 16px 16px;
+        border-radius: 12px;
+        background: var(--ground);
+        box-shadow:
+          0 1px 2px rgba(20, 18, 13, 0.06),
+          0 0 0 1px var(--hairline);
+        padding: 10px 12px 8px;
+      }
+      .composer textarea {
+        width: 100%;
+        border: 0;
+        resize: none;
+        background: none;
+        color: var(--fg);
+        font: inherit;
+        min-height: 44px;
+        outline: none;
+      }
+      .composer textarea::placeholder {
+        color: var(--caption);
+      }
+      .composer .row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border-radius: 8px;
+        background: var(--panel);
+      }
+      .seg button {
+        height: 24px;
+        padding: 0 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        color: var(--body);
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--ground);
+        color: var(--fg);
+      }
+      .send {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--lemon);
+        color: #14120d;
+      }
+
+      /* Selecting part of a message offers to send just that part */
+      .selpill {
+        position: fixed;
+        z-index: 11;
+        display: none;
+        align-items: center;
+        gap: 6px;
+        height: 28px;
+        padding: 0 10px;
+        border-radius: 8px;
+        background: var(--fg);
+        color: var(--ground);
+        font-size: 12px;
+      }
+      .selpill.open {
+        display: inline-flex;
+      }
+
+      /* Send-session popover */
+      .popover {
+        position: fixed;
+        z-index: 10;
+        width: 340px;
+        background: var(--panel);
+        border-radius: 8px;
+        padding: 12px;
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .popover.open {
+        display: flex;
+      }
+      .popover h3 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .intents {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .intent {
+        height: 28px;
+        padding: 0 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        color: var(--body);
+        background: var(--ground);
+      }
+      .intent:hover {
+        color: var(--fg);
+      }
+      .intent[aria-pressed="true"] {
+        background: var(--fg);
+        color: var(--ground);
+      }
+      .popover textarea {
+        width: 100%;
+        min-height: 64px;
+        resize: vertical;
+        border-radius: 8px;
+        border: 1px solid var(--hairline);
+        background: var(--ground);
+        color: var(--fg);
+        font: inherit;
+        font-size: 13px;
+        padding: 8px 10px;
+      }
+      .popover textarea::placeholder {
+        color: var(--caption);
+      }
+      .primary:disabled {
+        background: var(--ground);
+        color: var(--caption);
+        cursor: default;
+      }
+      .check {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        color: var(--body);
+        font-size: 13px;
+      }
+      .primary {
+        height: 32px;
+        border-radius: 8px;
+        background: var(--lemon);
+        color: #14120d;
+      }
+
+      .note {
+        position: fixed;
+        right: 16px;
+        top: 132px;
+        max-width: 320px;
+        font-size: 12px;
+        color: var(--caption);
+        background: var(--panel);
+        border-radius: 8px;
+        padding: 10px 30px 10px 12px;
+      }
+      .note .close {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        color: var(--caption);
+      }
+      .note .close:hover {
+        background: var(--ground);
+        color: var(--fg);
+      }
+      .note b {
+        color: var(--fg);
+        font-weight: 500;
+      }
+      @media (max-width: 860px) {
+        .split {
+          grid-template-columns: 1fr;
+          grid-template-rows: 1fr 1fr;
+        }
+        .pane + .pane {
+          border-left: 0;
+          border-top: 1px solid var(--hairline);
+        }
+        .note {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="9" y="9" width="11" height="11" rx="2" />
+        <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+      </symbol>
+      <symbol id="i-fork" viewBox="0 0 24 24">
+        <circle cx="6" cy="5" r="2" />
+        <circle cx="18" cy="5" r="2" />
+        <circle cx="12" cy="19" r="2" />
+        <path d="M6 7v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7M12 12v5" />
+      </symbol>
+      <symbol id="i-send-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+      <symbol id="i-send-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></symbol>
+      <symbol id="i-session" viewBox="0 0 24 24">
+        <path d="M4 6h16M4 12h16M4 18h10" />
+        <path d="M17 15l3 3-3 3" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="11" width="14" height="9" rx="2" />
+        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+      </symbol>
+      <symbol id="i-unlink" viewBox="0 0 24 24">
+        <path
+          d="M9 15l-1.5 1.5a3.5 3.5 0 0 1-5-5L5 9M15 9l1.5-1.5a3.5 3.5 0 0 1 5 5L19 15M8 8 4 4M20 20l-4-4"
+        />
+      </symbol>
+      <symbol id="i-pair" viewBox="0 0 24 24"><path d="M7 7h10l-3-3M17 17H7l3 3" /></symbol>
+      <symbol id="i-bot" viewBox="0 0 24 24">
+        <rect x="4" y="8" width="16" height="11" rx="2" />
+        <path d="M12 4v4M9 13h.01M15 13h.01" />
+      </symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24">
+        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+      </symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
+    </svg>
+
+    <header class="titlebar">
+      <span class="project">names-1940</span>
+      <span class="muted">·</span>
+      <span class="muted">Pair</span>
+    </header>
+
+    <div class="pairbar" role="toolbar" aria-label="Pair">
+      <svg class="i"><use href="#i-lock" /></svg>
+      <span class="who"
+        ><svg class="i sm"><use href="#i-bot" /></svg>Ada</span
+      >
+      <svg class="i sm swap"><use href="#i-pair" /></svg>
+      <span class="who"
+        ><svg class="i sm"><use href="#i-bot" /></svg>Lin</span
+      >
+      <span
+        class="chip on"
+        title="Both agents read the project's context: README, docs, open files, git state"
+      >
+        <svg class="i sm"><use href="#i-folder" /></svg>Project context shared
+      </span>
+      <span class="spacer"></span>
+      <button class="ghost" id="unpair">
+        <svg class="i"><use href="#i-unlink" /></svg>Unpair
+      </button>
+    </div>
+
+    <main class="split">
+      <section class="pane" data-pane="ada" aria-label="Ada">
+        <div class="pane-head">
+          <span class="dot" data-dot="ada"></span>
+          <span class="name">Ada</span>
+          <span class="model">Claude · Opus 5</span>
+          <span class="spacer"></span>
+          <button
+            class="icon-btn"
+            data-session="ada"
+            data-tip="Send this session to Lin"
+            aria-label="Send this session to Lin"
+          >
+            <svg class="i"><use href="#i-session" /></svg>
+          </button>
+        </div>
+        <div class="thread" data-thread="ada">
+          <div class="msg user">
+            <div class="who">You</div>
+            <div class="bubble">
+              <p>
+                The greeting card's status region has no name. Should the host check find it by role
+                alone, or should we name it?
+              </p>
+            </div>
+          </div>
+          <div class="msg agent" data-id="ada-1">
+            <div class="who">
+              <svg class="i sm"><use href="#i-bot" /></svg>Ada
+            </div>
+            <div class="bubble">
+              <p>
+                Find it by role. A <code>status</code> region's content is not its name, so naming
+                it after <code>#greeting</code> invents a contract the page never made.
+              </p>
+              <p>
+                Fall back to the region with that id, then to the page's only status region. Two
+                unnamed regions stay ambiguous and fail.
+              </p>
+            </div>
+            <div class="actions">
+              <button class="icon-btn" data-tip="Copy" aria-label="Copy">
+                <svg class="i"><use href="#i-copy" /></svg>
+              </button>
+              <button class="icon-btn" data-tip="Fork from here" aria-label="Fork from here">
+                <svg class="i"><use href="#i-fork" /></svg>
+              </button>
+              <button
+                class="icon-btn"
+                data-send="ada"
+                data-tip="Send to Lin"
+                aria-label="Send to Lin"
+              >
+                <svg class="i"><use href="#i-send-right" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="msg handoff">
+            <div class="from">
+              <svg class="i sm"><use href="#i-send-left" /></svg><b>a message from Lin</b> · For
+              your opinion
+            </div>
+            <div class="ask">What's your read on this?</div>
+            <details>
+              <summary>
+                <svg class="i sm"><use href="#i-chev" /></svg>Show the message
+              </summary>
+              <div class="quoted">
+                The id fallback is sound. One gap: a status region that is hidden must not count as
+                the page's only one, or a hidden toast makes the greeting ambiguous.
+              </div>
+            </details>
+          </div>
+          <div class="msg agent">
+            <div class="who">
+              <svg class="i sm"><use href="#i-bot" /></svg>Ada
+            </div>
+            <div class="bubble">
+              <p>
+                Agreed. The resolver already filters to visible regions before counting, so a hidden
+                toast is skipped. I'll add a test that proves it.
+              </p>
+            </div>
+            <div class="actions">
+              <button class="icon-btn" data-tip="Copy" aria-label="Copy">
+                <svg class="i"><use href="#i-copy" /></svg>
+              </button>
+              <button class="icon-btn" data-tip="Fork from here" aria-label="Fork from here">
+                <svg class="i"><use href="#i-fork" /></svg>
+              </button>
+              <button
+                class="icon-btn"
+                data-send="ada"
+                data-tip="Send to Lin"
+                aria-label="Send to Lin"
+              >
+                <svg class="i"><use href="#i-send-right" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="composer">
+          <textarea data-input="ada" rows="2" placeholder="Message Ada, or send to Lin"></textarea>
+          <div class="row">
+            <button class="icon-btn" aria-label="Add file" data-tip="Add file · ⌘U">
+              <svg class="i"><use href="#i-plus" /></svg>
+            </button>
+            <span class="chip"
+              ><svg class="i sm"><use href="#i-bot" /></svg>Claude · Opus 5</span
+            >
+            <span class="spacer"></span>
+            <div class="seg" role="group" aria-label="Send to" data-target="ada">
+              <button aria-pressed="true" data-to="self">Ada</button>
+              <button aria-pressed="false" data-to="partner">Lin</button>
+              <button aria-pressed="false" data-to="both">Both</button>
+            </div>
+            <button class="send" data-submit="ada" aria-label="Send">
+              <svg class="i"><use href="#i-up" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane" data-pane="lin" aria-label="Lin">
+        <div class="pane-head">
+          <span class="dot" data-dot="lin"></span>
+          <span class="name">Lin</span>
+          <span class="model">Codex · GPT-6-Luna</span>
+          <span class="spacer"></span>
+          <button
+            class="icon-btn"
+            data-session="lin"
+            data-tip="Send this session to Ada"
+            aria-label="Send this session to Ada"
+          >
+            <svg class="i"><use href="#i-session" /></svg>
+          </button>
+        </div>
+        <div class="thread" data-thread="lin">
+          <div class="msg handoff">
+            <div class="from">
+              <svg class="i sm"><use href="#i-send-right" /></svg
+              ><b>part of a message from Ada</b> · For review · with project context
+            </div>
+            <div class="ask">Review this: what is wrong or missing, and what would you change?</div>
+            <details>
+              <summary>
+                <svg class="i sm"><use href="#i-chev" /></svg>Show the part
+              </summary>
+              <div class="quoted">
+                Fall back to the region with that id, then to the page's only status region.
+              </div>
+            </details>
+          </div>
+          <div class="msg agent" data-id="lin-0">
+            <div class="who">
+              <svg class="i sm"><use href="#i-bot" /></svg>Lin
+            </div>
+            <div class="bubble">
+              <p>
+                The id fallback is sound. One gap: a status region that is hidden must not count as
+                the page's only one, or a hidden toast makes the greeting ambiguous.
+              </p>
+            </div>
+            <div class="actions">
+              <button class="icon-btn" data-tip="Copy" aria-label="Copy">
+                <svg class="i"><use href="#i-copy" /></svg>
+              </button>
+              <button class="icon-btn" data-tip="Fork from here" aria-label="Fork from here">
+                <svg class="i"><use href="#i-fork" /></svg>
+              </button>
+              <button
+                class="icon-btn"
+                data-send="lin"
+                data-tip="Send to Ada"
+                aria-label="Send to Ada"
+              >
+                <svg class="i"><use href="#i-send-left" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="composer">
+          <textarea data-input="lin" rows="2" placeholder="Message Lin, or send to Ada"></textarea>
+          <div class="row">
+            <button class="icon-btn" aria-label="Add file" data-tip="Add file · ⌘U">
+              <svg class="i"><use href="#i-plus" /></svg>
+            </button>
+            <span class="chip"
+              ><svg class="i sm"><use href="#i-bot" /></svg>Codex · GPT-6-Luna</span
+            >
+            <span class="spacer"></span>
+            <div class="seg" role="group" aria-label="Send to" data-target="lin">
+              <button aria-pressed="true" data-to="self">Lin</button>
+              <button aria-pressed="false" data-to="partner">Ada</button>
+              <button aria-pressed="false" data-to="both">Both</button>
+            </div>
+            <button class="send" data-submit="lin" aria-label="Send">
+              <svg class="i"><use href="#i-up" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <button class="selpill" id="selpill" aria-label="Send selection">
+      <svg class="i sm"><use href="#i-send-right" /></svg><span>Send selection to Lin</span>
+    </button>
+
+    <div class="popover" id="ask" role="dialog" aria-label="Send to partner">
+      <h3 id="ask-title">Send to Lin</h3>
+      <div class="intents" role="group" aria-label="What you want back">
+        <button class="intent" aria-pressed="true" data-intent="opinion">Opinion</button>
+        <button class="intent" aria-pressed="false" data-intent="review">Review</button>
+        <button class="intent" aria-pressed="false" data-intent="adversarial">Adversarial</button>
+        <button class="intent" aria-pressed="false" data-intent="instruct">Instruct</button>
+      </div>
+      <textarea
+        id="ask-text"
+        rows="3"
+        aria-label="Your note"
+        placeholder="Add a note (optional)"
+      ></textarea>
+      <label class="check"
+        ><input type="checkbox" checked id="ctx" /> Include project context</label
+      >
+      <button class="primary" id="ask-send">Send</button>
+    </div>
+
+    <div class="note" id="note">
+      <button class="close" aria-label="Dismiss" onclick="this.parentElement.remove()">×</button>
+      <b>Pair split</b> · two agents locked side by side on one project. Hover a message and press
+      <svg class="i sm" style="vertical-align: -2px"><use href="#i-send-right" /></svg> to send it
+      across, or <svg class="i sm" style="vertical-align: -2px"><use href="#i-session" /></svg> in a
+      pane head to send the whole session. Select part of a message to send only that part. Either
+      side sends to the other. The composer's Send to switch talks to either agent, or both.
+    </div>
+
+    <script>
+      const AGENTS = { ada: { name: "Ada", partner: "lin" }, lin: { name: "Lin", partner: "ada" } };
+      const INTENT = {
+        opinion: { label: "For your opinion", ask: "What's your read on this?" },
+        review: {
+          label: "For review",
+          ask: "Review this: what is wrong or missing, and what would you change?",
+        },
+        adversarial: { label: "Adversarial", ask: "Argue against this. How does it break?" },
+        // Instruct carries only what the user writes.
+        instruct: { label: "Instruction", ask: "" },
+      };
+      const REPLY = {
+        opinion:
+          "Agree on finding it by role. I'd keep the id fallback narrow: an exact id match only, never a substring.",
+        review:
+          "Two gaps: the fallback should log which rule matched, so a receipt shows it; and a hidden status region must not count as the page's only one.",
+        adversarial:
+          "A page with a toast and a greeting both as status regions: the 'only one' rule breaks as soon as the toast renders. The Checker then passes or fails depending on timing.",
+      };
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+      const esc = (s) =>
+        s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+
+      let pending = null; // { from, text, kind: "message" | "part" | "session" }
+      let intent = "opinion";
+      let paired = true;
+
+      function threadText(pane) {
+        return $$(".msg", $(`[data-thread="${pane}"]`))
+          .map((m) =>
+            m.classList.contains("handoff")
+              ? `${m.querySelector(".from").textContent.trim()}:\n${m.querySelector(".quoted")?.textContent.trim() ?? ""}`
+              : `${m.querySelector(".who").textContent.trim()}: ${m.querySelector(".bubble").innerText.trim()}`,
+          )
+          .join("\n\n");
+      }
+
+      function openAsk(from, text, kind, anchor) {
+        if (!paired) return;
+        pending = { from, text, kind };
+        const to = AGENTS[AGENTS[from].partner].name;
+        $("#ask-title").textContent =
+          kind === "session"
+            ? `Send this session to ${to}`
+            : kind === "part"
+              ? `Send the selection to ${to}`
+              : `Send to ${to}`;
+        $("#ask-text").value = "";
+        setIntent("opinion");
+        const pop = $("#ask");
+        const r = anchor.getBoundingClientRect();
+        pop.style.left = `${Math.min(window.innerWidth - 356, Math.max(16, r.left - 140))}px`;
+        pop.style.top = `${Math.min(window.innerHeight - 260, r.bottom + 8)}px`;
+        pop.classList.add("open");
+        $("#ask-text").focus();
+      }
+      // The note is optional for the three framings; Instruct is only the note, so it needs one.
+      function setIntent(next) {
+        intent = next;
+        $$(".intent").forEach((b) =>
+          b.setAttribute("aria-pressed", String(b.dataset.intent === next)),
+        );
+        const to = pending ? AGENTS[AGENTS[pending.from].partner].name : "them";
+        $("#ask-text").placeholder =
+          next === "instruct" ? `Tell ${to} what to do with it` : "Add a note (optional)";
+        syncSend();
+      }
+      function syncSend() {
+        $("#ask-send").disabled = intent === "instruct" && !$("#ask-text").value.trim();
+      }
+      function closeAsk() {
+        $("#ask").classList.remove("open");
+        pending = null;
+      }
+
+      function append(pane, html) {
+        const thread = $(`[data-thread="${pane}"]`);
+        thread.insertAdjacentHTML("beforeend", html);
+        thread.scrollTop = thread.scrollHeight;
+        return thread.lastElementChild;
+      }
+      function actionsFor(pane) {
+        const dir = pane === "ada" ? "right" : "left";
+        const to = AGENTS[AGENTS[pane].partner].name;
+        return `<div class="actions">
+          <button class="icon-btn" data-tip="Copy" aria-label="Copy"><svg class="i"><use href="#i-copy"/></svg></button>
+          <button class="icon-btn" data-tip="Fork from here" aria-label="Fork from here"><svg class="i"><use href="#i-fork"/></svg></button>
+          <button class="icon-btn" data-send="${pane}" data-tip="Send to ${to}" aria-label="Send to ${to}"><svg class="i"><use href="#i-send-${dir}"/></svg></button>
+        </div>`;
+      }
+      function agentReply(pane, text, delay = 1100) {
+        const dot = $(`[data-dot="${pane}"]`);
+        dot.classList.add("working");
+        setTimeout(() => {
+          dot.classList.remove("working");
+          append(
+            pane,
+            `<div class="msg agent"><div class="who"><svg class="i sm"><use href="#i-bot"/></svg>${AGENTS[pane].name}</div><div class="bubble"><p>${esc(text)}</p></div>${actionsFor(pane)}</div>`,
+          );
+        }, delay);
+      }
+
+      function deliver({ from, text, kind }, chosen, withContext, note) {
+        const ask = note || INTENT[chosen].ask;
+        const to = AGENTS[from].partner;
+        const name = AGENTS[from].name;
+        const what =
+          kind === "session"
+            ? `${name}'s session`
+            : kind === "part"
+              ? `part of a message from ${name}`
+              : `a message from ${name}`;
+        const el = append(
+          to,
+          `<div class="msg handoff arrive">
+          <div class="from"><svg class="i sm"><use href="#i-${from === "ada" ? "send-right" : "send-left"}"/></svg><b>${what}</b> · ${INTENT[chosen].label}${withContext ? " · with project context" : ""}</div>
+          <div class="ask">${esc(ask)}</div>
+          <details><summary><svg class="i sm"><use href="#i-chev"/></svg>${kind === "session" ? "Show the session" : kind === "part" ? "Show the part" : "Show the message"}</summary><div class="quoted">${esc(text)}</div></details>
+        </div>`,
+        );
+        agentReply(to, chosen === "instruct" ? `On it: ${ask}` : REPLY[chosen], 1300);
+        return el;
+      }
+
+      document.addEventListener("click", (e) => {
+        const send = e.target.closest("[data-send]");
+        if (send) {
+          const pane = send.dataset.send;
+          const msg = send.closest(".msg");
+          openAsk(pane, msg.querySelector(".bubble").innerText.trim(), "message", send);
+          e.stopPropagation();
+          return;
+        }
+        const session = e.target.closest("[data-session]");
+        if (session) {
+          openAsk(session.dataset.session, threadText(session.dataset.session), "session", session);
+          e.stopPropagation();
+          return;
+        }
+        const chip = e.target.closest(".intent");
+        if (chip) {
+          setIntent(chip.dataset.intent);
+          $("#ask-text").focus();
+          return;
+        }
+        if (e.target.closest("#ask-send") && pending && !$("#ask-send").disabled) {
+          deliver(pending, intent, $("#ctx").checked, $("#ask-text").value.trim());
+          closeAsk();
+          return;
+        }
+        const seg = e.target.closest(".seg button");
+        if (seg) {
+          $$("button", seg.parentElement).forEach((b) =>
+            b.setAttribute("aria-pressed", String(b === seg)),
+          );
+          return;
+        }
+        const submit = e.target.closest("[data-submit]");
+        if (submit) {
+          sendComposer(submit.dataset.submit);
+          return;
+        }
+        if (e.target.closest("#unpair")) {
+          paired = !paired;
+          document.body.classList.toggle("unpaired", !paired);
+          $("#unpair").lastChild.textContent = paired ? "Unpair" : "Pair again";
+          $$("[data-send],[data-session],.seg").forEach(
+            (el) => (el.style.visibility = paired ? "" : "hidden"),
+          );
+          return;
+        }
+        const pill = e.target.closest("#selpill");
+        if (pill && selection) {
+          openAsk(selection.from, selection.text, "part", pill);
+          hidePill();
+          e.stopPropagation();
+          return;
+        }
+        if (!e.target.closest("#ask")) closeAsk();
+      });
+
+      // Select part of any message, on either side, to send just that part.
+      let selection = null; // { from, text }
+      function hidePill() {
+        $("#selpill").classList.remove("open");
+      }
+      document.addEventListener("mouseup", (e) => {
+        if (e.target.closest("#selpill, #ask")) return;
+        setTimeout(() => {
+          const sel = window.getSelection();
+          const text = sel ? sel.toString().trim() : "";
+          const node = sel && sel.rangeCount ? sel.getRangeAt(0).commonAncestorContainer : null;
+          const el = node && (node.nodeType === 1 ? node : node.parentElement);
+          const pane = el && el.closest("[data-thread]")?.dataset.thread;
+          if (!paired || !text || !pane || !el.closest(".bubble, .quoted")) {
+            selection = null;
+            hidePill();
+            return;
+          }
+          selection = { from: pane, text };
+          const r = sel.getRangeAt(0).getBoundingClientRect();
+          const pill = $("#selpill");
+          const to = AGENTS[AGENTS[pane].partner].name;
+          pill.querySelector("span").textContent = `Send selection to ${to}`;
+          pill
+            .querySelector("use")
+            .setAttribute("href", pane === "ada" ? "#i-send-right" : "#i-send-left");
+          pill.style.left = `${Math.max(8, r.left + r.width / 2 - 80)}px`;
+          pill.style.top = `${Math.max(8, r.top - 36)}px`;
+          pill.classList.add("open");
+        }, 0);
+      });
+
+      function sendComposer(pane) {
+        const input = $(`[data-input="${pane}"]`);
+        const text = input.value.trim();
+        if (!text) return;
+        const to = $(`[data-target="${pane}"] button[aria-pressed="true"]`).dataset.to;
+        input.value = "";
+        const partner = AGENTS[pane].partner;
+        const targets = to === "self" ? [pane] : to === "partner" ? [partner] : [pane, partner];
+        for (const target of targets) {
+          const note =
+            target === pane
+              ? ""
+              : ` <span class="muted">· sent from ${AGENTS[pane].name}'s side</span>`;
+          append(
+            target,
+            `<div class="msg user"><div class="who">You${note}</div><div class="bubble"><p>${esc(text)}</p></div></div>`,
+          );
+          agentReply(
+            target,
+            target === "ada"
+              ? "On it. I'll keep the change to the host resolver and add a test for two status regions."
+              : "Noted. I'll watch for timing: a status region that renders late must not change which one matches.",
+          );
+        }
+      }
+      $$("textarea").forEach((t) =>
+        t.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+            e.preventDefault();
+            sendComposer(t.dataset.input);
+          }
+        }),
+      );
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeAsk();
+      });
+      $("#ask-text").addEventListener("input", syncSend);
+      $("#ask-text").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+          e.preventDefault();
+          $("#ask-send").click();
+        }
+      });
+    </script>
+  </body>
+</html>

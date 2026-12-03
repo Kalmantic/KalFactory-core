@@ -1,0 +1,58 @@
+{
+  "name": "@openkals/desktop",
+  "version": "2.8.1",
+  "private": true,
+  "description": "open-Factory desktop app (Electron wrapper)",
+  "homepage": "https://openkals.sh",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kalmantic/Software-Factory-Core.git"
+  },
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "npm --prefix ../.. run build:server:clean && npm run build:main && node ./scripts/stage-bundled-factory-plugin.mjs && node ./scripts/stage-bundled-profiler-plugin.mjs && node ./scripts/stage-bundled-linear-plugin.mjs && node ./scripts/stage-bundled-openwiki.mjs && node ./scripts/stage-bundled-rea.mjs && electron-builder --config electron-builder.config.cjs",
+    "build:main": "tsc -p tsconfig.json && node scripts/stamp-public-services.cjs",
+    "update:prepare": "node ./scripts/firebase-release-plan.mjs",
+    "update:build": "node ./scripts/firebase-release-build.mjs",
+    "update:publish": "node ./scripts/firebase-release-publish.mjs",
+    "stage:factory-plugin": "node ./scripts/stage-bundled-factory-plugin.mjs",
+    "stage:profiler-plugin": "node ./scripts/stage-bundled-profiler-plugin.mjs",
+    "stage:linear-plugin": "node ./scripts/stage-bundled-linear-plugin.mjs",
+    "stage:openwiki": "node ./scripts/stage-bundled-openwiki.mjs",
+    "stage:rea": "node ./scripts/stage-bundled-rea.mjs",
+    "capture-harness": "./capture-harness/run.sh",
+    "dev": "./scripts/dev.sh",
+    "dev:win": "powershell ./scripts/dev.ps1",
+    "test:e2e:renderer": "cross-env E2E_DESKTOP_RUNTIME=1 playwright test --config=playwright.config.ts --project=desktop",
+    "test:e2e:browser-tabs": "npm run build:main && node ./e2e/browser-tabs.e2e.mjs",
+    "verify:electron-cdp": "node ./scripts/verify-electron-cdp.mjs",
+    "test": "vitest run --exclude \"e2e/**\"",
+    "test:openwiki-native": "node --test scripts/bundled-openwiki-native.test.cjs scripts/after-sign.test.cjs e2e/packaged-openwiki-runtime.test.cjs",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@openkals/cli": "*",
+    "@openkals/server": "*",
+    "electron-log": "^5.4.3",
+    "electron-updater": "^6.6.2",
+    "firebase": "^12.18.0",
+    "react": "19.1.0",
+    "ws": "^8.14.2",
+    "yaml": "^2.8.4",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@electron/asar": "3.4.1",
+    "@electron/fuses": "1.8.0",
+    "@electron/rebuild": "4.0.3",
+    "@types/node": "24.6.0",
+    "@types/ws": "^8.5.14",
+    "electron": "41.2.0",
+    "electron-builder": "26.8.1",
+    "typescript": "5.9.3",
+    "unzip-crx-3": "^0.2.0",
+    "vitest": "^4.1.6",
+    "wait-on": "8.0.5"
+  }
+}

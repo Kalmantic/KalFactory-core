@@ -1,0 +1,10 @@
+context platform=android timeout=120000 retries=0
+env APP_ID=sh.openkals
+env EVIDENCE_DIR=batch0-android-native-evidence
+
+open "${APP_ID}"
+wait "id=\"workspace-header-menu-trigger\"" 45000
+wait "text=\"Batch 0 Android\"" 15000
+screenshot "${EVIDENCE_DIR}/screenshots/daemon-restart-workspace.png"
+close
+

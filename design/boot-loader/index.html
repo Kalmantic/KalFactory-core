@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>open-Factory — boot loader</title>
+    <style>
+      /* =====================================================================
+         Tokens mirror packages/app/src/styles/theme.ts (Quiet Factory), so the
+         loader reads as the product. One Lemon accent per screen.
+         ===================================================================== */
+      :root {
+        --ground: #fafdf7;
+        --panel: #f1f4eb;
+        --raised: #e9eddf;
+        --hairline: #dee3d5;
+        --fg: #14120d;
+        --body: #41443b;
+        --caption: #666a5c;
+        --lemon: #f5c518;
+        --lemon-left: #d9ad12;
+        --lemon-right: #c29a0c;
+        --tangerine: #ff5a1f;
+        --tangerine-left: #e04a14;
+        --tangerine-right: #c2410c;
+        --teal: #4f8f93;
+        /* slab faces */
+        --pending-top: #f1f4eb;
+        --pending-left: #e6eadd;
+        --pending-right: #dde2d2;
+        --done-top: #e3e8d8;
+        --done-left: #d3d9c6;
+        --done-right: #c6cdb8;
+        --glyph: #14120d;
+        --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --mono: ui-monospace, "IBM Plex Mono", "SF Mono", Menlo, monospace;
+        --ease: cubic-bezier(0.32, 0.72, 0, 1);
+        color-scheme: light;
+      }
+      [data-theme="dark"] {
+        --ground: #14120d;
+        --panel: #2a2519;
+        --raised: #332d1f;
+        --hairline: #3a3628;
+        --fg: #fafdf7;
+        --body: #d2cdbd;
+        --caption: #a39d8a;
+        --teal: #8fc3c6;
+        --pending-top: #24201a;
+        --pending-left: #1d1a14;
+        --pending-right: #191611;
+        --done-top: #3a3628;
+        --done-left: #2f2b20;
+        --done-right: #27241b;
+        --glyph: #fafdf7;
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #e8ebe1;
+        font-family: var(--ui);
+        -webkit-font-smoothing: antialiased;
+      }
+      [data-theme="dark"] body {
+        background: #0b0a07;
+      }
+
+      /* ---------------- prototype chrome (not part of the product) ---------------- */
+      .proto {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+        padding: 10px 16px;
+        font-size: 12px;
+        color: #666a5c;
+      }
+      [data-theme="dark"] .proto {
+        color: #a39d8a;
+      }
+      .proto b {
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        font-size: 11px;
+      }
+      .proto select,
+      .proto button {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+        padding: 5px 8px;
+        cursor: pointer;
+      }
+      .proto select:hover,
+      .proto button:hover {
+        background: rgba(20, 18, 13, 0.06);
+      }
+      [data-theme="dark"] .proto select:hover,
+      [data-theme="dark"] .proto button:hover {
+        background: rgba(250, 253, 247, 0.08);
+      }
+      .proto .seg {
+        display: inline-flex;
+        gap: 2px;
+      }
+      .proto .seg button[aria-pressed="true"] {
+        background: rgba(20, 18, 13, 0.08);
+        color: #14120d;
+      }
+      [data-theme="dark"] .proto .seg button[aria-pressed="true"] {
+        background: rgba(250, 253, 247, 0.12);
+        color: #fafdf7;
+      }
+
+      .stage {
+        display: grid;
+        place-items: center;
+        padding: 8px 16px 32px;
+      }
+
+      /* ---------------- the window ---------------- */
+      .window {
+        position: relative;
+        width: min(1080px, 100%);
+        height: 640px;
+        background: var(--ground);
+        border-radius: 12px;
+        box-shadow:
+          0 1px 2px rgba(20, 18, 13, 0.06),
+          0 24px 60px -24px rgba(20, 18, 13, 0.22);
+        overflow: hidden;
+        transition:
+          width 0.4s var(--ease),
+          height 0.4s var(--ease);
+      }
+      .window.phone {
+        width: 375px;
+        height: 760px;
+        border-radius: 36px;
+      }
+      .titlebar {
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-left: 16px;
+      }
+      .titlebar i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--hairline);
+      }
+      .window.phone .titlebar {
+        display: none;
+      }
+
+      /* ---------------- loader ---------------- */
+      .loader {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+        gap: 48px;
+        padding: 64px 88px 56px;
+        transition: opacity 0.5s var(--ease);
+      }
+      .window.phone .loader {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+        align-content: center;
+        gap: 24px;
+        padding: 48px 28px;
+      }
+      .loader.leaving {
+        opacity: 0;
+      }
+
+      .stack-wrap {
+        display: grid;
+        justify-items: center;
+        gap: 18px;
+      }
+      svg.stack {
+        width: 100%;
+        max-width: 340px;
+        height: auto;
+        overflow: visible;
+      }
+      .window.phone svg.stack {
+        max-width: 240px;
+      }
+
+      .slab {
+        opacity: 0;
+        transform: translateY(-14px);
+        transition:
+          opacity 0.45s var(--ease),
+          transform 0.55s var(--ease);
+      }
+      .slab.in {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .slab .top,
+      .slab .left,
+      .slab .right {
+        transition: fill 0.35s var(--ease);
+      }
+      .slab[data-state="pending"] .top {
+        fill: var(--pending-top);
+      }
+      .slab[data-state="pending"] .left {
+        fill: var(--pending-left);
+      }
+      .slab[data-state="pending"] .right {
+        fill: var(--pending-right);
+      }
+      .slab[data-state="active"] .top {
+        fill: var(--lemon);
+      }
+      .slab[data-state="active"] .left {
+        fill: var(--lemon-left);
+      }
+      .slab[data-state="active"] .right {
+        fill: var(--lemon-right);
+      }
+      .slab[data-state="done"] .top {
+        fill: var(--done-top);
+      }
+      .slab[data-state="done"] .left {
+        fill: var(--done-left);
+      }
+      .slab[data-state="done"] .right {
+        fill: var(--done-right);
+      }
+      .slab[data-state="error"] .top {
+        fill: var(--tangerine);
+      }
+      .slab[data-state="error"] .left {
+        fill: var(--tangerine-left);
+      }
+      .slab[data-state="error"] .right {
+        fill: var(--tangerine-right);
+      }
+      .slab[data-state="active"] {
+        animation: breathe 1.6s var(--ease) infinite;
+      }
+      @keyframes breathe {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-3px);
+        }
+      }
+      .slab .face-icon {
+        fill: none;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0;
+        transition: opacity 0.3s var(--ease);
+      }
+      .slab[data-state="active"] .face-icon {
+        stroke: #14120d;
+        opacity: 0.85;
+      }
+      .slab[data-state="done"] .face-icon {
+        stroke: var(--caption);
+        opacity: 0.9;
+      }
+      .slab[data-state="error"] .face-icon {
+        stroke: #fff;
+        opacity: 0.95;
+      }
+
+      .mark {
+        opacity: 0;
+        transform: translateY(8px);
+        transition:
+          opacity 0.5s var(--ease),
+          transform 0.6s var(--ease);
+      }
+      .mark.in {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .mark path {
+        fill: none;
+        stroke: var(--glyph);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .mark .dot {
+        fill: var(--glyph);
+      }
+
+      .wordmark {
+        display: grid;
+        justify-items: center;
+        gap: 4px;
+      }
+      .wordmark .name {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--fg);
+      }
+      .wordmark .verbs {
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--caption);
+      }
+
+      /* ---------------- status column ---------------- */
+      .status {
+        display: grid;
+        gap: 22px;
+        align-content: center;
+        min-width: 0;
+      }
+      .window.phone .status {
+        justify-items: center;
+        text-align: center;
+        gap: 14px;
+      }
+      .now {
+        display: grid;
+        gap: 6px;
+        min-height: 54px;
+      }
+      .now .line {
+        font-size: 17px;
+        color: var(--fg);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .window.phone .now .line {
+        justify-content: center;
+        font-size: 16px;
+      }
+      .now .hint {
+        font-size: 13px;
+        color: var(--caption);
+        min-height: 18px;
+      }
+
+      .spinner {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid var(--hairline);
+        border-top-color: var(--fg);
+        animation: spin 0.9s linear infinite;
+        flex: none;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      ol.phases {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 2px;
+      }
+      .window.phone ol.phases {
+        display: none;
+      }
+      ol.phases li {
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        color: var(--caption);
+        transition:
+          background 0.3s var(--ease),
+          color 0.3s var(--ease);
+      }
+      ol.phases li[data-state="active"] {
+        background: var(--panel);
+        color: var(--fg);
+      }
+      ol.phases li[data-state="done"] {
+        color: var(--body);
+      }
+      ol.phases li[data-state="error"] {
+        background: var(--panel);
+        color: var(--fg);
+      }
+      ol.phases svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        justify-self: center;
+      }
+      ol.phases .label {
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      ol.phases .label small {
+        display: block;
+        font-size: 12px;
+        color: var(--caption);
+        margin-top: 1px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      ol.phases .tick {
+        width: 18px;
+        height: 18px;
+        display: grid;
+        place-items: center;
+      }
+      ol.phases .tick svg {
+        width: 16px;
+        height: 16px;
+        stroke: var(--teal);
+        stroke-width: 2.2;
+      }
+      .chip {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(245, 197, 24, 0.22);
+        color: var(--fg);
+        white-space: nowrap;
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        min-height: 36px;
+      }
+      .window.phone .actions {
+        justify-content: center;
+      }
+      .btn {
+        font: inherit;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 0;
+        cursor: pointer;
+        color: var(--fg);
+        background: transparent;
+        transition:
+          background 0.2s var(--ease),
+          box-shadow 0.2s var(--ease),
+          transform 0.08s var(--ease);
+      }
+      .btn:hover {
+        background: var(--panel);
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn.primary {
+        background: var(--lemon);
+        color: #14120d;
+        box-shadow: 0 1px 2px rgba(20, 18, 13, 0.12);
+      }
+      .btn.primary:hover {
+        box-shadow: 0 4px 12px -4px rgba(20, 18, 13, 0.3);
+        background: var(--lemon);
+      }
+      .btn svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .btn[data-tip] {
+        position: relative;
+      }
+      .btn[data-tip]:hover::after {
+        content: attr(data-tip);
+        position: absolute;
+        bottom: calc(100% + 6px);
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: var(--fg);
+        color: var(--ground);
+        pointer-events: none;
+      }
+
+      .details {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        line-height: 1.55;
+        color: var(--caption);
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.35s var(--ease);
+      }
+      .details.open {
+        max-height: 140px;
+        overflow: auto;
+      }
+      .window.phone .details {
+        text-align: left;
+        width: 100%;
+      }
+
+      /* the app the loader hands off to */
+      .app {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-rows: 1fr auto;
+        padding: 56px 72px 32px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.5s var(--ease);
+      }
+      .window.phone .app {
+        padding: 40px 16px 20px;
+      }
+      .app.in {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .app .empty {
+        display: grid;
+        place-content: center;
+        text-align: center;
+        gap: 6px;
+      }
+      .app .empty h2 {
+        margin: 0;
+        font-weight: 400;
+        font-size: 22px;
+        color: var(--fg);
+        font-family: Georgia, "Young Serif", serif;
+      }
+      .app .empty p {
+        margin: 0;
+        color: var(--caption);
+        font-size: 14px;
+      }
+      .app .composer {
+        border-radius: 14px;
+        background: var(--ground);
+        box-shadow:
+          0 0 0 1px var(--hairline),
+          0 8px 24px -16px rgba(20, 18, 13, 0.3);
+        padding: 14px 16px;
+        color: var(--caption);
+        font-size: 14px;
+        max-width: 720px;
+        width: 100%;
+        justify-self: center;
+      }
+      .app .chip-row {
+        margin-top: 8px;
+        font-size: 13px;
+        color: var(--caption);
+        max-width: 720px;
+        width: 100%;
+        justify-self: center;
+        padding: 0 16px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .slab,
+        .mark,
+        .loader,
+        .app {
+          transition: none !important;
+        }
+        .slab[data-state="active"] {
+          animation: none;
+        }
+        .spinner {
+          animation-duration: 2.4s;
+        }
+      }
+
+      .notes {
+        width: min(1080px, 100%);
+        margin: 0 auto 40px;
+        font-size: 13px;
+        color: #41443b;
+        line-height: 1.6;
+      }
+      [data-theme="dark"] .notes {
+        color: #d2cdbd;
+      }
+      .notes summary {
+        cursor: pointer;
+        color: #666a5c;
+      }
+      .notes table {
+        border-collapse: collapse;
+        margin: 8px 0;
+      }
+      .notes td,
+      .notes th {
+        text-align: left;
+        padding: 4px 16px 4px 0;
+        vertical-align: top;
+      }
+      .notes code {
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="proto" role="toolbar" aria-label="Prototype controls">
+      <b>Prototype</b>
+      <label
+        >Scenario
+        <select id="scenario">
+          <option value="cold">Cold start</option>
+          <option value="warm">Warm start (already running)</option>
+          <option value="slow">Slow first start</option>
+          <option value="signedout">An agent is signed out</option>
+          <option value="failed">Host fails to start</option>
+        </select>
+      </label>
+      <span class="seg" aria-label="Theme">
+        <button data-theme-btn="light" aria-pressed="true">Light</button>
+        <button data-theme-btn="dark" aria-pressed="false">Dark</button>
+      </span>
+      <span class="seg" aria-label="Device">
+        <button data-device="desktop" aria-pressed="true">Desktop</button>
+        <button data-device="phone" aria-pressed="false">Phone</button>
+      </span>
+      <button id="replay">Replay</button>
+    </div>
+
+    <div class="stage">
+      <div class="window" id="window">
+        <div class="titlebar" aria-hidden="true"><i></i><i></i><i></i></div>
+
+        <section class="loader" id="loader" aria-label="Starting open-Factory">
+          <div class="stack-wrap">
+            <svg
+              class="stack"
+              id="stack"
+              viewBox="0 0 340 330"
+              role="img"
+              aria-label="open-Factory starting"
+            >
+              <!-- slabs and mark are drawn by script so the geometry stays in one place -->
+            </svg>
+            <div class="wordmark">
+              <div class="name">open-Factory</div>
+              <div class="verbs">Build · Run · Improve</div>
+            </div>
+          </div>
+
+          <div class="status">
+            <div class="now" role="status" aria-live="polite">
+              <div class="line" id="nowLine">
+                <span class="spinner"></span><span>Starting…</span>
+              </div>
+              <div class="hint" id="nowHint"></div>
+            </div>
+            <ol class="phases" id="phases"></ol>
+            <div class="actions" id="actions"></div>
+            <div class="details" id="details" aria-label="Startup log"></div>
+          </div>
+        </section>
+
+        <section class="app" id="app" aria-hidden="true">
+          <div class="empty">
+            <h2>Ask the agent something.</h2>
+            <p>The agent works with you in this conversation.</p>
+          </div>
+          <div>
+            <div class="composer">Message the agent, tag @files, or use /commands and /skills</div>
+            <div class="chip-row" id="folderChip">▣ flash-e2e-counter5 ⌄</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <details class="notes">
+      <summary>Design notes for the implementation</summary>
+      <p>
+        The stack is the boot. Each slab is one real phase the app already observes, built from the
+        bottom up; the loader never animates progress it cannot see. When every phase is done it
+        fades into the start chat. A start that is ready in under 400&nbsp;ms shows only the mark,
+        so a warm start never flashes a loader.
+      </p>
+      <table>
+        <tr>
+          <th>Slab</th>
+          <th>Shows</th>
+          <th>Done when</th>
+        </tr>
+        <tr>
+          <td>Host</td>
+          <td>Starting your host</td>
+          <td>
+            <code>startupBlocker</code> leaves <code>managed-daemon-starting</code> and a host is
+            online
+          </td>
+        </tr>
+        <tr>
+          <td>Agents</td>
+          <td>Finding your agents · “N signed in”</td>
+          <td>
+            The host provider snapshot settles. The count and names come from the host; nothing is
+            hardcoded. A signed-out provider is a quiet chip, never a blocker.
+          </td>
+        </tr>
+        <tr>
+          <td>Factory</td>
+          <td>Loading Factory</td>
+          <td>The plugin catalog has settled (the daemon accepts clients only after it has)</td>
+        </tr>
+        <tr>
+          <td>Workspace</td>
+          <td>Opening your last folder</td>
+          <td>
+            The remembered workspace selection has hydrated; the folder name is the chip the start
+            chat opens on
+          </td>
+        </tr>
+      </table>
+      <p>
+        Quiet by default: one line for the current step; the phase list on wide screens only; the
+        log under
+        <em>Details</em>. A phase that runs long says why after a few seconds. A failed phase turns
+        Tangerine and offers Retry (the one Lemon action), Copy logs and Details — the existing
+        error screen's actions, brought into the same place. The mark is reversed: an outline glyph
+        on the ground, no dark box.
+      </p>
+    </details>
+
+    <script>
+      /* ===================================================================
+         Geometry: isometric slabs. a = half width, b = half depth, t = thickness.
+         =================================================================== */
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const CX = 170;
+      const A = 120;
+      const B = 52;
+      const T = 18;
+      const GAP = 12;
+      const BASE_Y = 228; // top of the bottom slab
+      const STEP = T + GAP;
+
+      // Lucide-style icon paths (24×24), drawn as strokes.
+      const ICON = {
+        host: "M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01",
+        agents:
+          "M12 8V4H8M4 12a8 8 0 0 0 8 8M2 14h2M20 14h2M15 13v2M9 13v2M6 8h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z",
+        factory:
+          "M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2ZM17 18h1M12 18h1M7 18h1",
+        folder:
+          "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
+        check: "M20 6 9 17l-5-5",
+        retry: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5",
+        copy: "M8 8h12v12H8zM4 16V4h12",
+        list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+      };
+
+      const PHASES = [
+        {
+          id: "host",
+          icon: "host",
+          label: "Host",
+          doing: "Starting your host",
+          done: "Host ready · this Mac",
+        },
+        {
+          id: "agents",
+          icon: "agents",
+          label: "Agents",
+          doing: "Finding your agents",
+          done: "4 agents signed in",
+        },
+        {
+          id: "factory",
+          icon: "factory",
+          label: "Factory",
+          doing: "Loading Factory",
+          done: "Factory ready",
+        },
+        {
+          id: "workspace",
+          icon: "folder",
+          label: "Workspace",
+          doing: "Opening your last folder",
+          done: "flash-e2e-counter5",
+        },
+      ];
+
+      const LOG = {
+        host: ["daemon: listening on 127.0.0.1:6767", "daemon: relay paired · encrypted"],
+        agents: [
+          "providers: codex ready",
+          "providers: pi ready",
+          "providers: factory-goose ready",
+          "providers: claude ready",
+        ],
+        factory: ["plugins: software-factory ready", "plugins: linear offered (disabled)"],
+        workspace: ["workspace: restored flash-e2e-counter5"],
+      };
+
+      const SCENARIOS = {
+        cold: { durations: [1300, 1500, 900, 600] },
+        warm: { durations: [90, 90, 80, 70] },
+        slow: {
+          durations: [1200, 7600, 900, 600],
+          slowAt: 1,
+          slowHint: "The first start takes longer while each agent checks in.",
+        },
+        signedout: { durations: [1100, 1500, 900, 600], signedOut: true },
+        failed: { durations: [4200], failAt: 0 },
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const stack = $("stack");
+      let timers = [];
+      let slabEls = [];
+
+      function el(tag, attrs = {}, parent) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        if (parent) parent.appendChild(node);
+        return node;
+      }
+
+      function slabGroup(index, phase) {
+        const y = BASE_Y - index * STEP;
+        const g = el("g", { class: "slab", "data-state": "pending" });
+        const top = `${CX},${y} ${CX + A},${y + B} ${CX},${y + 2 * B} ${CX - A},${y + B}`;
+        const left = `${CX - A},${y + B} ${CX},${y + 2 * B} ${CX},${y + 2 * B + T} ${CX - A},${y + B + T}`;
+        const right = `${CX},${y + 2 * B} ${CX + A},${y + B} ${CX + A},${y + B + T} ${CX},${y + 2 * B + T}`;
+        el("polygon", { class: "left", points: left }, g);
+        el("polygon", { class: "right", points: right }, g);
+        el("polygon", { class: "top", points: top }, g);
+        // the phase icon lies flat on the top face (isometric projection of a 24px icon)
+        const icon = el(
+          "g",
+          {
+            transform: `translate(${CX} ${y + B}) matrix(0.866 0.5 -0.866 0.5 0 0) scale(1.15) translate(-12 -12)`,
+          },
+          g,
+        );
+        el("path", { class: "face-icon", d: ICON[phase.icon] }, icon);
+        return g;
+      }
+
+      function drawMark() {
+        const topY = BASE_Y - (PHASES.length - 1) * STEP;
+        const g = el(
+          "g",
+          { class: "mark", transform: `translate(${CX - 24} ${topY - 64}) scale(2)` },
+          stack,
+        );
+        el("path", { d: ICON.factory }, g);
+        return g;
+      }
+
+      function buildStack() {
+        stack.innerHTML = "";
+        // draw from the top down so lower slabs paint over nothing; order in DOM bottom→top for overlap
+        slabEls = PHASES.map((phase, i) => slabGroup(i, phase));
+        for (let i = slabEls.length - 1; i >= 0; i--) stack.appendChild(slabEls[i]);
+        // re-append so that upper slabs paint over lower ones
+        slabEls.forEach((g) => stack.appendChild(g));
+        return drawMark();
+      }
+
+      function buildList() {
+        const ol = $("phases");
+        ol.innerHTML = "";
+        for (const phase of PHASES) {
+          const li = document.createElement("li");
+          li.dataset.state = "pending";
+          li.dataset.phase = phase.id;
+          li.innerHTML = `
+            <svg viewBox="0 0 24 24"><path d="${ICON[phase.icon]}"/></svg>
+            <span class="label">${phase.label}<small>${phase.doing}</small></span>
+            <span class="tick"></span>`;
+          ol.appendChild(li);
+        }
+      }
+
+      function setPhase(index, state, detail) {
+        const phase = PHASES[index];
+        slabEls[index].setAttribute("data-state", state);
+        const li = document.querySelector(`li[data-phase="${phase.id}"]`);
+        li.dataset.state = state;
+        li.querySelector("small").textContent =
+          detail ?? (state === "done" ? phase.done : phase.doing);
+        const tick = li.querySelector(".tick");
+        if (state === "done")
+          tick.innerHTML = `<svg viewBox="0 0 24 24"><path d="${ICON.check}"/></svg>`;
+        else if (state === "active") tick.innerHTML = `<span class="spinner"></span>`;
+        else tick.innerHTML = "";
+      }
+
+      function setNow(text, { spinning = true, hint = "" } = {}) {
+        $("nowLine").innerHTML =
+          `${spinning ? '<span class="spinner"></span>' : ""}<span>${text}</span>`;
+        $("nowHint").textContent = hint;
+      }
+
+      function appendLog(lines) {
+        const d = $("details");
+        for (const line of lines) {
+          const row = document.createElement("div");
+          row.textContent = line;
+          d.appendChild(row);
+        }
+        d.scrollTop = d.scrollHeight;
+      }
+
+      function setActions(kind) {
+        const a = $("actions");
+        if (kind === "error") {
+          a.innerHTML = `
+            <button class="btn primary" id="retry"><svg viewBox="0 0 24 24"><path d="${ICON.retry}"/></svg>Retry</button>
+            <button class="btn" data-tip="Copies the host log for a report"><svg viewBox="0 0 24 24"><path d="${ICON.copy}"/></svg>Copy logs</button>
+            <button class="btn" id="toggleDetails" data-tip="Show what the host printed"><svg viewBox="0 0 24 24"><path d="${ICON.list}"/></svg>Details</button>`;
+          $("retry").onclick = () => run("cold");
+        } else {
+          a.innerHTML = `<button class="btn" id="toggleDetails" data-tip="Show what is happening"><svg viewBox="0 0 24 24"><path d="${ICON.list}"/></svg>Details</button>`;
+        }
+        $("toggleDetails").onclick = () => $("details").classList.toggle("open");
+      }
+
+      function later(fn, ms) {
+        timers.push(setTimeout(fn, ms));
+      }
+
+      function run(name) {
+        timers.forEach(clearTimeout);
+        timers = [];
+        const sc = SCENARIOS[name];
+        const loader = $("loader");
+        const app = $("app");
+        loader.classList.remove("leaving");
+        loader.style.display = "";
+        app.classList.remove("in");
+        $("details").innerHTML = "";
+        $("details").classList.remove("open");
+        const mark = buildStack();
+        buildList();
+        setActions("normal");
+        setNow("Starting…");
+
+        const total = sc.durations.reduce((x, y) => x + y, 0);
+        const warm = total < 400;
+        if (warm) {
+          // Ready almost at once: show only the mark, then the app. No loader flash.
+          $("phases").style.visibility = "hidden";
+          $("actions").style.visibility = "hidden";
+          setNow("", { spinning: false });
+          later(() => mark.classList.add("in"), 20);
+          later(() => leave(), 380);
+          return;
+        }
+        $("phases").style.visibility = "";
+        $("actions").style.visibility = "";
+
+        let t = 60;
+        PHASES.forEach((phase, i) => {
+          const duration = sc.durations[i];
+          if (duration === undefined) return;
+          later(() => {
+            slabEls[i].classList.add("in");
+            setPhase(i, "active");
+            setNow(`${phase.doing}…`);
+            appendLog([`${phase.id}: starting`]);
+          }, t);
+          if (sc.slowAt === i) {
+            later(() => setNow(`${phase.doing}…`, { hint: sc.slowHint }), t + 4500);
+          }
+          if (sc.failAt === i) {
+            later(() => {
+              setPhase(i, "error", "Didn't start");
+              setNow("The host didn't start.", {
+                spinning: false,
+                hint: "Port 6767 is in use by another program. Retry, or copy the logs for a report.",
+              });
+              appendLog(["daemon: EADDRINUSE 127.0.0.1:6767", "daemon: exited with code 1"]);
+              setActions("error");
+            }, t + duration);
+            t = Infinity;
+            return;
+          }
+          t += duration;
+          later(() => {
+            let detail;
+            if (phase.id === "agents" && sc.signedOut) detail = "3 signed in";
+            setPhase(i, "done", detail);
+            if (phase.id === "agents" && sc.signedOut) {
+              const li = document.querySelector('li[data-phase="agents"] .tick');
+              li.innerHTML = `<span class="chip" title="Sign in from Settings → Providers. Nothing waits on it.">1 signed out</span>`;
+            }
+            appendLog(LOG[phase.id] ?? []);
+          }, t);
+        });
+        if (Number.isFinite(t)) {
+          later(() => {
+            mark.classList.add("in");
+            setNow("Ready", { spinning: false });
+          }, t + 120);
+          later(() => leave(), t + 900);
+        }
+      }
+
+      function leave() {
+        $("loader").classList.add("leaving");
+        later(() => {
+          $("loader").style.display = "none";
+          $("app").classList.add("in");
+        }, 480);
+      }
+
+      // ---------------- prototype controls ----------------
+      $("scenario").onchange = (e) => run(e.target.value);
+      $("replay").onclick = () => run($("scenario").value);
+      document.querySelectorAll("[data-theme-btn]").forEach((b) =>
+        b.addEventListener("click", () => {
+          document.documentElement.dataset.theme = b.dataset.themeBtn;
+          document
+            .querySelectorAll("[data-theme-btn]")
+            .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        }),
+      );
+      document.querySelectorAll("[data-device]").forEach((b) =>
+        b.addEventListener("click", () => {
+          $("window").classList.toggle("phone", b.dataset.device === "phone");
+          document
+            .querySelectorAll("[data-device]")
+            .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          run($("scenario").value);
+        }),
+      );
+      run("cold");
+    </script>
+  </body>
+</html>

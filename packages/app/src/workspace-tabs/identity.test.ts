@@ -1,0 +1,223 @@
+import { describe, expect, it, test } from "vitest";
+import {
+  buildDeterministicWorkspaceTabId,
+  normalizeWorkspaceTabTarget,
+  workspaceTabTargetsEqual,
+} from "./identity";
+
+describe("provider subagent tab identity", () => {
+  test("normalizes and compares the parent and provider child as one tab identity", () => {
+    const target = normalizeWorkspaceTabTarget({
+      kind: "provider_subagent",
+      parentAgentId: " parent-a ",
+      subagentId: " child-a ",
+    });
+
+    expect(target).toEqual({
+      kind: "provider_subagent",
+      parentAgentId: "parent-a",
+      subagentId: "child-a",
+    });
+    expect(
+      target &&
+        workspaceTabTargetsEqual(target, {
+          kind: "provider_subagent",
+          parentAgentId: "parent-a",
+          subagentId: "child-a",
+        }),
+    ).toBe(true);
+  });
+
+  test("does not collide when parent and child ids contain separators", () => {
+    const first = buildDeterministicWorkspaceTabId({
+      kind: "provider_subagent",
+      parentAgentId: "a_b",
+      subagentId: "c",
+    });
+    const second = buildDeterministicWorkspaceTabId({
+      kind: "provider_subagent",
+      parentAgentId: "a",
+      subagentId: "b_c",
+    });
+
+    expect(first).not.toBe(second);
+  });
+});
+
+describe("working diff tab identity", () => {
+  const target = {
+    kind: "working_diff" as const,
+    focusPath: "src/example.ts",
+    focusRequestId: 1,
+  };
+
+  it("normalizes file focus navigation", () => {
+    expect(
+      normalizeWorkspaceTabTarget({
+        ...target,
+        focusPath: " src\\example.ts ",
+      }),
+    ).toEqual(target);
+  });
+
+  it("treats focus as navigation state rather than tab identity", () => {
+    expect(workspaceTabTargetsEqual(target, target)).toBe(true);
+    expect(workspaceTabTargetsEqual(target, { ...target, focusPath: "src/other.ts" })).toBe(false);
+    expect(workspaceTabTargetsEqual(target, { ...target, focusRequestId: 2 })).toBe(false);
+    const workingDiffId = buildDeterministicWorkspaceTabId(target);
+    const otherFocusId = buildDeterministicWorkspaceTabId({
+      ...target,
+      focusPath: "src/other.ts",
+    });
+    const fileId = buildDeterministicWorkspaceTabId({
+      kind: "file",
+      path: target.focusPath,
+    });
+
+    expect(workingDiffId).toBe("working_diff");
+    expect(workingDiffId).toBe(otherFocusId);
+    expect(workingDiffId).not.toBe(fileId);
+  });
+});
+
+describe("workspace utility panel identity", () => {
+  it.each(["files", "pull_request"] as const)(
+    "normalizes and deterministically keys %s",
+    (kind) => {
+      const target = { kind };
+
+      expect(normalizeWorkspaceTabTarget(target)).toEqual(target);
+      expect(buildDeterministicWorkspaceTabId(target)).toBe(kind);
+      expect(workspaceTabTargetsEqual(target, target)).toBe(true);
+    },
+  );
+});
+
+describe("commit diff tab identity", () => {
+  it("keys a commit diff tab by its sha", () => {
+    expect(buildDeterministicWorkspaceTabId({ kind: "commit_diff", sha: "abc123" })).toBe(
+      "commit_diff_abc123",
+    );
+  });
+
+  it("does not collide a commit diff tab id with a file tab id", () => {
+    const diffId = buildDeterministicWorkspaceTabId({ kind: "commit_diff", sha: "abc123" });
+    const fileId = buildDeterministicWorkspaceTabId({
+      kind: "file",
+      path: "abc123",
+    });
+    expect(diffId).not.toBe(fileId);
+  });
+
+  it("treats two commit diff targets with the same sha as equal", () => {
+    expect(
+      workspaceTabTargetsEqual(
+        { kind: "commit_diff", sha: "abc123" },
+        { kind: "commit_diff", sha: "abc123" },
+      ),
+    ).toBe(true);
+  });
+
+  it("treats commit diff targets with different shas as unequal", () => {
+    expect(
+      workspaceTabTargetsEqual(
+        { kind: "commit_diff", sha: "abc123" },
+        { kind: "commit_diff", sha: "def456" },
+      ),
+    ).toBe(false);
+  });
+
+  it("normalizes a commit diff target", () => {
+    expect(
+      normalizeWorkspaceTabTarget({
+        kind: "commit_diff",
+        sha: "abc123",
+      }),
+    ).toEqual({ kind: "commit_diff", sha: "abc123" });
+  });
+
+  it("rejects a commit diff target with a blank sha", () => {
+    expect(
+      normalizeWorkspaceTabTarget({
+        kind: "commit_diff",
+        sha: "   ",
+      }),
+    ).toBeNull();
+  });
+});
+
+describe("plugin panel tab identity", () => {
+  it("retains JSON panel context and distinguishes exact resources independently of object key order", () => {
+    const target = {
+      kind: "plugin" as const,
+      pluginId: "software-factory",
+      panelId: "factory-floor",
+      context: "workspace" as const,
+      panelContext: { factoryId: "factory_a", cwd: "/project" },
+    };
+    const reordered = { ...target, panelContext: { cwd: "/project", factoryId: "factory_a" } };
+    const otherRun = {
+      ...target,
+      panelContext: { ...target.panelContext, factoryId: "factory_b" },
+    };
+    expect(normalizeWorkspaceTabTarget(target)).toEqual(target);
+    expect(workspaceTabTargetsEqual(target, reordered)).toBe(true);
+    expect(buildDeterministicWorkspaceTabId(target)).toBe(
+      buildDeterministicWorkspaceTabId(reordered),
+    );
+    expect(workspaceTabTargetsEqual(target, otherRun)).toBe(false);
+    expect(buildDeterministicWorkspaceTabId(target)).not.toBe(
+      buildDeterministicWorkspaceTabId(otherRun),
+    );
+    expect(workspaceTabTargetsEqual(target, { ...target, panelContext: undefined })).toBe(false);
+  });
+
+  it("rejects invalid panel context instead of restoring an unscoped panel", () => {
+    expect(
+      normalizeWorkspaceTabTarget({
+        kind: "plugin",
+        pluginId: "software-factory",
+        panelId: "factory-floor",
+        context: "workspace",
+        panelContext: { cost: Number.NaN },
+      }),
+    ).toBeNull();
+  });
+
+  it("normalizes exact workspace and agent context", () => {
+    expect(
+      normalizeWorkspaceTabTarget({
+        kind: "plugin",
+        pluginId: " review ",
+        panelId: " details ",
+        context: "agent",
+        agentId: " agent-1 ",
+      }),
+    ).toEqual({
+      kind: "plugin",
+      pluginId: "review",
+      panelId: "details",
+      context: "agent",
+      agentId: "agent-1",
+    });
+  });
+
+  it("gives workspace and agent instances distinct stable ids", () => {
+    const workspace = buildDeterministicWorkspaceTabId({
+      kind: "plugin",
+      pluginId: "review",
+      panelId: "details",
+      context: "workspace",
+    });
+    const agent = buildDeterministicWorkspaceTabId({
+      kind: "plugin",
+      pluginId: "review",
+      panelId: "details",
+      context: "agent",
+      agentId: "agent-1",
+    });
+
+    expect(workspace).toBe("plugin_workspace_6_review_7_details");
+    expect(agent).toBe("plugin_agent_6_review_7_details_7_agent-1");
+  });
+});

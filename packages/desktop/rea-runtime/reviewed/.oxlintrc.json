@@ -1,0 +1,17 @@
+// Preserve exact independently reviewed hashes. Only existing legacy rule failures
+// on these four pinned files are exempt; new modules and future files inherit root rules.
+{
+  "extends": ["../../../../.oxlintrc.json"],
+  "overrides": [
+    {
+      "files": ["semantic-signal-cap.mjs"],
+      "rules": { "complexity": "off", "no-nested-ternary": "off" }
+    },
+    { "files": ["native-boundary.mjs"], "rules": { "complexity": "off" } },
+    {
+      "files": ["worker-authority.mjs"],
+      "rules": { "complexity": "off", "no-nested-ternary": "off", "no-shadow": "off" }
+    },
+    { "files": ["binding.mjs"], "rules": { "promise/always-return": "off" } }
+  ]
+}

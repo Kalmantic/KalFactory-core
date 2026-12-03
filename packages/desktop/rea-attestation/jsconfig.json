@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "skipLibCheck": true,
+    "maxNodeModuleJsDepth": 0
+  },
+  "files": [
+    "entitlements.mjs",
+    "signatures.mjs",
+    "expectations.mjs",
+    "binding-core.mjs",
+    "binding.mjs",
+    "expectations.test.mjs",
+    "binding-core.test.mjs"
+  ]
+}

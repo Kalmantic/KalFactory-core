@@ -1,0 +1,10 @@
+context platform=android timeout=90000 retries=0
+env APP_ID=sh.openkals
+env EVIDENCE_DIR=batch0-android-native-evidence
+
+open "${APP_ID}"
+wait "label=\"Theme: Dark\"" 30000
+wait "label=\"Size\" value=\"21\"" 10000
+screenshot "${EVIDENCE_DIR}/screenshots/renderer-restart-dark-high-text.png"
+close
+

@@ -1,0 +1,133 @@
+name: Batch 0 Android native evidence
+
+on:
+  workflow_dispatch:
+    inputs:
+      host_sha:
+        description: "Exact 40-character host commit SHA to verify"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: batch0-android-native-evidence-${{ inputs.host_sha }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  NODE_OPTIONS: --max-old-space-size=3072
+  ONNXRUNTIME_NODE_INSTALL: skip
+  EXPECTED_HOST_SHA: ${{ inputs.host_sha }}
+
+jobs:
+  android-native-evidence:
+    name: Android native evidence (${{ inputs.host_sha }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Require a full source SHA before checkout
+        id: validate_source
+        env:
+          EXPECTED_HOST_SHA: ${{ inputs.host_sha }}
+          BATCH0_ANDROID_EVIDENCE_DIR: ${{ runner.temp }}/batch0-android-native-evidence
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_HOST_SHA" =~ ^[0-9a-f]{40}$ ]]
+          mkdir -p "$BATCH0_ANDROID_EVIDENCE_DIR"
+          printf '{"schemaVersion":1,"sourceSha":"%s","published":false,"status":"failed","phase":"pre-checkout"}\n' \
+            "$EXPECTED_HOST_SHA" > "$BATCH0_ANDROID_EVIDENCE_DIR/manifest.json"
+          (
+            cd "$BATCH0_ANDROID_EVIDENCE_DIR"
+            sha256sum manifest.json > manifest.sha256
+            cp manifest.sha256 SHA256SUMS
+          )
+          printf 'valid=true\n' >> "$GITHUB_OUTPUT"
+
+      - name: Check out the exact requested source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ inputs.host_sha }}
+
+      - name: Require an exact detached source SHA
+        env:
+          EXPECTED_HOST_SHA: ${{ inputs.host_sha }}
+          BATCH0_ANDROID_EVIDENCE_DIR: ${{ runner.temp }}/batch0-android-native-evidence
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_HOST_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HOST_SHA"
+          ! git symbolic-ref -q HEAD
+          mkdir -p "$BATCH0_ANDROID_EVIDENCE_DIR/source"
+          git rev-parse HEAD | tee "$BATCH0_ANDROID_EVIDENCE_DIR/source/host-sha.txt"
+          git status --short | tee "$BATCH0_ANDROID_EVIDENCE_DIR/source/checkout-status.txt"
+          test -z "$(git status --porcelain)"
+
+      - name: Set up Node 22.20
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22.20.0"
+          cache: npm
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install locked dependencies and Agent Device
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm install --global agent-device@0.21.16
+          test "$(agent-device --version)" = "0.21.16"
+
+      - name: Build and verify the standalone official APK on Pixel 7
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          BATCH0_ANDROID_EVIDENCE_DIR: ${{ runner.temp }}/batch0-android-native-evidence
+          BATCH0_ANDROID_STATE_DIR: ${{ runner.temp }}/batch0-android-native-state
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_7
+          target: default
+          cores: 2
+          ram-size: 2048M
+          heap-size: 512M
+          disk-size: 8192M
+          disable-animations: true
+          emulator-options: >-
+            -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+            -camera-back emulated -camera-front none
+          script: ./scripts/test-batch0-android-native-evidence.sh
+
+      - name: Ensure failed runs retain a checksummed manifest
+        if: always() && steps.validate_source.outputs.valid == 'true'
+        env:
+          BATCH0_ANDROID_EVIDENCE_DIR: ${{ runner.temp }}/batch0-android-native-evidence
+        run: |
+          set -euo pipefail
+          mkdir -p "$BATCH0_ANDROID_EVIDENCE_DIR/source"
+          test -f "$BATCH0_ANDROID_EVIDENCE_DIR/assertions.ndjson" || : > "$BATCH0_ANDROID_EVIDENCE_DIR/assertions.ndjson"
+          if [[ ! -f "$BATCH0_ANDROID_EVIDENCE_DIR/manifest.json" ]]; then
+            node scripts/batch0-android-native-evidence.mjs finalize \
+              --evidence-dir "$BATCH0_ANDROID_EVIDENCE_DIR" \
+              --source-sha "$EXPECTED_HOST_SHA" \
+              --status failed
+          fi
+
+      - name: Upload immutable evidence bundle
+        if: always() && steps.validate_source.outputs.valid == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: batch0-android-native-evidence-${{ inputs.host_sha }}
+          path: ${{ runner.temp }}/batch0-android-native-evidence
+          if-no-files-found: error
+          retention-days: 30
