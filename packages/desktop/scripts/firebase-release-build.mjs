@@ -68,6 +68,7 @@ export function parseReleaseBuildArgs(argv, environment = process.env) {
   resolveDistribution(environment);
   const result = {
     execute: false,
+    localOnly: false,
     deferSmoke: false,
     allowFollowUpSource: false,
     channel: "stable",
@@ -86,6 +87,10 @@ export function parseReleaseBuildArgs(argv, environment = process.env) {
     const flag = argv[index];
     if (seen.has(flag)) throw new Error(`Duplicate argument: ${flag}`);
     seen.add(flag);
+    if (flag === "--local-only") {
+      result.localOnly = true;
+      continue;
+    }
     if (flag === "--execute") {
       result.execute = true;
       continue;
@@ -109,7 +114,7 @@ export function parseReleaseBuildArgs(argv, environment = process.env) {
   }
   if (!path.isAbsolute(result.pluginRoot)) throw new Error("--plugin-source must be absolute");
   if (!["stable", "beta"].includes(result.channel)) throw new Error("Invalid release channel");
-  if (!result.notaryProfile) {
+  if (!result.notaryProfile && !result.localOnly) {
     throw new Error("Set APPLE_KEYCHAIN_PROFILE or pass --notary-profile (profile name only)");
   }
   return {
@@ -142,6 +147,30 @@ export function createReleaseBuildSteps(input) {
       ],
     },
   ];
+  if (input.localOnly) {
+    steps[0].args.push(
+      "-c.mac.identity=-",
+      "-c.mac.timestamp=none",
+      "-c.mac.notarize=false",
+      "-c.dmg.sign=false",
+    );
+    steps.push({
+      id: "verify-local-app",
+      command: "codesign",
+      args: [
+        "--verify",
+        "--deep",
+        "--strict",
+        path.join(input.outputDir, "mac-arm64", "open-Factory.app"),
+      ],
+    });
+    steps.push({
+      id: "verify-local-dmg",
+      command: "hdiutil",
+      args: ["verify", path.join(input.outputDir, `Software-Factory-${input.version}-arm64.dmg`)],
+    });
+    return steps;
+  }
   for (const arch of FIREBASE_RELEASE_ARCHES) {
     const dmg = path.join(input.outputDir, `Software-Factory-${input.version}-${arch}.dmg`);
     steps.push(
@@ -169,7 +198,7 @@ export function createReleaseBuildSteps(input) {
       args: [
         path.join(repoRoot, "packages/desktop/e2e/packaged-app-smoke.js"),
         "--app",
-        path.join(input.outputDir, appDirectory, "Software Factory.app"),
+        path.join(input.outputDir, appDirectory, "open-Factory.app"),
       ],
     });
     steps.push({
@@ -192,7 +221,14 @@ export function createReleaseBuildSteps(input) {
   return steps;
 }
 
-export async function inspectCandidateBuild({ outputDir, version, channel, sources, completed }) {
+export async function inspectCandidateBuild({
+  outputDir,
+  version,
+  channel,
+  sources,
+  completed,
+  localOnly = false,
+}) {
   const filename = `Software-Factory-${version}-arm64.dmg`;
   const dmgPath = path.join(outputDir, filename);
   const metadata = await lstat(dmgPath);
@@ -201,6 +237,8 @@ export async function inspectCandidateBuild({ outputDir, version, channel, sourc
   for await (const chunk of createReadStream(dmgPath)) hash.update(chunk);
   return {
     kind: "candidate-only",
+    notarizationPending: localOnly,
+    signature: localOnly ? "ad-hoc-local-testing" : "developer-id",
     version,
     buildStamp: process.env.OPENKALS_BUILD_STAMP?.trim() || null,
     channel,
@@ -341,6 +379,7 @@ async function main() {
     ...process.env,
     OPENKALS_DISTRIBUTION: candidateDistribution(process.env),
     APPLE_KEYCHAIN_PROFILE: options.notaryProfile,
+    ...(options.localOnly ? { CSC_IDENTITY_AUTO_DISCOVERY: "false" } : {}),
     OPENKALS_FACTORY_PLUGIN_SOURCE: options.pluginRoot,
     OPENKALS_DESKTOP_SMOKE: "0",
     OPENKALS_DESKTOP_SMOKE_ARTIFACT_DIR: path.join(options.outputDir, "smoke-evidence"),
@@ -420,6 +459,7 @@ async function main() {
           outputDir: options.outputDir,
           version: input.version,
           channel: input.channel,
+          localOnly: options.localOnly,
           sources: candidateSources,
           completed,
         });

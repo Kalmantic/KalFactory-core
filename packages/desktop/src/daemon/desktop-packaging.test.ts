@@ -23,7 +23,7 @@ function writeExecutable(filePath: string, contents: string): void {
 
 function createFakeMacBundle(options: {
   includeHelper: boolean;
-  helperProductName?: "open-Factory" | "openKals" | "openKal";
+  helperProductName?: "Software Factory" | "open-Factory" | "openKals" | "openKal";
 }): {
   root: string;
   shimPath: string;
@@ -216,6 +216,22 @@ describe("desktop packaging", () => {
       expect(result.stdout).toContain("node-script");
       expect(result.stdout).toContain("@openkals/cli/dist/index.js");
       expect(result.stdout).toContain("--version");
+      expect(result.stdout).not.toContain("main-executable");
+    } finally {
+      rmSync(bundle.root, { recursive: true, force: true });
+    }
+  });
+
+  it("launches the renamed Helper while retaining the legacy main executable", () => {
+    if (process.platform === "win32") return;
+    const bundle = createFakeMacBundle({
+      includeHelper: true,
+      helperProductName: "Software Factory",
+    });
+    try {
+      const result = spawnSync(bundle.shimPath, ["--version"], { encoding: "utf8" });
+      expect(result.status).toBe(0);
+      expect(result.stdout).toContain(`helper env=1/production cli=${bundle.shimPath}`);
       expect(result.stdout).not.toContain("main-executable");
     } finally {
       rmSync(bundle.root, { recursive: true, force: true });

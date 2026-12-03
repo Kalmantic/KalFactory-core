@@ -725,7 +725,7 @@ function runReaCandidateBuild(recipe, construction = {}) {
           gate(buildClock);
           assert(context.electronPlatformName === "darwin" && context.arch === 3);
           const app = modules.resolveApp(context);
-          assert(app === path.join(output, "mac-arm64/Software Factory.app"));
+          assert(app === path.join(output, "mac-arm64/open-Factory.app"));
           canonical(app);
           assert(resourcesDir === path.join(app, "Contents/Resources") && !records.has(app));
           const record = { state: "staging", descriptor: null, seal: null };

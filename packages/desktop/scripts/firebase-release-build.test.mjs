@@ -89,7 +89,7 @@ describe("macOS Firebase release preparation", () => {
       "packaged-smoke-native-architecture",
       "prepare-verified-artifacts",
     ]);
-    expect(steps.at(-2).args.at(-1)).toBe("/tmp/new-release/mac-arm64/Software Factory.app");
+    expect(steps.at(-2).args.at(-1)).toBe("/tmp/new-release/mac-arm64/open-Factory.app");
     expect(() => createReleaseBuildSteps({ ...input, arch: "x64" })).toThrow("arm64 macOS host");
     expect(() => createReleaseBuildSteps({ ...input, platform: "linux" })).toThrow("macOS host");
   });
@@ -379,5 +379,21 @@ describe("local candidate distribution", () => {
     expect(
       releaseBuildEnvironment({ OPENKALS_DISTRIBUTION: "self-hosted" }).OPENKALS_DISTRIBUTION,
     ).toBe("self-hosted");
+  });
+});
+
+describe("credential-independent local candidate", () => {
+  it("requires explicit opt-in and never submits or publishes", () => {
+    expect(parseReleaseBuildArgs(["--local-only", "--out", "/tmp/local"], {})).toMatchObject({
+      localOnly: true,
+      execute: false,
+    });
+    const steps = createReleaseBuildSteps({ ...input, localOnly: true });
+    expect(steps.map((step) => step.id)).toEqual(["build", "verify-local-app", "verify-local-dmg"]);
+    expect(steps[0].args).toContain("-c.mac.identity=-");
+    expect(steps[0].args).toContain("-c.mac.timestamp=none");
+    expect(steps[0].args).toContain("-c.mac.notarize=false");
+    expect(steps[0].args).toContain("never");
+    expect(steps.some((step) => step.command === "xcrun")).toBe(false);
   });
 });

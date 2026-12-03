@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   existsSync: vi.fn(),
   app: {
     isPackaged: true,
+    getName: vi.fn(() => "Software Factory"),
   },
 }));
 
@@ -51,6 +52,7 @@ function setProcessRuntime(input: {
 describe("runtime-paths", () => {
   beforeEach(() => {
     mocks.app.isPackaged = true;
+    mocks.app.getName.mockReturnValue("Software Factory");
     mocks.existsSync.mockReturnValue(true);
     setProcessRuntime({
       platform: "darwin",
@@ -70,7 +72,13 @@ describe("runtime-paths", () => {
 
   it("uses the macOS Helper executable for packaged daemon node launches", () => {
     expect(resolveNodeExecPath()).toBe(
-      "/Applications/Software Factory.app/Contents/Frameworks/open-Factory Helper.app/Contents/MacOS/open-Factory Helper",
+      "/Applications/Software Factory.app/Contents/Frameworks/Software Factory Helper.app/Contents/MacOS/Software Factory Helper",
+    );
+  });
+  it("can still find a legacy Helper when its main executable name is retained", () => {
+    mocks.existsSync.mockImplementation((file) => String(file).includes("open-Factory Helper.app"));
+    expect(resolveNodeExecPath()).toContain(
+      "Frameworks/open-Factory Helper.app/Contents/MacOS/open-Factory Helper",
     );
   });
 });

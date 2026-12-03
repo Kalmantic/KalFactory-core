@@ -21,6 +21,15 @@ The script builds a self-hosted candidate, stages Factory, Bottleneck Inspector,
 Linear, OpenWiki and REA, signs with hardened runtime, submits to Apple, staples
 and records a receipt. It uses no GitHub CI and publishes no packages or channels.
 
+## Local-only testing
+
+When signing credentials are unavailable, use `--local-only --execute` with a
+fresh output directory. Source cleanliness/push checks and arm64 constraints
+still apply. This creates an ad-hoc-signed test app and verifies its DMG image;
+it performs no Apple submission and grants no Gatekeeper/notarization claim.
+The receipt marks notarization pending. Use the normal command for a notarized
+candidate when the Keychain is available.
+
 ## Signing on this Mac
 
 Use an existing Developer ID Application certificate/private-key identity and

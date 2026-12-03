@@ -80,18 +80,19 @@ export function resolveNodeExecPath(): string {
     const markerIndex = process.execPath.indexOf(marker);
     if (markerIndex !== -1) {
       const bundleRoot = process.execPath.substring(0, markerIndex + ".app".length);
-      const name = path.basename(process.execPath);
-      const helperPath = path.posix.join(
-        bundleRoot,
-        "Contents",
-        "Frameworks",
-        `${name} Helper.app`,
-        "Contents",
-        "MacOS",
-        `${name} Helper`,
-      );
-      if (existsSync(helperPath)) {
-        return helperPath;
+      // Helpers follow productName, while the main binary can retain a legacy executableName.
+      const names = [app.getName(), path.basename(process.execPath)];
+      for (const name of new Set(names)) {
+        const helperPath = path.posix.join(
+          bundleRoot,
+          "Contents",
+          "Frameworks",
+          `${name} Helper.app`,
+          "Contents",
+          "MacOS",
+          `${name} Helper`,
+        );
+        if (existsSync(helperPath)) return helperPath;
       }
     }
   }

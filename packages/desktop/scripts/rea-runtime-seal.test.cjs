@@ -69,7 +69,7 @@ async function fixture() {
   const nested = nesting.fixture();
   const parent = path.join(f.scratch, "candidate");
   fs.mkdirSync(parent);
-  const app = path.join(parent, "Software Factory.app");
+  const app = path.join(parent, "open-Factory.app");
   fs.renameSync(nested.root, app);
   fs.rmSync(path.join(app, "Contents/Resources/rea"), { recursive: true });
   const helper = path.join(

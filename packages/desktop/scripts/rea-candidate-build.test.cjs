@@ -155,7 +155,7 @@ function setup(t, change = () => {}) {
       events.push("builder");
       assert.equal(config.directories.output, output);
       assert.equal(config.mac.notarize, true);
-      app = path.join(output, "mac-arm64/Software Factory.app");
+      app = path.join(output, "mac-arm64/open-Factory.app");
       fs.mkdirSync(path.join(app, "Contents/Resources"), { recursive: true });
       const context = { app, arch: 3, electronPlatformName: "darwin" };
       await config.afterPack(context);
@@ -384,8 +384,7 @@ test("replaced child directory identity refuses even when all file bytes match",
   fs.readdirSync = function observedRead(directory, ...args) {
     if (
       !changed &&
-      directory ===
-        path.join(f.output, "mac-arm64/Software Factory.app/Contents/Resources/rea/base")
+      directory === path.join(f.output, "mac-arm64/open-Factory.app/Contents/Resources/rea/base")
     ) {
       changed = true;
       const saved = path.join(f.output, ".rea-candidate-work/saved-base");

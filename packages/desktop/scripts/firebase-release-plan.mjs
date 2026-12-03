@@ -396,7 +396,7 @@ async function inspectZip(filePath, version, arch) {
   const temp = await mkdtemp(path.join(os.tmpdir(), "openfactory-release-zip-"));
   try {
     await run("ditto", ["-x", "-k", filePath, temp]);
-    const appPath = path.join(temp, "Software Factory.app");
+    const appPath = path.join(temp, "open-Factory.app");
     await access(appPath);
     return await inspectAppBundle(appPath, version, arch);
   } finally {
@@ -426,11 +426,7 @@ async function inspectDmg(filePath, version, arch) {
     await mkdir(mountPoint);
     await run("hdiutil", ["attach", "-readonly", "-nobrowse", "-mountpoint", mountPoint, filePath]);
     mounted = true;
-    const app = await inspectAppBundle(
-      path.join(mountPoint, "Software Factory.app"),
-      version,
-      arch,
-    );
+    const app = await inspectAppBundle(path.join(mountPoint, "open-Factory.app"), version, arch);
     errors.push(...app.errors);
     result = { ...app, ok: errors.length === 0, errors };
   } catch (error) {

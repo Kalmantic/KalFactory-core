@@ -13,6 +13,7 @@
 #   --notary-profile <name>  keychain profile holding the notarization credential
 #                             (default: openfactory-notary, or $APPLE_KEYCHAIN_PROFILE)
 #   --aida-source <path>     pinned AIDA Score checkout to bundle (default: sibling AIdaScore)
+#   --local-only            ad-hoc test DMG; no Keychain or notarization required
 #   --profiler-source <path> pinned Profiler checkout to bundle (default: sibling ProfilerPlugin)
 #
 # What it does:
@@ -39,6 +40,7 @@ AIDA_SOURCE="${OPENKALS_AIDASCORE_SOURCE:-$PARENT_DIR/Software-Factory-Inspector
 PROFILER_SOURCE="${OPENKALS_PROFILER_SOURCE:-$PARENT_DIR/Software-Factory-Inspector}"
 PLUGIN_SOURCE="${OPENKALS_FACTORY_PLUGIN_SOURCE:-$PARENT_DIR/Software-Factory-Plugins}"
 EXECUTE=0
+LOCAL_ONLY=0
 
 usage() {
   sed -n '3,30p' "$0" | sed 's/^# \{1\} \?//'
@@ -52,6 +54,7 @@ while [ $# -gt 0 ]; do
     --aida-source) AIDA_SOURCE="$2"; shift 2 ;;
     --profiler-source) PROFILER_SOURCE="$2"; shift 2 ;;
     --execute) EXECUTE=1; shift ;;
+    --local-only) LOCAL_ONLY=1; shift ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -121,6 +124,7 @@ AIDA_DIST_HASH="$(hash_tree "$AIDA_SOURCE/dist")"
 AIDA_DIST_FILES="$(find "$AIDA_SOURCE/dist" -type f | wc -l | tr -d ' ')"
 printf '  %-26s %s files, sha256 %s\n' "AIDA Score dist" "$AIDA_DIST_FILES" "${AIDA_DIST_HASH:0:16}…"
 
+if [ "$LOCAL_ONLY" -eq 0 ]; then
 say "Notarization credential"
 if ! xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1; then
   fail "no usable notarization credential for profile '$NOTARY_PROFILE'. Either it is missing:
@@ -129,6 +133,10 @@ or the login keychain is locked, which reads exactly like missing (the 2.6.11 in
 unlock it and re-run. The Developer ID signing identity alone is not enough: an unnotarized DMG fails Gatekeeper elsewhere."
 fi
 printf '  profile %s is usable\n' "$NOTARY_PROFILE"
+
+else
+  say "Local-only candidate: ad-hoc signed; notarization deferred"
+fi
 
 # Every build is stamped with when it was cut: <version>.DDMMYY.HH.MM, e.g.
 # 2.2.2.081126.20.32. The stamp is the app's build number and is in the receipt;
@@ -165,6 +173,7 @@ BUILD_ARGS=(
   --defer-smoke
 )
 [ "$EXECUTE" -eq 1 ] && BUILD_ARGS+=(--execute)
+[ "$LOCAL_ONLY" -eq 1 ] && BUILD_ARGS+=(--local-only)
 
 if [ "$EXECUTE" -eq 0 ]; then
   say "Dry run — pass --execute to build"
@@ -184,7 +193,7 @@ cd "$REPO_ROOT"
 # user-activity assertion for the whole build so the keychain stays readable.
 CAFFEINATE_PID=""
 if command -v caffeinate >/dev/null 2>&1; then
-  caffeinate -u -i -t 3600 >/dev/null 2>&1 &
+  caffeinate -d -u -i -t 7200 >/dev/null 2>&1 &
   CAFFEINATE_PID=$!
   trap '[ -n "$CAFFEINATE_PID" ] && kill "$CAFFEINATE_PID" 2>/dev/null || true' EXIT
 fi
@@ -196,7 +205,7 @@ OPENKALS_PROFILER_SOURCE="$PROFILER_SOURCE" \
 
 # ---------------------------------------------------------------- verify pack
 say "Pack contents"
-APP="$OUT_DIR/mac-arm64/Software Factory.app"
+APP="$OUT_DIR/mac-arm64/open-Factory.app"
 [ -d "$APP" ] || fail "the packaged app is missing: $APP"
 
 EXPECTED_PLUGINS="software-factory linear profiler"
@@ -242,7 +251,7 @@ for old in "$PARENT_DIR"/openfactory-candidate-*; do
   mkdir -p "$TRASH_DIR"
   mv "$old" "$TRASH_DIR/" && printf '  trashed   %s\n' "$(basename "$old")"
 done
-RELEASED_APP=/Applications/Software Factory.app
+RELEASED_APP=/Applications/open-Factory.app
 if [ -d "$RELEASED_APP" ]; then
   printf '  released  %s.%s  %s\n' \
     "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$RELEASED_APP/Contents/Info.plist")" \

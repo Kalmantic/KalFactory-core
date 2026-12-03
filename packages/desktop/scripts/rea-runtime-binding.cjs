@@ -76,13 +76,13 @@ const PINNED = {
   resolution: [
     {
       path: "package.json",
-      bytes: 11660,
-      sha256: "d1ce4fa516eb95f3bb9cb00efbc0b2e5d85527711b98571eaef073f23e6c4ddf",
+      bytes: 11787,
+      sha256: "d108f0cb6460f18ed201ed4c86721d4a513c5f77f97b71ca5e705694a57f014b",
     },
     {
       path: "packages/desktop/package.json",
-      bytes: 2595,
-      sha256: "68df48fd9ab0782de0b2bbaad537cb3dcd54d3dc9ef7097fa261ad37795b7735",
+      bytes: 2631,
+      sha256: "f52cfe2e094d07317181c1f1fc5fb558cd310b4d05a422f4519ca3c8d5231852",
     },
     {
       path: "node_modules/@xmldom/xmldom/package.json",
