@@ -1,32 +1,55 @@
 # Distribution
 
-One build selector owns the product identity:
+Lead product documentation with **Open Factory AI** and link to
+[openfactoryai.co](https://openfactoryai.co). The product is **Software Factory**;
+Core, Plugins and Inspector are repository names. The Inspector surface is
+**Bottleneck Inspector**.
 
-```text
-OPENKALS_DISTRIBUTION=official|self-hosted
-```
+## Build profiles
 
-An absent value selects `self-hosted`. Any other non-empty value fails the build. `APP_VARIANT` remains the production/debug selector and does not choose a distribution.
+`OPENKALS_DISTRIBUTION=official|self-hosted` selects account integration.
+An absent value selects `self-hosted`; another non-empty value fails the build.
+`APP_VARIANT` selects production/debug independently.
 
-| Contract                         | `official`     | `self-hosted` |
-| -------------------------------- | -------------- | ------------- |
-| Visible product name             | `open-Factory` | `openKals`    |
-| OpenFactory Google callback      | Enabled        | Unavailable   |
-| OpenFactory updater and channels | Enabled        | Unavailable   |
-| Desktop artifact prefix          | `open-Factory` | `openKals`    |
+Both profiles display Software Factory, use the window title Software Factory
+by Open Factory AI and produce Software-Factory artifacts. The self-hosted
+profile needs no managed account, billing service or telemetry backend. Optional
+account integration requires your own configuration; see
+[Firebase identity](firebase-setup.md).
 
-The brand lockup shows **OpenFactoryAI** in every build, as the website writes it (`brandName`). It is display only. `productName` (`open-Factory`) stays the baked, packaged identity: the app bundle, window title and updater channel.
+Keep the existing `openkals` technical namespace for CLI commands, npm packages,
+storage keys, home directories, environment variables, RPC identifiers,
+application identifiers and the `openkals://` protocol. The main Mac executable
+and bundle filename remain `open-Factory` and `open-Factory.app`. Packaged Helper
+names follow the visible product name. Resolve those independently when spawning
+the CLI or daemon. Side-by-side installation is not supported because application
+identifiers stay unchanged.
 
-Both distributions keep the existing `openkals` technical namespace: CLI and executable names, npm packages, storage keys, home directories, environment variables, RPC identifiers, mobile and desktop application identifiers, and `openkals://`. They use the same repository-owned app icon and Quiet Factory theme roles. Side-by-side installation is not a supported consequence of this contract because application identifiers stay unchanged.
+## Self-hosted connections
 
-Build configuration writes the selected value into Expo configuration and packaged Electron metadata. Packaged runtime behavior reads that marker instead of a launch environment variable. A missing packaged marker resolves to `self-hosted`; a malformed marker aborts startup. Self-hosted account and update entry points fail locally and do not contact OpenFactory OAuth, billing, Firebase, GitHub release, or update-channel services.
+Direct connections and device pairing use your daemon. The relay package can be
+deployed on your own infrastructure; configure its endpoint rather than relying
+on a managed service.
 
-Official desktop release preparation supplies `official` explicitly. The Firebase release build, plan, and publisher reject any other distribution before creating an artifact, Apple submission, or network request. A local candidate remains unpublished until a separate release instruction authorizes tagging or channel upload.
+Desktop updates make no requests without an operator-configured
+`SOFTWARE_FACTORY_UPDATE_URL`. Use HTTPS, or HTTP on loopback, without embedded
+credentials, query or fragment. Downloads must stay on the feed's origin. Manual
+installation remains available. Account configuration and update feeds are
+independent.
 
-Expo embeds distribution and version in the generated JavaScript. Native package metadata and HTML can show the selected name while a cached Metro transform still carries an older distribution or version. Desktop and web exports clear Metro before building. The packaged smoke gate checks the HTML-referenced bundle manifest against the package marker and version, then checks the live document identity and [start chat](run-modes.md#the-start-chat). The start chat has no brand lockup; do not wait for the former Home banner. Account and update calls prove the selected service boundary.
+## Packaging checks
 
-Verify both selections at three boundaries:
+Build configuration writes the profile into Expo configuration and Electron
+metadata. A packaged app reads that marker rather than a launch override. A
+missing marker resolves to self-hosted; a malformed marker aborts startup.
 
-1. Resolve Expo and Electron build configuration and inspect the identity marker, visible name, protocols, invariant technical identifiers, service gates, and artifact names.
-2. Render the application and inspect product copy, account/update availability, theme parity, and Software Factory loading.
-3. Inspect packaged metadata and contents. The official release candidate needs the signed and notarized DMG; a self-hosted directory package is enough to prove the negative service and identity boundary.
+Expo embeds profile and version in generated JavaScript. Cached Metro transforms
+can retain older values even when HTML and package metadata are current. Clear
+Metro for desktop/web exports. The packaged smoke compares the HTML-referenced
+bundle manifest, package marker and version before checking the rendered
+[start chat](run-modes.md#the-start-chat), bundled CLI/daemon, plugin loading and
+account/update request ledger.
+
+[Local candidates](release.md) own signing, exact mounted-DMG checks and isolation
+requirements. Candidate preparation never publishes an update or installs into
+`/Applications`.
