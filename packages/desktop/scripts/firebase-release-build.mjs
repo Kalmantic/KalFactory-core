@@ -43,6 +43,10 @@ export async function macosSdkRoot() {
   return process.env.SDKROOT;
 }
 
+export function candidateDistribution(environment = process.env) {
+  return resolveDistribution(environment).id;
+}
+
 export function releaseBuildEnvironment(environment, sdkRoot = environment.SDKROOT) {
   environment = publicServiceEnvironment(environment);
   firebasePublicConfiguration(environment);
@@ -335,7 +339,7 @@ async function main() {
   }
   const env = {
     ...process.env,
-    OPENKALS_DISTRIBUTION: "official",
+    OPENKALS_DISTRIBUTION: candidateDistribution(process.env),
     APPLE_KEYCHAIN_PROFILE: options.notaryProfile,
     OPENKALS_FACTORY_PLUGIN_SOURCE: options.pluginRoot,
     OPENKALS_DESKTOP_SMOKE: "0",

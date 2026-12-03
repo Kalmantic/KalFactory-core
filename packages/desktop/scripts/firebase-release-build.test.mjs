@@ -14,6 +14,7 @@ import {
   macosSdkRoot,
   parseReleaseBuildArgs,
   releaseBuildEnvironment,
+  candidateDistribution,
   RELEASE_BUILD_NODE_HEAP_MIB,
 } from "./firebase-release-build.mjs";
 
@@ -368,5 +369,15 @@ describe("macOS Firebase release preparation", () => {
       ),
     ).rejects.toThrow("Source commits changed");
     expect(recorded).toBe(false);
+  });
+});
+
+describe("local candidate distribution", () => {
+  it("keeps the default local and preserves explicit operator selection", () => {
+    expect(candidateDistribution({})).toBe("self-hosted");
+    expect(candidateDistribution({ OPENKALS_DISTRIBUTION: "self-hosted" })).toBe("self-hosted");
+    expect(
+      releaseBuildEnvironment({ OPENKALS_DISTRIBUTION: "self-hosted" }).OPENKALS_DISTRIBUTION,
+    ).toBe("self-hosted");
   });
 });
