@@ -35,10 +35,8 @@ Desktop dev launches its desktop-managed daemon with `OPENKALS_NODE_ENV=developm
 so development-only providers such as Mock Load Test are available. Packaged
 desktop launches always force the daemon to production mode.
 
-Google SSO is required for packaged open-Factory, not for desktop-dev. `npm run
-dev:desktop` skips the account gate. Set `OPENFACTORY_SSO=1` to exercise Sign in
-with Google in desktop-dev. Set `OPENFACTORY_SSO_DISABLED=1` to skip SSO on a
-packaged launch (the packaged smoke test does this).
+Desktop builds start without an account gate. See [distribution.md](distribution.md)
+for the account-free packaging boundary.
 
 The web and desktop dev launchers pass the current Git branch to Metro as
 `EXPO_PUBLIC_OPENKALS_DEV_BUILD_LABEL`. The expanded desktop sidebar shows it in

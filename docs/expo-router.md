@@ -28,11 +28,8 @@ render a blank screen.
 
 ## Startup
 
-Electron desktop does not mount `AppShell` until the packaged account is signed
-in with Google or Microsoft, unless SSO is disabled for testing (`npm run dev:desktop` skips
-the gate; `OPENFACTORY_SSO_DISABLED=1` skips a packaged launch; `OPENFACTORY_SSO=1`
-turns the gate on in desktop-dev). That gate is not a route. After sign-in,
-startup continues at `/`. Do not add an Expo route for the account gate.
+Electron desktop mounts `AppShell` without a Firebase sign-in gate. Startup
+continues at `/`; see [distribution.md](distribution.md).
 
 The root `/` route chooses a host boundary on native and browser web. It does
 not jump directly into a host leaf. Ordinary Electron windows enter `/` and

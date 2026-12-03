@@ -18,8 +18,8 @@ scripts/release-candidate.sh --execute \
 ```
 
 The script builds a self-hosted candidate, stages Factory, Bottleneck Inspector,
-Linear, OpenWiki and REA, signs with hardened runtime, submits to Apple, staples
-and records a receipt. It uses no GitHub CI and publishes no packages or channels.
+Linear, OpenWiki and REA, signs with hardened runtime, tests the signed app,
+then submits to Apple, staples and records a receipt. It uses no GitHub CI and publishes no packages or channels.
 
 ## Before packing
 
@@ -37,6 +37,13 @@ new temporary directory. It runs real paid turns only when explicitly invoked.
 Its two-station Factory/PR plans cover execution, not the entire planning,
 GitHub intake or product/browser-verification flow. Record that scope separately
 from exact-package UI acceptance.
+
+The after-sign gate launches the real signed app with a retained owner from an
+older installation. Desktop and compact layouts must allow a workspace mutation
+without Firebase login, retain the owner, and reject an unapproved browser. It
+also checks that no Firebase SDK is packaged. The gate uses temporary app/daemon
+state and no model inference. Any failure prevents Apple submission. Disabling
+the broader Factory smoke does not skip this gate.
 
 ## Local-only testing
 

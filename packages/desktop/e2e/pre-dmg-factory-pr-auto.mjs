@@ -221,7 +221,7 @@ try {
         .command({
           id: "cmd_auto_deadline",
           expectedRevision: activeRun.snapshot().revision,
-          kind: "stop",
+          kind: "abort",
         })
         .catch(() => {});
     }, 120000);

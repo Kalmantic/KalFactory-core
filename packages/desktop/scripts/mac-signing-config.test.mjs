@@ -10,7 +10,7 @@ describe("macOS signing inputs", () => {
   it("uses repository-owned entitlement files for main and inherited signatures", () => {
     const config = parse(readFileSync(path.join(desktopRoot, "electron-builder.yml"), "utf8"));
     expect(config.mac.hardenedRuntime).toBe(true);
-    expect(config.mac.notarize).toBe(true);
+    expect(config.mac.notarize).toBe(false);
     for (const field of ["entitlements", "entitlementsInherit"]) {
       const relative = config.mac[field];
       expect(relative).toMatch(/^signing\/entitlements\.mac(?:\.inherit)?\.plist$/);

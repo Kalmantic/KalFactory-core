@@ -1,6 +1,7 @@
 import { DaemonClient } from "@openkals/client/internal/daemon-client";
 import type { DaemonClientConfig } from "@openkals/client/internal/daemon-client";
 import type { HostConnection } from "@/types/host-connection";
+import { shouldUseDesktopDaemon } from "@/desktop/daemon/desktop-daemon";
 import { getOrCreateClientId } from "./client-id";
 import { resolveAppVersion } from "./app-version";
 import {
@@ -11,6 +12,7 @@ import {
 import {
   buildLocalDaemonTransportUrl,
   createDesktopLocalDaemonTransportFactory,
+  isLoopbackDaemonWebSocketUrl,
 } from "@/desktop/daemon/desktop-daemon-transport";
 
 export interface DaemonProbeClient {
@@ -116,15 +118,12 @@ export async function buildClientConfig(
     reconnect: { enabled: false },
     ...(options?.capabilities ? { capabilities: options.capabilities } : {}),
     ...(options?.trace ? { trace: options.trace } : {}),
-    ...((connection.type === "directSocket" || connection.type === "directPipe") &&
-    localTransportFactory
-      ? { transportFactory: localTransportFactory }
-      : {}),
   };
 
   if (connection.type === "directSocket" || connection.type === "directPipe") {
     return {
       ...base,
+      ...(localTransportFactory ? { transportFactory: localTransportFactory } : {}),
       url: deps.buildLocalTransportUrl({
         transportType: connection.type === "directSocket" ? "socket" : "pipe",
         transportPath: connection.path,
@@ -133,9 +132,17 @@ export async function buildClientConfig(
   }
 
   if (connection.type === "directTcp") {
+    const url = buildDaemonWebSocketUrl(connection.endpoint, {
+      useTls: connection.useTls ?? false,
+    });
+    // Successful probes become active clients, so they need the same desktop authority.
+    const desktopLoopback = shouldUseDesktopDaemon() && isLoopbackDaemonWebSocketUrl(url);
     return {
       ...base,
-      url: buildDaemonWebSocketUrl(connection.endpoint, { useTls: connection.useTls ?? false }),
+      ...(desktopLoopback && localTransportFactory
+        ? { transportFactory: localTransportFactory }
+        : {}),
+      url,
       ...(connection.password ? { password: connection.password } : {}),
     };
   }

@@ -81,8 +81,8 @@ const PINNED = {
     },
     {
       path: "packages/desktop/package.json",
-      bytes: 2631,
-      sha256: "e15e63d2ec3ccdba9959ce1ea62aef9e73db5cde2c87beb1c07fe4e7e994a1c3",
+      bytes: 2666,
+      sha256: "86ab5498702428435b443308e6f861bfa0890a956c0943821d7acbf43cb3c4a9",
     },
     {
       path: "node_modules/@xmldom/xmldom/package.json",

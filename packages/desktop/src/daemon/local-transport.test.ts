@@ -8,7 +8,10 @@ import { createTestopenKalsDaemon } from "../../../server/src/server/test-utils/
 import { hashDaemonPassword } from "../../../server/src/server/auth.js";
 import { PeopleStore } from "../../../server/src/server/identity/people-store.js";
 import { PeopleService } from "../../../server/src/server/identity/people-service.js";
-import { createDesktopLocalDaemonTransportFactory } from "../../../app/src/desktop/daemon/desktop-daemon-transport";
+import {
+  buildLocalDaemonTransportUrl,
+  createDesktopLocalDaemonTransportFactory,
+} from "../../../app/src/desktop/daemon/desktop-daemon-transport";
 import type { LocalDaemonTransportEvent } from "../../../app/src/desktop/daemon/local-daemon-transport-rpc";
 import {
   closeAllTransportSessions,
@@ -23,6 +26,9 @@ vi.mock("electron", () => ({
 }));
 
 test("local desktop controls an owned password-protected host without Firebase while browsers wait for approval", async () => {
+  vi.stubGlobal("__DEV__", false);
+  vi.stubGlobal("window", { openkalsDesktop: {} });
+  const { buildClientConfig } = await import("../../../app/src/utils/test-daemon-connection");
   const directory = await mkdtemp(path.join(tmpdir(), "desktop-steering-"));
   const password = "test-desktop-password";
   const daemon = await createTestopenKalsDaemon({
@@ -52,12 +58,26 @@ test("local desktop controls an owned password-protected host without Firebase w
       };
     },
   })!;
+  const config = await buildClientConfig(
+    {
+      id: "local-desktop",
+      type: "directTcp",
+      endpoint: `127.0.0.1:${daemon.port}`,
+      password,
+    },
+    undefined,
+    undefined,
+    {
+      getClientId: async () => "desktop",
+      resolveAppVersion: () => "2.8.2",
+      createLocalTransportFactory: () => factory,
+      buildLocalTransportUrl: buildLocalDaemonTransportUrl,
+    },
+  );
   const desktop = new DaemonClient({
-    url,
-    clientId: "desktop",
-    password,
-    transportFactory: factory,
-    reconnect: { enabled: false },
+    ...config,
+    webSocketFactory: (target, options) =>
+      new WebSocket(target, options?.protocols, { origin: "http://localhost" }),
   });
   const browser = new DaemonClient({
     url,
@@ -102,6 +122,7 @@ test("local desktop controls an owned password-protected host without Firebase w
     await daemon.close();
     await rm(directory, { recursive: true, force: true });
     bridge.send.mockReset();
+    vi.unstubAllGlobals();
   }
 }, 30_000);
 

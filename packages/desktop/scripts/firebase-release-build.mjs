@@ -382,6 +382,8 @@ async function main() {
     ...(options.localOnly ? { CSC_IDENTITY_AUTO_DISCOVERY: "false" } : {}),
     OPENKALS_FACTORY_PLUGIN_SOURCE: options.pluginRoot,
     OPENKALS_DESKTOP_SMOKE: "0",
+    OPENKALS_CANDIDATE_SMOKE: "1",
+    OPENKALS_NOTARIZE: options.localOnly ? "0" : "1",
     OPENKALS_DESKTOP_SMOKE_ARTIFACT_DIR: path.join(options.outputDir, "smoke-evidence"),
     SDKROOT: await macosSdkRoot(),
   };

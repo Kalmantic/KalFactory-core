@@ -73,7 +73,8 @@ mac:
   category: public.app-category.developer-tools
   icon: assets/icon.icns
   hardenedRuntime: true
-  notarize: true
+  # afterSign runs the signed-app GUI gate before submitting to Apple.
+  notarize: false
   entitlements: signing/entitlements.mac.plist
   entitlementsInherit: signing/entitlements.mac.inherit.plist
   extraResources:

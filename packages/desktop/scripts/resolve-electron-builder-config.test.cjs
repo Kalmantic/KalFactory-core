@@ -48,7 +48,7 @@ test("bundled plugins have DMG copy headroom without retaining the temporary ima
     assert.equal(config.dmg.size, "2g");
     assert.equal(config.dmg.shrink, true);
     assert.equal(config.dmg.sign, true);
-    assert.equal(config.mac.notarize, true);
+    assert.equal(config.mac.notarize, false);
   }
 });
 
