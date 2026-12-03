@@ -1,10 +1,13 @@
 import { BrowserWindow } from "electron";
 import { WebSocket, type RawData } from "ws";
+import { z } from "zod";
 
-interface TransportTarget {
-  transportType: "socket" | "pipe";
-  transportPath: string;
-}
+export const LocalTransportTargetSchema = z.object({
+  transportType: z.enum(["socket", "pipe", "tcp"]),
+  transportPath: z.string().min(1),
+  protocols: z.array(z.string()).optional(),
+});
+type TransportTarget = z.infer<typeof LocalTransportTargetSchema>;
 
 interface TransportEventPayload {
   sessionId: string;
@@ -44,11 +47,29 @@ function emitTransportEvent(payload: TransportEventPayload): void {
  * path used during the WebSocket upgrade handshake.
  */
 function buildLocalWebSocketUrl(target: TransportTarget): string {
+  if (target.transportType === "tcp") {
+    const url = new URL(target.transportPath);
+    const websocket = url.protocol === "ws:" || url.protocol === "wss:";
+    const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if (
+      !websocket ||
+      !loopback ||
+      url.pathname !== WS_ENDPOINT_PATH ||
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash
+    ) {
+      throw new Error("Desktop local TCP transport requires a loopback daemon WebSocket URL.");
+    }
+    return url.href;
+  }
   const ipcPath = target.transportPath;
   return `ws+unix://${ipcPath}:${WS_ENDPOINT_PATH}`;
 }
 
 function describeTransportTarget(target: TransportTarget): string {
+  if (target.transportType === "tcp") return "local daemon TCP connection";
   return target.transportType === "pipe" ? "local daemon pipe" : "local daemon socket";
 }
 
@@ -69,7 +90,7 @@ export function openLocalTransportSession(target: TransportTarget): Promise<stri
   const url = buildLocalWebSocketUrl(target);
 
   return new Promise((resolve, reject) => {
-    const ws = new WebSocket(url);
+    const ws = new WebSocket(url, target.protocols);
     const session: Session = {
       id: sessionId,
       ws,

@@ -312,6 +312,89 @@ test("fails an auto mode turn when Claude Code uses Vertex", async () => {
   }
 });
 
+test("refuses unsupported Haiku Auto mode before starting a paid turn", async () => {
+  const client = new ClaudeAgentClient({
+    logger: createTestLogger(),
+    queryFactory: sdkQueryFactory,
+    resolveBinary: async () => "/test/claude/bin",
+  });
+  const session = await client.createSession({
+    provider: "claude",
+    cwd: process.cwd(),
+    model: "claude-haiku-4-5",
+    modeId: "auto",
+  });
+  try {
+    const events = await collectUntilTerminal(streamSession(session, "Write proof.txt"));
+    expect(events).toContainEqual(
+      expect.objectContaining({
+        type: "turn_failed",
+        error: expect.stringContaining("Auto mode is unavailable for claude-haiku-4-5"),
+      }),
+    );
+    expect(sdkQueryFactory).not.toHaveBeenCalled();
+  } finally {
+    await session.close();
+  }
+});
+
+test("publishes the runtime mode when Claude downgrades Auto at startup or in a status message", async () => {
+  sdkQueryFactory.mockImplementation(() =>
+    createBaseQueryMock(vi.fn(async () => ({ done: true, value: undefined }))),
+  );
+  const session = await createSession();
+  try {
+    await session.setMode("auto");
+    const internal = asInternals<{
+      appendSystemMessageEvents(
+        message: {
+          type: "system";
+          subtype: string;
+          session_id?: string;
+          permissionMode: string;
+          model?: string;
+        },
+        events: AgentStreamEvent[],
+      ): void;
+    }>(session);
+    const events: AgentStreamEvent[] = [];
+    internal.appendSystemMessageEvents(
+      {
+        type: "system",
+        subtype: "init",
+        session_id: "mode-downgrade",
+        permissionMode: "default",
+        model: "claude-haiku-4-5",
+      },
+      events,
+    );
+    expect(await session.getCurrentMode()).toBe("default");
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: "mode_changed", currentModeId: "default" }),
+    );
+    expect(events).toContainEqual(
+      expect.objectContaining({
+        type: "timeline",
+        item: expect.objectContaining({
+          type: "error",
+          message: expect.stringContaining("Auto mode is unavailable"),
+        }),
+      }),
+    );
+    const statusEvents: AgentStreamEvent[] = [];
+    internal.appendSystemMessageEvents(
+      { type: "system", subtype: "status", permissionMode: "acceptEdits" },
+      statusEvents,
+    );
+    expect(await session.getCurrentMode()).toBe("acceptEdits");
+    expect(statusEvents).toContainEqual(
+      expect.objectContaining({ type: "mode_changed", currentModeId: "acceptEdits" }),
+    );
+  } finally {
+    await session.close();
+  }
+});
+
 test("logs redacted query summary and never leaks sentinel secrets", async () => {
   const envSecret = "OPENKALS_ENV_SENTINEL_SECRET";
   const runtimeSecret = "OPENKALS_RUNTIME_SENTINEL_SECRET";

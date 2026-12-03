@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Build a signed, notarized internal candidate of the openKals desktop app.
+# Build a signed, notarized internal Software Factory candidate.
 #
 # Any agent can run this. It refuses to run unless both sources are clean and
 # pushed, so the artifact is always reproducible from origin.
@@ -12,20 +12,20 @@
 #   --out <dir>              absolute output directory (default: a fresh one under /Users/k/work)
 #   --notary-profile <name>  keychain profile holding the notarization credential
 #                             (default: openfactory-notary, or $APPLE_KEYCHAIN_PROFILE)
-#   --aida-source <path>     pinned AIDA Score checkout to bundle (default: sibling AIdaScore)
+#   --aida-source <path>     Bottleneck Inspector engine source (default: sibling Inspector/packages/aidascore)
 #   --local-only            ad-hoc test DMG; no Keychain or notarization required
-#   --profiler-source <path> pinned Profiler checkout to bundle (default: sibling ProfilerPlugin)
+#   --profiler-source <path> Bottleneck Inspector plugin source (default: sibling Inspector)
 #
 # What it does:
 #   1. checks the host and the Factory plugin are on main or the same
 #      release/<version> branch, clean and pushed (docs/release.md)
-#   2. checks the pinned Profiler and AIDA Score checkouts are clean
+#   2. checks the pinned Bottleneck Inspector plugin and engine are clean
 #   3. checks the notarization credential is present
 #   4. builds, signs, notarizes and staples the arm64 DMG
 #   5. verifies what the pack actually contains and prints the receipt
 #
 # What it never does:
-#   publish. A candidate is not a release. No Firebase channel moves, no tag is
+#   publish. A candidate is not a release. No update channel moves, no tag is
 #   cut, npm is not published, /Applications is never touched and the daemon on
 #   6767 is never restarted. Publishing is a separate, explicit step.
 
@@ -267,7 +267,6 @@ cat <<'EOF'
 Next steps, in order:
   1. run the exact-mounted-DMG smoke in an isolated GUI login — the candidate
      receipt records smokePending: true until that happens
-  2. run update:prepare against the verified bytes
-  3. publishing is separate and explicit: update:publish, and only when the
-     billing and Firebase gates are open
+  2. for a local-only candidate, complete signing and notarization when available
+  3. keep the candidate unpublished; distribution requires separate authorization
 EOF

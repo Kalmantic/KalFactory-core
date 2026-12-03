@@ -28,13 +28,33 @@ function decodeBase64ToBytes(base64: string): Uint8Array {
   return bytes;
 }
 
-export function buildLocalDaemonTransportUrl(target: LocalTransportTarget): string {
+export function buildLocalDaemonTransportUrl(
+  target: Pick<LocalTransportTarget, "transportType" | "transportPath">,
+): string {
   const url = new URL(`${LOCAL_TRANSPORT_SCHEME}//${target.transportType}`);
   url.searchParams.set("path", target.transportPath);
   return url.toString();
 }
 
+export function isLoopbackDaemonWebSocketUrl(url: string): boolean {
+  const parsed = new URL(url);
+  const websocket = parsed.protocol === "ws:" || parsed.protocol === "wss:";
+  const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
+  return (
+    websocket &&
+    loopback &&
+    parsed.pathname === "/ws" &&
+    !parsed.username &&
+    !parsed.password &&
+    !parsed.search &&
+    !parsed.hash
+  );
+}
+
 function parseLocalDaemonTransportUrl(url: string): LocalTransportTarget {
+  if (isLoopbackDaemonWebSocketUrl(url)) {
+    return { transportType: "tcp", transportPath: url };
+  }
   const parsed = new URL(url);
   if (parsed.protocol !== LOCAL_TRANSPORT_SCHEME) {
     throw new Error(`Unsupported local transport URL: ${url}`);
@@ -53,8 +73,8 @@ function parseLocalDaemonTransportUrl(url: string): LocalTransportTarget {
 export function createDesktopLocalDaemonTransportFactory(
   rpc: LocalDaemonTransportRpc = defaultLocalDaemonTransportRpc,
 ): DaemonTransportFactory | null {
-  return ({ url }) => {
-    const target = parseLocalDaemonTransportUrl(url);
+  return ({ url, protocols }) => {
+    const target = { ...parseLocalDaemonTransportUrl(url), ...(protocols ? { protocols } : {}) };
     let sessionId: string | null = null;
     let unlisten: (() => void) | null = null;
     let disposed = false;

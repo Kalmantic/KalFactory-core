@@ -143,7 +143,11 @@ function SteeringSectionContent({ controller }: { controller: ReturnType<typeof 
           <View style={styles.row}>
             <ThemedLock size={ICON_SIZE.sm} uniProps={muted} />
             <View style={styles.grow}>
-              <Text style={styles.text}>{snapshot.owner.email ?? snapshot.owner.uid}</Text>
+              <Text style={styles.text}>
+                {snapshot.owner.uid.startsWith("local-desktop:")
+                  ? t("settings.host.people.device.thisComputer")
+                  : (snapshot.owner.email ?? snapshot.owner.uid)}
+              </Text>
               <Text style={styles.muted}>{t(`${prefix}.owner`)}</Text>
             </View>
           </View>

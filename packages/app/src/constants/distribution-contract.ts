@@ -17,7 +17,7 @@ const DISTRIBUTIONS: Record<AppDistributionId, AppDistribution> = {
     id: "official",
     productName: "Software Factory",
     brandName: "Open Factory AI",
-    officialAccount: true,
+    officialAccount: false,
     officialUpdater: false,
   },
   "self-hosted": {

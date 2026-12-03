@@ -1,6 +1,6 @@
 {
   "name": "@openkals/expo-two-way-audio",
-  "version": "2.8.1",
+  "version": "2.8.2",
   "description": "Native module for two way audio streaming",
   "keywords": [
     "ExpoTwoWayAudio",

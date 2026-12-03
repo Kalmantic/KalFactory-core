@@ -1691,6 +1691,7 @@ export async function createopenKalsDaemon(
             people = await (dependencies.peopleServiceFactory ?? createPeopleService)({
               openkalsHome: config.openkalsHome,
               firebaseProjectId: config.firebaseProjectId,
+              ...(config.desktopManaged ? { desktopOwnerId: serverId } : {}),
               logger,
             });
             wsServer = new VoiceAssistantWebSocketServer(

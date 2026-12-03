@@ -1,6 +1,6 @@
 {
   "name": "@openkals/desktop",
-  "version": "2.8.1",
+  "version": "2.8.2",
   "private": true,
   "description": "open-Factory desktop app (Electron wrapper)",
   "homepage": "https://openkals.sh",
@@ -36,7 +36,6 @@
     "@openkals/server": "*",
     "electron-log": "^5.4.3",
     "electron-updater": "^6.6.2",
-    "firebase": "^12.18.0",
     "react": "19.1.0",
     "ws": "^8.14.2",
     "yaml": "^2.8.4",
@@ -50,6 +49,7 @@
     "@types/ws": "^8.5.14",
     "electron": "41.2.0",
     "electron-builder": "26.8.1",
+    "firebase": "^12.18.0",
     "typescript": "5.9.3",
     "unzip-crx-3": "^0.2.0",
     "vitest": "^4.1.6",

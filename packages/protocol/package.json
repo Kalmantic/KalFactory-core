@@ -1,6 +1,6 @@
 {
   "name": "@openkals/protocol",
-  "version": "2.8.1",
+  "version": "2.8.2",
   "description": "Software Factory shared protocol schemas and wire types",
   "license": "MIT",
   "files": [

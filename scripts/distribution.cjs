@@ -8,9 +8,9 @@ const DISTRIBUTIONS = Object.freeze({
     productName: "Software Factory",
     windowTitle: "Software Factory by Open Factory AI",
     artifactName: "Software-Factory",
-    officialAccount: true,
+    officialAccount: false,
     officialUpdater: false,
-    officialOAuthProtocol: true,
+    officialOAuthProtocol: false,
   }),
   "self-hosted": Object.freeze({
     id: "self-hosted",

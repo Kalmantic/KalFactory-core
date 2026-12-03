@@ -17,7 +17,7 @@ describe("app distribution marker", () => {
       resolveAppDistribution({
         id: "official",
         productName: "Software Factory",
-        officialAccount: true,
+        officialAccount: false,
         officialUpdater: false,
       }),
     ).toMatchObject({

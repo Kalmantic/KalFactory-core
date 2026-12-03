@@ -21,6 +21,23 @@ The script builds a self-hosted candidate, stages Factory, Bottleneck Inspector,
 Linear, OpenWiki and REA, signs with hardened runtime, submits to Apple, staples
 and records a receipt. It uses no GitHub CI and publishes no packages or channels.
 
+## Before packing
+
+Run the focused source regressions, typecheck, lint and formatting first. For
+local cheap-model execution checks, use `npm run qa:pre-dmg:auto`. It pins Codex
+to GPT-6-Luna at low reasoning and checks automatic workspace edits plus native
+Factory and PR maker/checker graphs. It also checks Haiku 4.5 in Accept File Edits
+mode with a $0.12/four-turn session cap. Haiku 4.5 does not support Claude Auto
+mode; that combination must fail explicitly rather than switching model or
+bypassing approvals.
+
+The harness uses disposable daemon/project state and random ports, preserves the
+production daemon, and writes receipts under `OPENKALS_PRE_DMG_EVIDENCE_DIR` or a
+new temporary directory. It runs real paid turns only when explicitly invoked.
+Its two-station Factory/PR plans cover execution, not the entire planning,
+GitHub intake or product/browser-verification flow. Record that scope separately
+from exact-package UI acceptance.
+
 ## Local-only testing
 
 When signing credentials are unavailable, use `--local-only --execute` with a

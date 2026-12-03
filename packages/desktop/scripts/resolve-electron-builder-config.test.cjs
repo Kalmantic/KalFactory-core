@@ -23,7 +23,7 @@ test("self-hosted is the default resolved desktop package", () => {
   assert.match(config.linux.maintainer, /^Software Factory </);
 });
 
-test("official resolves the OpenFactory identity and official-only package channels", () => {
+test("official retains its marker without Firebase login or managed publishing", () => {
   const config = resolveElectronBuilderConfig({ OPENKALS_DISTRIBUTION: "official" });
   assert.equal(config.appId, "app.openfactory.desktop");
   assert.equal(config.productName, "Software Factory");
@@ -31,7 +31,6 @@ test("official resolves the OpenFactory identity and official-only package chann
   assert.equal(config.extraMetadata.openkalsDistribution, "official");
   assert.deepEqual(config.protocols, [
     { name: "Software Factory agent link", schemes: ["openkals"] },
-    { name: "open-Factory Google sign-in", schemes: ["openfactory"] },
   ]);
   assert.equal(config.publish, undefined);
   assert.equal(config.mac.publish, undefined);

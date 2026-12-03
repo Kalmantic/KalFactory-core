@@ -5,6 +5,26 @@ import { createFakeLocalDaemonTransportRpc } from "./test-local-daemon-transport
 const LOCAL_URL = "openkals+local://socket?path=%2Ftmp%2Fopenkals.sock";
 
 describe("desktop-daemon-transport", () => {
+  it("routes loopback TCP through desktop main and retains password authentication", async () => {
+    const rpc = createFakeLocalDaemonTransportRpc();
+    const factory = createDesktopLocalDaemonTransportFactory(rpc)!;
+    const transport = factory({
+      url: "ws://127.0.0.1:12345/ws",
+      protocols: ["openkals.bearer.test-password"],
+    });
+    expect(rpc.openCalls).toEqual([
+      {
+        transportType: "tcp",
+        transportPath: "ws://127.0.0.1:12345/ws",
+        protocols: ["openkals.bearer.test-password"],
+      },
+    ]);
+    transport.close();
+    rpc.resolveOpen("closed-test-session");
+    rpc.resolveListen(() => {});
+    await Promise.resolve();
+  });
+
   it("emits open after the session resolves even if the rust open event raced earlier", async () => {
     const rpc = createFakeLocalDaemonTransportRpc();
     const transportFactory = createDesktopLocalDaemonTransportFactory(rpc);

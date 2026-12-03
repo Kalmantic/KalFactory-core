@@ -19,9 +19,9 @@ const DISTRIBUTIONS: Record<DesktopDistributionId, DesktopDistribution> = {
     id: "official",
     productName: "Software Factory",
     windowTitle: "Software Factory by Open Factory AI",
-    officialAccount: true,
+    officialAccount: false,
     officialUpdater: false,
-    officialOAuthProtocol: true,
+    officialOAuthProtocol: false,
   },
   "self-hosted": {
     id: "self-hosted",

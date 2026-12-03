@@ -9,10 +9,15 @@ import { PeopleStore } from "./people-store.js";
 export async function createPeopleService(input: {
   openkalsHome: string;
   firebaseProjectId: string | undefined;
+  desktopOwnerId?: string;
   logger: pino.Logger;
 }): Promise<PeopleService> {
   const store = new PeopleStore({ openkalsHome: input.openkalsHome });
   await store.load();
+  // Desktop ownership does not depend on an online identity provider. Preserve existing owners.
+  if (input.desktopOwnerId && !store.getOwner()) {
+    await store.setOwner({ uid: `local-desktop:${input.desktopOwnerId}`, email: null });
+  }
   const projectId = input.firebaseProjectId?.trim();
   const verifier = projectId
     ? createFirebaseIdTokenVerifier({ projectId, keys: createGoogleSecureTokenKeySource() })

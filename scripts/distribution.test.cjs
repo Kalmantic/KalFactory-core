@@ -24,15 +24,15 @@ test("missing and blank selectors resolve to the self-hosted distribution", () =
   }
 });
 
-test("official is the only selector that enables official services", () => {
+test("both build profiles disable account services and OAuth callbacks", () => {
   assert.deepEqual(resolveDistribution({ [DISTRIBUTION_ENV]: "official" }), {
     id: "official",
     productName: "Software Factory",
     windowTitle: "Software Factory by Open Factory AI",
     artifactName: "Software-Factory",
-    officialAccount: true,
+    officialAccount: false,
     officialUpdater: false,
-    officialOAuthProtocol: true,
+    officialOAuthProtocol: false,
   });
   assert.equal(
     assertOfficialDistribution({ [DISTRIBUTION_ENV]: "official" }, "Notarization").id,

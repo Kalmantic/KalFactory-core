@@ -1,6 +1,6 @@
 {
   "name": "openkals",
-  "version": "2.8.1",
+  "version": "2.8.2",
   "private": true,
   "description": "Software Factory: voice-controlled development environment for local AI coding agents",
   "keywords": [
@@ -115,7 +115,8 @@
     "release:promote": "npm run release:check && npm run version:all:promote && npm run release:publish && npm run release:push",
     "release:patch": "npm run release:check && npm run version:all:patch && npm run release:publish && npm run release:push",
     "release:minor": "npm run release:check && npm run version:all:minor && npm run release:publish && npm run release:push",
-    "release:major": "npm run release:check && npm run version:all:major && npm run release:publish && npm run release:push"
+    "release:major": "npm run release:check && npm run version:all:major && npm run release:publish && npm run release:push",
+    "qa:pre-dmg:auto": "scripts/check-pre-dmg-auto.sh"
   },
   "devDependencies": {
     "@types/ws": "^8.5.14",

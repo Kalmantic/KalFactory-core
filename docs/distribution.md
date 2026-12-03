@@ -7,15 +7,16 @@ Core, Plugins and Inspector are repository names. The Inspector surface is
 
 ## Build profiles
 
-`OPENKALS_DISTRIBUTION=official|self-hosted` selects account integration.
+`OPENKALS_DISTRIBUTION=official|self-hosted` retains the build profile marker.
 An absent value selects `self-hosted`; another non-empty value fails the build.
 `APP_VARIANT` selects production/debug independently.
 
 Both profiles display Software Factory, use the window title Software Factory
 by Open Factory AI and produce Software-Factory artifacts. The self-hosted
-profile needs no managed account, billing service or telemetry backend. Optional
-account integration requires your own configuration; see
-[Firebase identity](firebase-setup.md).
+profile needs no managed account, billing service or telemetry backend. Both
+profiles disable Firebase sign-in and its OAuth callback registration. Local
+desktop authority comes from the private IPC transport; remote steering uses the
+host approval rules in [Multiplayer](multiplayer.md).
 
 Keep the existing `openkals` technical namespace for CLI commands, npm packages,
 storage keys, home directories, environment variables, RPC identifiers,

@@ -964,9 +964,18 @@ function detectIneligibleAutoModeTransport(env: NodeJS.ProcessEnv): "Bedrock" | 
   return null;
 }
 
-function assertClaudeAutoModeEligible(mode: PermissionMode, env: NodeJS.ProcessEnv): void {
+function assertClaudeAutoModeEligible(
+  mode: PermissionMode,
+  env: NodeJS.ProcessEnv,
+  model?: string,
+): void {
   if (mode !== "auto") {
     return;
+  }
+  if (model && /^claude-haiku-4[.-]5(?:-|$)/i.test(model)) {
+    throw new Error(
+      `Claude Auto mode is unavailable for ${model}. Choose Accept File Edits, Always Ask, or a model that supports Auto mode.`,
+    );
   }
   const transport = detectIneligibleAutoModeTransport(env);
   if (transport === null) {
@@ -2545,7 +2554,7 @@ class ClaudeAgentSession implements AgentSession {
     }
 
     const normalized = isPermissionMode(modeId) ? modeId : "default";
-    assertClaudeAutoModeEligible(normalized, this.buildSdkEnv());
+    assertClaudeAutoModeEligible(normalized, this.buildSdkEnv(), this.config.model);
     const previousMode = this.currentMode;
     const activeQuery = await this.ensureQuery();
     await activeQuery.setPermissionMode(normalized);
@@ -3481,7 +3490,7 @@ class ClaudeAgentSession implements AgentSession {
     );
     const settingsOptions = this.buildSettingsOptions(providerOptions, { ultracode });
     const sdkEnv = this.buildSdkEnv();
-    assertClaudeAutoModeEligible(this.currentMode, sdkEnv);
+    assertClaudeAutoModeEligible(this.currentMode, sdkEnv, this.config.model);
 
     const claudeBinary = await this.resolveBinary();
     this.logger.debug(
@@ -4533,7 +4542,9 @@ class ClaudeAgentSession implements AgentSession {
   ): void {
     if (message.subtype === "init") {
       if (message.mcp_servers?.length) this.runtimeMayOwnChildren = true;
+      const previousMode = this.currentMode;
       const sessionUpdate = this.handleSystemMessage(message);
+      this.appendPermissionModeChange(previousMode, events);
       if (sessionUpdate.notice) {
         events.push({
           type: "timeline",
@@ -4551,6 +4562,13 @@ class ClaudeAgentSession implements AgentSession {
       return;
     }
     if (message.subtype === "status") {
+      if (message.permissionMode && isPermissionMode(message.permissionMode)) {
+        const previousMode = this.currentMode;
+        this.currentMode = message.permissionMode;
+        this.cachedRuntimeInfo = null;
+        this.persistence = null;
+        this.appendPermissionModeChange(previousMode, events);
+      }
       const status = toObjectRecord(message)?.status;
       if (status === "compacting") {
         this.compacting = true;
@@ -4663,6 +4681,26 @@ class ClaudeAgentSession implements AgentSession {
     }
     if (Array.isArray(content)) {
       this.appendUserContentArrayEvents(content, messageId, events);
+    }
+  }
+
+  private appendPermissionModeChange(previous: PermissionMode, events: AgentStreamEvent[]): void {
+    if (previous === this.currentMode) return;
+    events.push({
+      type: "mode_changed",
+      provider: "claude",
+      currentModeId: this.currentMode,
+      availableModes: this.availableModes,
+    });
+    if (previous === "auto" && this.currentMode !== "auto") {
+      events.push({
+        type: "timeline",
+        provider: "claude",
+        item: {
+          type: "error",
+          message: `Claude switched from Auto mode to ${this.currentMode}. Auto mode is unavailable for the current model or settings. Choose a supported permission mode before continuing unattended.`,
+        },
+      });
     }
   }
 

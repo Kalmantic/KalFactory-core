@@ -1,64 +1,54 @@
 # Multiplayer
 
-Several people can reach one host: the owner at the Mac, the owner on a phone, a teammate who was sent a pairing link. The pairing offer still decides who can connect at all. A verified Google account decides who someone is.
+Several devices can reach one host through direct connections or an encrypted
+relay. Pairing decides who can connect. Steering approval decides who can send
+commands. Current builds require no Firebase login.
 
-Identity, People, persistent message authorship and host-wide steering policy are built. Native sign-in, live viewer/steerer presence and the real-account/device matrix remain open.
+People, message authorship and host-wide steering policy are built. Live
+viewer/steerer presence and the real-device/direct/relay matrix remain open.
 
-## Identity
+## Local ownership
 
-### Owner
+A fresh desktop-managed daemon creates a local owner in
+`$OPENKALS_HOME/people.json`. An upgrade preserves an existing owner and its
+policy. CLI/Docker hosts without an owner retain trusted-session behavior.
+Never clear a saved owner to fix local access: that would give paired viewers
+control of an unowned host.
 
-The packaged desktop is signed in with Google. It tells its own daemon the owner's Firebase uid and email with `daemon.owner.set`, and sends `null` on sign-out. The daemon stores it in `$OPENKALS_HOME/people.json`.
+The desktop connects to its loopback daemon through its private Electron IPC
+transport, including when the daemon uses TCP. Main opens the WebSocket without
+a browser Origin and forwards the existing password subprotocol. The daemon
+recognizes local desktop authority only when all of these hold:
 
-The desktop sends the owner whenever the account service reports a definite transition (`onSessionChanged` in `packages/desktop/src/account/firebase-account-service.ts`): signed in, switched, signed out, refresh token revoked, or no stored credential at start. A refresh that fails on the network is not a transition, so a network blip never clears the owner. The desktop re-sends the owner when it starts the daemon or finds it already running (`packages/desktop/src/account/daemon-owner-sync.ts`).
+- The daemon is desktop-managed.
+- The connection is direct over loopback or a local socket.
+- No browser Origin or proxy forwarding headers are present.
+- The connection is reconnectable and is not a plugin session.
 
-A daemon without a desktop owner (CLI, Docker) has no owner. Every trusted session can still steer, as before.
+Plain browsers and relay clients use their normal transport and do not inherit
+this authority. Electron main refuses non-loopback TCP destinations on the local
+transport. A password is still required when configured; it grants connection
+access, not remote steering approval.
 
-### The desktop's local session
+## Identity and older clients
 
-Only the desktop's own local session may set the owner. The daemon recognises it as all of:
+Current builds neither restore Firebase account credentials nor present Google
+identity tokens. Historical verified identities and their ownership remain
+supported by the additive protocol for older clients. Their binding,
+expiry and approval checks still apply; a matching email or client id never
+establishes ownership.
 
-- the daemon is desktop-managed (`OPENKALS_DESKTOP_MANAGED=1`);
-- a direct connection over loopback or the local socket, not the relay;
-- no browser `Origin` header;
-- no proxy forwarding headers (`Forwarded`, `X-Forwarded-For`, `X-Real-IP`), because a reverse proxy on loopback makes a remote client look local;
-- not a plugin session (plugin sockets also look like the local socket).
-
-The desktop main process sends the owner over a short-lived connection with Node's `ws`, which sends no `Origin`. The Electron renderer does send one, so it is not this session; it proves who it is by presenting a token like any other client.
-
-Anything on this computer that can open the daemon's loopback port or socket already controls the daemon, so this rule does not widen anyone's authority.
-
-### People
-
-After `hello`, a client with a Firebase session sends `daemon.identity.present.request { idToken }`. The daemon verifies the token (`packages/server/src/server/identity/firebase-id-token.ts`): RS256 over Google's securetoken keys, fetched from `https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com` and cached for the response's `Cache-Control` max-age; `aud` is the project id; `iss` is `https://securetoken.google.com/<projectId>`; `exp` is in the future; `iat` and `auth_time` are not in the future (60 s skew); `sub` is the uid. It binds `{ uid, email, emailVerified }` to the session. Re-presenting replaces the binding. A client re-presents before its token expires.
-
-Ownership is keyed by uid. A matching email never makes someone the owner.
-
-The app presents from `packages/app/src/account/identity-presenter.ts`, mounted per host client in `host-runtime.ts`. It presents after every connect, again five minutes before the token's `exp`, and when the desktop or browser account changes; it asks only hosts with `features.multiplayer` and stops on `unsupported` until the next connect. Tokens come from `identity-token-source.ts`:
-
-- The desktop renderer asks its main process (`get_account_identity_token`), which refreshes the token each time. The refresh token never leaves the main process.
-- A browser uses its web session. `WebAccountService.authorization()` refreshes a cached token that expires within five minutes, because a stale one fails at the daemon.
-- Native iOS and Android have no Google sign-in yet, so they present nothing and show as "Unverified device".
-
-A definite sign-out sends `daemon.identity.present.request { idToken: null }` to hosts with `features.agentMessageAuthors`. Token refresh failures retain the binding and retry; they do not mean signed out. The daemon rejects late verification replies after a newer presentation, sign-out or socket detach. Browser restore also preserves a newer sign-out.
-
-The People binding lasts for the session. Authorship and steering check token expiry at submission. An expired identity cannot borrow its earlier account approval or owner authority; the app asks the person to sign in again.
-
-A matching `clientId` cannot recover that binding. The private handshake token
-described in [architecture.md](architecture.md#websocket-protocol) proves session
-resumption. A client without it starts unverified, even while another socket with
-the same id is connected. Remove and block invalidates the retained session and
-its token. A cold daemon requires identity presentation again.
-
-### Firebase project id
-
-The daemon reads the project id from `OPENKALS_FIREBASE_PROJECT_ID`. Official desktop builds start the daemon with it set to the account project (`openFactoryFirebasePublicConfiguration.projectId` in `packages/desktop/src/account/firebase-public-configuration.ts`, the same value the web app uses in `packages/app/src/account/firebase-public-configuration.ts`). Self-hosted builds don't set it. Without it, `daemon.identity.present` answers `unsupported` and everyone is unverified.
+The private resumption credential described in
+[architecture.md](architecture.md#websocket-protocol) proves session resumption.
+A client id alone cannot recover a session's identity or steering grant. Remove
+and block invalidates the retained session and its credential.
 
 ## Who can steer
 
-Settings → Factory → Who can steer controls one computer. The owner is locked
-and always allowed while their identity is fresh. Approved emails match only
-verified, unexpired identities; the owner UID, not the email, establishes ownership.
+Settings → Factory → Who can steer controls one computer. The local desktop is
+always allowed. A legacy account owner remains allowed while its identity is
+fresh. Historical approved emails match only verified, unexpired identities;
+current unsigned devices use session approvals.
 Anyone else follows **Ask me** or **Block**. Ask me shows an actionable owner
 notice; Block leaves the connection able to watch. This differs from removing
 or blocking a connection below.
@@ -145,6 +135,6 @@ relay credentials are never used for local owner registration.
 
 - Attribute Factory station messages to the person on whose behalf they were sent.
 - Show live viewer/steerer presence in the agent header.
-- Complete native sign-in and verify real accounts across desktop, browser, phone, direct connections and relay.
+- Verify account-free sharing across desktop, browser, phone, direct connections and relay.
 
 The local steering regressions use ephemeral signed identities, real WebSocket/HTTP traffic and trusted plugin subprocesses. They do not prove Google OAuth, native sign-in or relay acceptance.

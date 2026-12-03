@@ -183,27 +183,17 @@ follow the conversation, checklist and resulting documents. Reuse that coworker
 for the next task or pair it with another agent/coworker.
 See [AI CoWorkers](docs/ai-coworkers.md).
 
-## Self-hosting, pairing and optional identity
+## Self-hosting and sharing
 
-The default app starts locally without billing, telemetry, a sign-in gate or a managed update server. Connect using your daemon password and device pairing.
+Builds run without Firebase login, billing, telemetry or a managed update server.
+The desktop controls its own daemon through its private local transport. Existing
+host ownership and steering approvals are preserved when you upgrade.
 
-Optional Firebase integration includes desktop account persistence and
-refresh, browser Google sign-in, host claims, owner registration and verified
-multiplayer identity/steering controls. Connect another device through the
-host's **Pair a device** flow. See [pairing](docs/pairing-account.md) and
-[multiplayer](docs/multiplayer.md).
-
-Self-hosted builds run without OpenFactory account services. To develop the
-account-enabled distribution, use:
-
-```sh
-OPENKALS_DISTRIBUTION=official OPENFACTORY_SSO=1 node scripts/with-public-services.cjs -- npm run dev:desktop
-```
-
-For your own Firebase project and OAuth callbacks, follow
-[Firebase setup](docs/firebase-setup.md). Supply your own Firebase client configuration outside Git; no project keys or private credentials are included.
-Native Firebase sign-in and the complete real-account/device multiplayer test
-matrix remain unfinished, as recorded in the multiplayer guide.
+Connect another device through **Pair a device** using your daemon password and
+the pairing offer. On a desktop-owned host, an unapproved device can watch while
+the local owner allows steering in **Settings → People**. Browser and remote
+connections do not inherit the desktop's local authority. See
+[multiplayer](docs/multiplayer.md) for access rules and remaining device coverage.
 
 ## Self-hosted services
 

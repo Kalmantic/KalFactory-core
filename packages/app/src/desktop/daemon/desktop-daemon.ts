@@ -40,8 +40,9 @@ export interface DesktopAppLogs {
 
 export interface LocalTransportTarget {
   [key: string]: unknown;
-  transportType: "socket" | "pipe";
+  transportType: "socket" | "pipe" | "tcp";
   transportPath: string;
+  protocols?: string[];
 }
 
 interface LocalTransportEventPayload {

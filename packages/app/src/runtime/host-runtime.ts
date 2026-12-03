@@ -40,6 +40,7 @@ import {
 import {
   buildLocalDaemonTransportUrl,
   createDesktopLocalDaemonTransportFactory,
+  isLoopbackDaemonWebSocketUrl,
 } from "@/desktop/daemon/desktop-daemon-transport";
 import { getDesktopHost } from "@/desktop/host";
 import { CLIENT_CAPS } from "@openkals/protocol/client-capabilities";
@@ -526,12 +527,18 @@ function createDefaultDeps(): HostRuntimeControllerDeps {
         });
       }
       if (connection.type === "directTcp") {
+        const url = buildDaemonWebSocketUrl(connection.endpoint, {
+          useTls: connection.useTls ?? false,
+        });
+        // Main's private IPC transport preserves local desktop authority without an account.
+        const desktopLoopback = shouldUseDesktopDaemon() && isLoopbackDaemonWebSocketUrl(url);
         return new DaemonClient({
           ...base,
           ...webSocketConfig,
-          url: buildDaemonWebSocketUrl(connection.endpoint, {
-            useTls: connection.useTls ?? false,
-          }),
+          ...(desktopLoopback && localTransportFactory
+            ? { transportFactory: localTransportFactory }
+            : {}),
+          url,
           ...(connection.password ? { password: connection.password } : {}),
         });
       }
