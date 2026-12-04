@@ -45,6 +45,15 @@ also checks that no Firebase SDK is packaged. The gate uses temporary app/daemon
 state and no model inference. Any failure prevents Apple submission. Disabling
 the broader Factory smoke does not skip this gate.
 
+When intake or planner instructions change, run `npm run qa:pre-dmg:intake`
+before packing. It exercises the public Build now RPC through real Luna planning
+and implementation, an independent Haiku Checker, and host-owned browser
+verification. It pins those cheap models, caps Haiku sessions, uses disposable
+state and per-runtime signal isolation, and records a terminal Factory receipt.
+The test owns its Chrome process outside the signal sandbox; that test adapter
+keeps Chrome's native sandbox enabled. It does not use the production daemon or
+GitHub CI.
+
 ## Local-only testing
 
 When signing credentials are unavailable, use `--local-only --execute` with a
