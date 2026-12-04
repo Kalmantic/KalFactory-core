@@ -184,7 +184,7 @@ try {
   ).template;
   const docs =
     "README.md, docs/design.md, docs/test-cases.md, docs/overview.md, docs/tech.md, docs/plan.md, docs/verification.md, docs/handoff.md";
-  const specification = `Build a small dependency-free space-fan page. Run it with node server.mjs, honor PORT, serve / and JSON /health. The supplied visual direction is a black starfield, warm yellow headline and white text with accessible contrast, intentional responsive spacing, semantic header/main and an original inline SVG star illustration. Show INTAKE_WORKS_282. A button with id confirm-action and data-factory-primary changes #status to exactly CONFIRMED. Include a semantic empty state. Write package.json with start and test scripts; test.mjs must launch a loopback server, test /health and stop and await it in finally. Write concise substantive docs at these exact paths: ${docs}. In docs/test-cases.md, write real Given/When/Then cases for each outcome ID, never an empty checklist or placeholder. For the intent contract, use only space_fan_page and confirmation_action as user-visible outcomes. Keep runtime, test and documentation requirements in Initial run checks and independent review rather than browser outcomes. Use best judgment for remaining details; no questions, external dependencies, research, network except loopback, publishing, deployment, credentials or other external actions. Use one Maker and one independent Checker. Do not launch Chrome or background previews; Host verification owns browser captures.`;
+  const specification = `Build a small dependency-free space-fan page. Run it with node server.mjs, honor PORT, serve / and JSON /health. The supplied visual direction is a black starfield, warm yellow headline and white text with accessible contrast, intentional responsive spacing, semantic header/main and an original inline SVG star illustration. Show INTAKE_WORKS_282. A button with id confirm-action and data-factory-primary changes #status to exactly CONFIRMED. Include a semantic empty state. Write package.json with start and test scripts; test.mjs must launch a loopback server, test /health and stop and await it in finally. Write concise substantive docs at these exact paths: ${docs}. In docs/test-cases.md, write real Given/When/Then cases for each outcome ID, never an empty checklist or placeholder. Before the final receipt, check that every exact required path exists, read the completed docs to ensure they contain substantive content, and run npm test; finish missing files before handing off. For the intent contract, use only space_fan_page and confirmation_action as user-visible outcomes. Keep runtime, test and documentation requirements in Initial run checks and independent review rather than browser outcomes. Use best judgment for remaining details; no questions, external dependencies, research, network except loopback, publishing, deployment, credentials or other external actions. Use one Maker and one independent Checker. Do not launch Chrome or background previews; Host verification owns browser captures.`;
   const template = {
     ...base,
     id: "cheap-intake-regression.v1",
@@ -200,7 +200,7 @@ try {
           ? specification
           : "Review independently without changing files or executing maker-generated code. Batch source inspection into one read of package.json, server.mjs, index.html, test.mjs, README.md and docs/*.md; do not spend separate turns opening each file. Then request Host wide and compact browser evidence including the #confirm-action interaction and semantic empty state. Accept only when immutable host tests, runtime, browser and source evidence demonstrate the exact supplied brief. Return the required Factory contract; never fabricate evidence.",
     })),
-    limits: { ...base.limits, maxConcurrentStations: 1, stationTimeoutMinutes: 8 },
+    limits: { ...base.limits, maxConcurrentStations: 1, stationTimeoutMinutes: 12 },
   };
   const saved = await invoke("factory.template.save", { template });
   console.log(
@@ -224,7 +224,7 @@ try {
   cwd = result.cwd ?? result.intake.cwd;
   report.cwd = cwd;
   workspaceId = result.intake.workspaceId;
-  const deadline = Date.now() + 15 * 60 * 1000;
+  const deadline = Date.now() + 25 * 60 * 1000;
   let last = "";
   const observed = new Set();
   while (Date.now() < deadline) {
