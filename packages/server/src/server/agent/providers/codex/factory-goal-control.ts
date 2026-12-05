@@ -9,6 +9,7 @@ export const FactoryCodexGoalCommandSchema = z
     goalId: z.string().min(1).max(512),
     objective: z.string().trim().min(1).max(32_768),
     tokenBudget: z.number().int().positive().nullable().optional(),
+    deferActivation: z.boolean().optional(),
   })
   .strict();
 type Command = z.infer<typeof FactoryCodexGoalCommandSchema>;
@@ -76,6 +77,17 @@ export class FactoryCodexGoalControl {
     return this.execute(args, connect, true);
   }
 
+  /** Activate only the prepared phase whose actual task has been acknowledged. */
+  async activatePreparedPrompt(
+    messageId: string | undefined,
+    connect: () => Promise<Transport>,
+  ): Promise<void> {
+    const lease = this.lease;
+    if (!this.prepared || !lease || lease.deferActivation !== true || messageId !== lease.goalId)
+      return;
+    await this.execute(JSON.stringify({ ...lease, deferActivation: false }), connect, false);
+  }
+
   private admitStart({
     command,
     current,
@@ -108,6 +120,7 @@ export class FactoryCodexGoalControl {
   ): Promise<string> {
     return this.serialize(async () => {
       const input = FactoryCodexGoalCommandSchema.parse(JSON.parse(args));
+      prepare = prepare || (input.operation === "start" && input.deferActivation === true);
       const transport = await connect();
       const read = async (): Promise<Goal | null> => {
         const result = await transport.request("thread/goal/get", { threadId: transport.threadId });

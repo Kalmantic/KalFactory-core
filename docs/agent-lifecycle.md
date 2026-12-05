@@ -318,6 +318,12 @@ the start; sending another prompt would duplicate the task. Bind its exact nativ
 turn provenance to the startup acknowledgement. Stop and newer activity still
 revoke admission during activation and provenance reads.
 
+Factory Codex Checker phases also reserve their goal paused. Their structured
+task owns startup; activate the goal after that task is acknowledged. Activating
+first can schedule a turn with the preceding phase's response format. Accepted
+steering stays within that turn and keeps its goal ownership; a new task or
+explicit goal command still supersedes the old owner. Maker startup is separate.
+
 Codex persists native goals independently of the transport. Closing that
 transport pauses an active goal, drains queued native turns and records final
 goal usage before shutdown. A refused or unverified pause remains fenced across

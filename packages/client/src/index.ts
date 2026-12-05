@@ -336,6 +336,7 @@ export interface openKalsAgentActions {
   /** True only when the connected host advertises all managed Pi lifecycle capabilities. */
   supportsFactoryPiGoals?(): Promise<boolean>;
   supportsFactoryNativeCodexGoals?(): boolean;
+  supportsFactoryCodexDeferredGoals?(): boolean;
   assertPromptOutputSchemaSupport?(): void;
   list(options?: openKalsAgentListOptions): Promise<openKalsAgentListResult>;
   /** Includes persisted agents whose provider is no longer available. */
@@ -540,6 +541,8 @@ export function createopenKalsApi(daemonClient: DaemonClient): openKalsApi {
     },
     agents: {
       assertPromptOutputSchemaSupport: () => daemonClient.assertPromptOutputSchemaSupport(),
+      supportsFactoryCodexDeferredGoals: () =>
+        daemonClient.getLastServerInfoMessage()?.features?.factoryCodexDeferredGoalsV1 === true,
       supportsFactoryNativeCodexGoals: () =>
         daemonClient.getLastServerInfoMessage()?.features?.factoryNativeCodexGoalsV1 === true,
       supportsFactoryPiGoals: async () => {

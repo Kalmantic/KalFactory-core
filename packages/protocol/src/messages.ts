@@ -3721,6 +3721,7 @@ export const ServerInfoStatusPayloadSchema = z
         factoryGoalTurnReceiptsV1: z.boolean().optional(),
         factoryGoalDispatchResultsV1: z.boolean().optional(),
         factoryNativeCodexGoalsV1: z.boolean().optional(),
+        factoryCodexDeferredGoalsV1: z.boolean().optional(),
         agentPromptOutputSchemaV1: z.boolean().optional(),
         agentRuntimeRetirementV1: z.boolean().optional(),
         factoryQuotaRecoveryV1: z.boolean().optional(),

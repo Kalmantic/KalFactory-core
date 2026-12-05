@@ -292,10 +292,15 @@ test("Factory Pi attempts require explicit durable reservation support before se
 test("Factory native Codex goals require the explicit host capability", async () => {
   const older = await connectClient({});
   expect(older.client.agents.supportsFactoryNativeCodexGoals?.()).toBe(false);
+  expect(older.client.agents.supportsFactoryCodexDeferredGoals?.()).toBe(false);
   await older.client.close();
   FakeWebSocket.instances.length = 0;
-  const modern = await connectClient({ factoryNativeCodexGoalsV1: true });
+  const modern = await connectClient({
+    factoryNativeCodexGoalsV1: true,
+    factoryCodexDeferredGoalsV1: true,
+  });
   expect(modern.client.agents.supportsFactoryNativeCodexGoals?.()).toBe(true);
+  expect(modern.client.agents.supportsFactoryCodexDeferredGoals?.()).toBe(true);
   await modern.client.close();
 });
 

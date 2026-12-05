@@ -38,6 +38,28 @@ Its two-station Factory/PR plans cover execution, not the entire planning,
 GitHub intake or product/browser-verification flow. Record that scope separately
 from exact-package UI acceptance.
 
+When Checker handoff changes, run `npm run proof:codex-checker` and
+`npm run proof:claude-host-correction` from the sibling Plugins checkout. These
+bounded Luna and Haiku checks cover Phase 1 and a same-agent target correction;
+Luna also receives an active conversation message. Their two-marker fixture
+does not establish browser or product acceptance. Run
+`npm run proof:checker-browser -- --luna` and `npm run proof:checker-browser`
+in Plugins for real two-phase Luna and Haiku checks around host browser evidence.
+Preflight the fixture without model calls using
+`npm run proof:checker-browser -- --host-only`. The fixture seeds its source
+without a live Maker or planner and narrows review guidance to its approved
+journey. Six desktop/compact captures cover archive, return and reload states.
+It exercises smooth scrolling, exact single-action evidence and a fresh final
+Checker under the original station deadline. Keep full generated-app intake
+results separate: generation quality can exhaust its budget while the Checker
+handoffs themselves succeed.
+
+The fixed-artifact browser proof keeps a private process signal boundary and
+uses Codex Full Access or Claude Bypass only inside that fixture. macOS rejects
+nesting Codex Auto's native sandbox there (`sandbox_apply: Operation not
+permitted`). That proof makes no Auto-mode claim; use the separate Auto harness
+above for that evidence. Do not add a production fallback from Auto to Full Access.
+
 The after-sign gate launches the real signed app with a retained owner from an
 older installation. Desktop and compact layouts must allow a workspace mutation
 without Firebase login, retain the owner, and reject an unapproved browser. It

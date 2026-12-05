@@ -160,3 +160,22 @@ describe("Factory native Codex goal handoff", () => {
     expect(f.stopCurrentTurn).toHaveBeenCalledTimes(1);
   });
 });
+
+test("ordinary task acknowledgement cannot activate a daemon recovery reservation", async () => {
+  const f = fixture();
+  const connect = async () => ({
+    threadId: "thread",
+    request: f.request,
+    stopCurrentTurn: f.stopCurrentTurn,
+  });
+  await f.control.prepare(JSON.stringify({ operation: "start", ...f.input }), connect);
+  await f.control.activatePreparedPrompt(f.input.goalId, connect);
+  expect(await f.request("thread/goal/get", { threadId: "thread" })).toEqual({
+    goal: { objective: f.input.objective, status: "paused" },
+  });
+  expect(f.request.mock.calls.filter(([method]) => method === "thread/goal/set")).toHaveLength(1);
+  await f.run("start");
+  expect(await f.request("thread/goal/get", { threadId: "thread" })).toEqual({
+    goal: { objective: f.input.objective, status: "active" },
+  });
+});

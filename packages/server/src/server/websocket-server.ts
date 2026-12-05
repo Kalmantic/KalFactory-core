@@ -1959,6 +1959,7 @@ export class VoiceAssistantWebSocketServer {
         factoryGoalTurnReceiptsV1: true,
         factoryGoalDispatchResultsV1: true,
         factoryNativeCodexGoalsV1: true,
+        factoryCodexDeferredGoalsV1: true,
         agentPromptOutputSchemaV1: true,
         agentRuntimeRetirementV1: true,
         agentRecoveryHandoffEvidenceV1: true,

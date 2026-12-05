@@ -4310,7 +4310,13 @@ export class CodexAppServerAgentSession implements AgentSession {
         hasDeveloperInstructions: turnStart.hasDeveloperInstructions,
         hasCodexConfig: turnStart.hasCodexConfig,
       });
-      await this.client.request("turn/start", turnStart.params, TURN_START_TIMEOUT_MS);
+      const taskClient = this.client;
+      await taskClient.request("turn/start", turnStart.params, TURN_START_TIMEOUT_MS);
+      await this.factoryGoalControl.activatePreparedPrompt(options?.clientMessageId, async () => {
+        if (this.closed || this.client !== taskClient)
+          throw new Error("The prepared Factory goal lost its runtime before activation");
+        return this.factoryGoalTransport();
+      });
       return { turnId };
     } catch (error) {
       this.pendingForegroundTurnIdentification?.resolve(null);
@@ -4384,7 +4390,8 @@ export class CodexAppServerAgentSession implements AgentSession {
     prompt: AgentPromptInput,
     options: SteerActiveTurnOptions,
   ): Promise<SteerResult> {
-    this.factoryGoalControl.observePrompt(options.clientMessageId);
+    // Steering continues the admitted turn under its existing goal. A new turn
+    // or explicit /goal command revokes Factory ownership through those paths.
     const client = this.client;
     const threadId = this.currentThreadId;
     const nativeTurnId = this.currentTurnId;
@@ -5204,6 +5211,23 @@ export class CodexAppServerAgentSession implements AgentSession {
     return this.goalsEnabled && this.client !== null;
   }
 
+  private factoryGoalTransport() {
+    const client = this.client;
+    const threadId = this.currentThreadId;
+    if (!client || !threadId || this.closed) throw new Error("Codex thread is not available");
+    return {
+      threadId,
+      request: (method: string, params: Record<string, unknown>) =>
+        client.request(method, params, 15_000),
+      stopCurrentTurn: (admission: () => void) =>
+        stopFactoryCodexGoalTurns({
+          threadId,
+          request: (method, params) => client.request(method, params, 15_000),
+          admission,
+        }),
+    };
+  }
+
   tryHandleOutOfBand(prompt: AgentPromptInput): {
     preservesRecoveryOwner?: true;
     run(ctx: { emit: (event: AgentStreamEvent) => void }): Promise<void>;
@@ -5219,19 +5243,7 @@ export class CodexAppServerAgentSession implements AgentSession {
               await this.connect();
               if (this.currentThreadId) await this.ensureThreadLoaded();
               else await this.ensureThread();
-              const client = this.client;
-              const threadId = this.currentThreadId;
-              if (!client || !threadId) throw new Error("Codex thread is not available");
-              return {
-                threadId,
-                request: (method, params) => client.request(method, params, 15_000),
-                stopCurrentTurn: (admission) =>
-                  stopFactoryCodexGoalTurns({
-                    threadId,
-                    request: (method, params) => client.request(method, params, 15_000),
-                    admission,
-                  }),
-              };
+              return this.factoryGoalTransport();
             },
           );
           emit({
