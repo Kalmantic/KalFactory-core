@@ -984,7 +984,7 @@ export const ja: TranslationResources = {
           updateCurrent: "このブランチはすでに{{baseRef}}と最新の状態のため、更新は利用できません",
           mergePrNoGithub: "GitHubが接続されていないため、PRのマージは現在利用できません",
           archiveNotWorktree:
-            "このワークスペースはopen-Factoryワークツリーとして作成されていないため、アーカイブはここでは利用できません",
+            "このワークスペースはKalFactoryワークツリーとして作成されていないため、アーカイブはここでは利用できません",
           mergePrNoForge: "{{brand}}が接続されていないため、{{noun}}のマージは現在利用できません",
           mergePrMissing: "プルリクエストがまだないため、PRのマージは利用できません",
           mergePrDraft: "プルリクエストがまだドラフトのため、PRのマージは利用できません",
@@ -1264,7 +1264,7 @@ export const ja: TranslationResources = {
       discord: "Discord",
       github: "GitHub Issueを作成",
       whatsNew: "新着情報",
-      appName: "open-Factory",
+      appName: "KalFactory",
     },
     sections: {
       factoryStatus: "ファクトリーの状態",
@@ -1403,7 +1403,7 @@ export const ja: TranslationResources = {
   },
   desktop: {
     quitting: {
-      title: "open-Factoryを終了中...",
+      title: "KalFactoryを終了中...",
       detail: "ローカルデーモンを停止中。",
     },
     daemon: {
@@ -1417,20 +1417,20 @@ export const ja: TranslationResources = {
       },
       management: {
         title: "組み込みデーモンを管理",
-        hint: "open-Factoryが組み込みデーモンを起動・停止できるようにする",
+        hint: "KalFactoryが組み込みデーモンを起動・停止できるようにする",
         pauseTitle: "組み込みデーモンを一時停止",
         pauseMessage:
           "これにより組み込みデーモンが即座に停止します。組み込みデーモンに接続されている実行中のエージェントとターミナルが停止されます。",
         pauseAndStop: "一時停止して停止",
         registrationFailed:
-          "組み込みデーモンは起動しましたが、open-Factoryがlocalhostの接続を保存できませんでした。デーモン管理をオフにしてから再度オンにするか、localhostを手動で追加してください。",
+          "組み込みデーモンは起動しましたが、KalFactoryがlocalhostの接続を保存できませんでした。デーモン管理をオフにしてから再度オンにするか、localhostを手動で追加してください。",
         pausedStopFailed:
-          "組み込みデーモン管理は一時停止されましたが、open-Factoryがデーモンを停止できませんでした。",
+          "組み込みデーモン管理は一時停止されましたが、KalFactoryがデーモンを停止できませんでした。",
         updateFailed: "組み込みデーモン管理を更新できません。",
       },
       keepRunning: {
         title: "終了後もデーモンを実行し続ける",
-        hint: "open-Factoryを終了してもデーモンは実行し続けます",
+        hint: "KalFactoryを終了してもデーモンは実行し続けます",
       },
       logs: {
         title: "ログファイル",
@@ -1501,7 +1501,7 @@ export const ja: TranslationResources = {
     },
     rosetta: {
       title: "Apple Siliconビルドをダウンロード",
-      runningIntel: "Apple Silicon上のRosettaでopen-FactoryのIntelビルドを実行しています。",
+      runningIntel: "Apple Silicon上のRosettaでKalFactoryのIntelビルドを実行しています。",
       highCpu:
         "これにより高いCPU使用率が発生します。修正するにはApple Siliconビルドをダウンロードしてください。",
       download: "ダウンロード",
@@ -1544,7 +1544,7 @@ export const ja: TranslationResources = {
         microphone: "マイクのステータスはまだ確認されていません。",
       },
       testNotification: {
-        title: "open-Factory通知テスト",
+        title: "KalFactory通知テスト",
         body: "これが見えれば、デスクトップ通知は機能しています。",
         notDelivered: "通知が届きませんでした。システム設定 > 通知を確認してください。",
         failed: "通知の送信に失敗しました。",
@@ -1558,7 +1558,7 @@ export const ja: TranslationResources = {
     },
   },
   rootError: {
-    title: "open-Factory で問題が発生しました。",
+    title: "KalFactory で問題が発生しました。",
     body: "アプリを再読み込みするにはもう一度お試しください。繰り返し発生する場合は、以下の詳細を添えて報告してください。",
     details: "詳細",
   },
@@ -1733,7 +1733,7 @@ export const ja: TranslationResources = {
     },
   },
   onboarding: {
-    title: "open-Factoryへようこそ",
+    title: "KalFactoryへようこそ",
     subtitle: "始めるにはコンピューターに接続してください",
     actions: {
       settings: "設定",
@@ -1824,7 +1824,7 @@ export const ja: TranslationResources = {
     },
     direct: {
       title: "直接接続",
-      helper: "open-Factoryサーバーのアドレスを入力してください。",
+      helper: "KalFactoryサーバーのアドレスを入力してください。",
       fields: {
         host: "ホスト",
         port: "ポート",
@@ -1907,15 +1907,15 @@ export const ja: TranslationResources = {
       enableDescription:
         "リレーを使うと、このデバイスからどこでも接続できます。ペアリング通信はエンドツーエンドで暗号化されます。",
       relayDocs: "リレーの仕組み",
-      relayDocsAccessibility: "open-Factory リレーの仕組みを読む",
+      relayDocsAccessibility: "KalFactory リレーの仕組みを読む",
       enableRelay: "リレーを有効にする",
       enablingRelay: "有効化中...",
       notNow: "今はしない",
       directConnectionHint:
         "リレーを使わない場合は、TCP、Tailscale、または別の VPN で直接接続してください。QR コードは作成されません。",
-      updateRequired: "open-Factory Desktop からリレーを有効にするにはホストを更新してください。",
+      updateRequired: "KalFactory Desktop からリレーを有効にするにはホストを更新してください。",
       unavailable: "ペアリングオファーが利用できません。",
-      hint: "スマートフォンのopen-FactoryでこのQRコードをスキャンするか、以下のリンクをコピーしてください。",
+      hint: "スマートフォンのKalFactoryでこのQRコードをスキャンするか、以下のリンクをコピーしてください。",
       qrUnavailable: "QRコードが利用できません。",
       qrAccessibility: "ペアリング QR コード",
       retry: "再試行",
@@ -1970,7 +1970,7 @@ export const ja: TranslationResources = {
   serviceUrl: {
     title: "サービスURLを開く",
     message: "{{url}}を開きますか？",
-    inopenKals: "open-Factoryで",
+    inopenKals: "KalFactoryで",
     externalBrowser: "外部ブラウザ",
     dontAskAgain: "次回から確認しない",
   },
@@ -2088,8 +2088,8 @@ export const ja: TranslationResources = {
       other: "その他のツールを{{count}}回使用",
     },
     openkalsCalls: {
-      one: "open-Factoryを{{count}}回呼び出し",
-      other: "open-Factoryを{{count}}回呼び出し",
+      one: "KalFactoryを{{count}}回呼び出し",
+      other: "KalFactoryを{{count}}回呼び出し",
     },
     and: "および",
   },
@@ -2220,7 +2220,7 @@ export const ja: TranslationResources = {
       send: "送信",
       sending: "送信中...",
       sentTitle: "テスト通知を送信しました",
-      sentDescription: "open-Factory が通知をオペレーティングシステムに渡しました。",
+      sentDescription: "KalFactory が通知をオペレーティングシステムに渡しました。",
       sendFailedTitle: "テスト通知を送信できません",
     },
     account: accountSettings.ja,
@@ -2264,10 +2264,10 @@ export const ja: TranslationResources = {
       selection: "モデル選択",
       automatic: "自動",
       preferred: "手動",
-      automaticHint: "open-Factory が利用可能な高速モデルを選択します",
-      preferredHint: "open-Factory が使用するモデルを選択します",
+      automaticHint: "KalFactory が利用可能な高速モデルを選択します",
+      preferredHint: "KalFactory が使用するモデルを選択します",
       model: "モデル",
-      fallbackHint: "利用できない場合、open-Factory は別の利用可能なモデルを使用します",
+      fallbackHint: "利用できない場合、KalFactory は別の利用可能なモデルを使用します",
       docs: "ドキュメント",
       saveError: "メタデータ生成を更新できません",
     },
@@ -2319,7 +2319,7 @@ export const ja: TranslationResources = {
         description: "実行中のスクリプトからURLを開く場所",
         options: {
           ask: "確認する",
-          inApp: "open-Factoryで",
+          inApp: "KalFactoryで",
           external: "外部ブラウザ",
         },
       },
@@ -2395,7 +2395,7 @@ export const ja: TranslationResources = {
         label: "アプリの更新",
         readyToInstall: "インストール準備完了: {{version}}",
         installTitle: "デスクトップの更新をインストール",
-        installMessage: "このコンピューターのopen-Factoryを更新します",
+        installMessage: "このコンピューターのKalFactoryを更新します",
         installConfirm: "更新をインストール",
         update: "更新",
         updateTo: "{{version}}に更新",
@@ -2660,11 +2660,11 @@ export const ja: TranslationResources = {
         title: "スキル",
         description: "エージェントがCLI経由でオーケストレーションできるようにします。",
         updateAvailable: "更新が利用可能",
-        updateTitle: "open-Factoryスキルを更新しますか？",
+        updateTitle: "KalFactoryスキルを更新しますか？",
         updateFallback: "バンドルされたスキルをマシンに同期します。",
-        uninstallTitle: "open-Factoryスキルをアンインストールしますか？",
+        uninstallTitle: "KalFactoryスキルをアンインストールしますか？",
         uninstallMessage:
-          "~/.agents、~/.claude、~/.codexからすべてのopen-Factoryオーケストレーションスキルを削除します。",
+          "~/.agents、~/.claude、~/.codexからすべてのKalFactoryオーケストレーションスキルを削除します。",
         choose: "スキルを選択",
         chooseAll: "すべてのスキル",
         chooseAllHint:
@@ -2778,9 +2778,9 @@ export const ja: TranslationResources = {
         title: "ツール",
         unavailable: "オーケストレーションを管理するにはこのホストに接続してください",
         enableTools: {
-          title: "open-Factoryツールを有効にする",
+          title: "KalFactoryツールを有効にする",
           hint: "エージェントがワークツリー、エージェント、スケジュールを管理できるようになります",
-          accessibilityLabel: "open-Factoryツールを有効にする",
+          accessibilityLabel: "KalFactoryツールを有効にする",
         },
         systemPrompt: {
           title: "システムプロンプト",
@@ -2913,7 +2913,7 @@ export const ja: TranslationResources = {
           deleteFiles: "ファイルを削除",
           deleting: "削除中...",
           deleteBody:
-            "製品ファイル、証拠、チェックポイントを削除します。open-Factory からは復元できません。",
+            "製品ファイル、証拠、チェックポイントを削除します。KalFactory からは復元できません。",
           deleteResult: "削除 {{completed}}。未変更 {{untouched}}。",
           deleteFailed: "削除は止まりました。終わらなかったパスはディスクに残ります。",
           close: "閉じる",
@@ -3029,15 +3029,15 @@ export const ja: TranslationResources = {
             "このホストは接続されていません。再起動する前にオンラインになるまでお待ちください。",
           offlineTitle: "ホストオフライン",
           offlineMessage:
-            "このホストはオフラインです。open-Factoryが自動再接続します。再起動は、ホストがオンラインに戻ってから行ってください。",
+            "このホストはオフラインです。KalFactoryが自動再接続します。再起動は、ホストがオンラインに戻ってから行ってください。",
           requestFailedTitle: "エラー",
           requestFailedMessage:
-            "再起動リクエストの送信に失敗しました。open-Factoryは自動的に再接続します。ホストがオンラインになったら再試行してください。",
+            "再起動リクエストの送信に失敗しました。KalFactoryは自動的に再接続します。ホストがオンラインになったら再試行してください。",
           dialogFailedMessage: "再起動確認ダイアログを開けませんでした。",
         },
         update: {
           desktopManagedHint:
-            "このデーモンはopen-Factory Desktopによって管理されています。ホスト上のopen-Factory Desktopを更新してください。",
+            "このデーモンはKalFactory Desktopによって管理されています。ホスト上のKalFactory Desktopを更新してください。",
           title: "デーモンを更新",
           hint: "デーモンを最新バージョンに更新して再起動します",
           confirm: "更新",
@@ -3220,7 +3220,7 @@ export const ja: TranslationResources = {
         saveBlockedCommand: "保存するには、{{script}}にコマンドを入力してください",
         editScript: "{{name}}を編集",
         runAsService: "サービスとして実行",
-        serviceHint: "open-Factoryがプロセスを監督し、$OPENKALS_PORTを通じてポートを割り当てます",
+        serviceHint: "KalFactoryがプロセスを監督し、$OPENKALS_PORTを通じてポートを割り当てます",
         actions: {
           add: "スクリプトを追加",
           edit: "編集",
@@ -3229,7 +3229,7 @@ export const ja: TranslationResources = {
       },
       metadata: {
         title: "メタデータ生成",
-        info: "open-Factoryがメタデータ生成に使うAIプロンプトへ追加する、プロジェクト固有の指示です。ブランチ名、コミット形式、PR形式など、チームの規約を反映するために使います。",
+        info: "KalFactoryがメタデータ生成に使うAIプロンプトへ追加する、プロジェクト固有の指示です。ブランチ名、コミット形式、PR形式など、チームの規約を反映するために使います。",
         branchName: "ブランチ名",
         branchNamePlaceholder: "ブランチ名は feat/ または fix/ で始め、個人ブランチは mb/ にする",
         commitMessage: "コミットメッセージ",

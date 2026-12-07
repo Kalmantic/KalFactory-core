@@ -6,7 +6,7 @@ const DISTRIBUTIONS = Object.freeze({
   official: Object.freeze({
     id: "official",
     productName: "KalFactory",
-    windowTitle: "KalFactory by Open Factory AI",
+    windowTitle: "KalFactory",
     artifactName: "KalFactory",
     officialAccount: false,
     officialUpdater: false,
@@ -15,7 +15,7 @@ const DISTRIBUTIONS = Object.freeze({
   "self-hosted": Object.freeze({
     id: "self-hosted",
     productName: "KalFactory",
-    windowTitle: "KalFactory by Open Factory AI",
+    windowTitle: "KalFactory",
     artifactName: "KalFactory",
     officialAccount: false,
     officialUpdater: false,

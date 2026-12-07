@@ -6,7 +6,7 @@ Read [design.md](design.md) for tokens, sentence case, and primitives. Read [i18
 
 ## Product name
 
-Settings use the resolved product name from [Distribution](distribution.md): **open-Factory** in official builds and **openKals** in self-hosted builds. Do not hard-code either name in shared settings copy.
+Settings use the resolved **KalFactory** product name from [Distribution](distribution.md) in both build profiles. Keep translated product labels aligned with it.
 
 Leave these alone:
 

@@ -12,9 +12,10 @@ The repositories are `KalFactory-core`, `KalFactory-plugins` and
 An absent value selects `self-hosted`; another non-empty value fails the build.
 `APP_VARIANT` selects production/debug independently.
 
-Both profiles display KalFactory, use the window title KalFactory
-by Open Factory AI and produce KalFactory artifacts. The self-hosted
-profile needs no managed account, billing service or telemetry backend. Both
+Both profiles display KalFactory, use the window title KalFactory and produce
+KalFactory artifacts. Keep Open Factory AI in publisher credits, not the product
+name. The self-hosted profile needs no managed account, billing service or
+telemetry backend. Both
 profiles disable Firebase sign-in and its OAuth callback registration. Local
 desktop authority comes from the private IPC transport; remote steering uses the
 host approval rules in [Multiplayer](multiplayer.md).

@@ -51,7 +51,7 @@ describe("desktop distribution contract", () => {
         isPackaged: true,
         testAppName: "KalFactory",
       }),
-    ).toEqual({ appName: "KalFactory", windowTitle: "KalFactory by Open Factory AI" });
+    ).toEqual({ appName: "KalFactory", windowTitle: "KalFactory" });
     expect(
       resolveDesktopDisplayNames({
         distribution,

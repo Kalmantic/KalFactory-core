@@ -3,7 +3,7 @@ export type DesktopDistributionId = "official" | "self-hosted";
 export interface DesktopDistribution {
   id: DesktopDistributionId;
   productName: "KalFactory";
-  windowTitle: "KalFactory by Open Factory AI";
+  windowTitle: "KalFactory";
   officialAccount: boolean;
   officialUpdater: boolean;
   officialOAuthProtocol: boolean;
@@ -18,7 +18,7 @@ const DISTRIBUTIONS: Record<DesktopDistributionId, DesktopDistribution> = {
   official: {
     id: "official",
     productName: "KalFactory",
-    windowTitle: "KalFactory by Open Factory AI",
+    windowTitle: "KalFactory",
     officialAccount: false,
     officialUpdater: false,
     officialOAuthProtocol: false,
@@ -26,7 +26,7 @@ const DISTRIBUTIONS: Record<DesktopDistributionId, DesktopDistribution> = {
   "self-hosted": {
     id: "self-hosted",
     productName: "KalFactory",
-    windowTitle: "KalFactory by Open Factory AI",
+    windowTitle: "KalFactory",
     officialAccount: false,
     officialUpdater: false,
     officialOAuthProtocol: false,

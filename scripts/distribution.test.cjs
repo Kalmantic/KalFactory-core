@@ -15,7 +15,7 @@ test("missing and blank selectors resolve to the self-hosted distribution", () =
     assert.deepEqual(resolveDistribution(environment), {
       id: "self-hosted",
       productName: "KalFactory",
-      windowTitle: "KalFactory by Open Factory AI",
+      windowTitle: "KalFactory",
       artifactName: "KalFactory",
       officialAccount: false,
       officialUpdater: false,
@@ -28,7 +28,7 @@ test("both build profiles disable account services and OAuth callbacks", () => {
   assert.deepEqual(resolveDistribution({ [DISTRIBUTION_ENV]: "official" }), {
     id: "official",
     productName: "KalFactory",
-    windowTitle: "KalFactory by Open Factory AI",
+    windowTitle: "KalFactory",
     artifactName: "KalFactory",
     officialAccount: false,
     officialUpdater: false,

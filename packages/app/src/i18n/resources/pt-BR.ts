@@ -997,7 +997,7 @@ export const ptBR: TranslationResources = {
           mergePrNoGithub:
             "Merge da PR não está disponível agora porque o GitHub não está conectado",
           archiveNotWorktree:
-            "Arquivar não está disponível aqui porque este workspace não foi criado como um worktree do open-Factory",
+            "Arquivar não está disponível aqui porque este workspace não foi criado como um worktree do KalFactory",
           mergePrNoForge:
             "Merge da {{noun}} não está disponível agora porque o {{brand}} não está conectado",
           mergePrMissing: "Merge da PR não está disponível porque ainda não há uma pull request",
@@ -1280,7 +1280,7 @@ export const ptBR: TranslationResources = {
       discord: "Discord",
       github: "Criar issue no GitHub",
       whatsNew: "Novidades",
-      appName: "open-Factory",
+      appName: "KalFactory",
     },
     sections: {
       factoryStatus: "Status da fábrica",
@@ -1419,7 +1419,7 @@ export const ptBR: TranslationResources = {
   },
   desktop: {
     quitting: {
-      title: "Saindo do open-Factory...",
+      title: "Saindo do KalFactory...",
       detail: "Parando o daemon local.",
     },
     daemon: {
@@ -1433,20 +1433,20 @@ export const ptBR: TranslationResources = {
       },
       management: {
         title: "Gerenciar daemon integrado",
-        hint: "Permitir que o open-Factory inicie e pare o daemon integrado",
+        hint: "Permitir que o KalFactory inicie e pare o daemon integrado",
         pauseTitle: "Pausar daemon integrado",
         pauseMessage:
           "Isso vai parar o daemon integrado imediatamente. Agentes e terminais em execução conectados ao daemon integrado serão interrompidos.",
         pauseAndStop: "Pausar e parar",
         registrationFailed:
-          "O daemon integrado foi iniciado, mas o open-Factory não conseguiu salvar a conexão localhost. Desative e reative o gerenciamento do daemon ou adicione localhost manualmente.",
+          "O daemon integrado foi iniciado, mas o KalFactory não conseguiu salvar a conexão localhost. Desative e reative o gerenciamento do daemon ou adicione localhost manualmente.",
         pausedStopFailed:
-          "O gerenciamento do daemon integrado foi pausado, mas o open-Factory não conseguiu parar o daemon.",
+          "O gerenciamento do daemon integrado foi pausado, mas o KalFactory não conseguiu parar o daemon.",
         updateFailed: "Não foi possível atualizar o gerenciamento do daemon integrado.",
       },
       keepRunning: {
         title: "Manter daemon em execução ao sair",
-        hint: "O daemon continua em execução quando você sai do open-Factory",
+        hint: "O daemon continua em execução quando você sai do KalFactory",
       },
       logs: {
         title: "Arquivo de log",
@@ -1520,7 +1520,7 @@ export const ptBR: TranslationResources = {
     rosetta: {
       title: "Baixar a build para Apple Silicon",
       runningIntel:
-        "Você está executando a build Intel do open-Factory pelo Rosetta no Apple Silicon.",
+        "Você está executando a build Intel do KalFactory pelo Rosetta no Apple Silicon.",
       highCpu: "Isso causa alto uso de CPU. Baixe a build para Apple Silicon para corrigir.",
       download: "Baixar",
     },
@@ -1562,7 +1562,7 @@ export const ptBR: TranslationResources = {
         microphone: "O status do microfone ainda não foi verificado.",
       },
       testNotification: {
-        title: "Teste de notificação do open-Factory",
+        title: "Teste de notificação do KalFactory",
         body: "Se você consegue ver isto, as notificações desktop funcionam.",
         notDelivered:
           "A notificação não foi entregue. Verifique Ajustes do Sistema > Notificações.",
@@ -1577,7 +1577,7 @@ export const ptBR: TranslationResources = {
     },
   },
   rootError: {
-    title: "O open-Factory encontrou um problema.",
+    title: "O KalFactory encontrou um problema.",
     body: "Tente novamente para recarregar o app. Se isso continuar acontecendo, inclua os detalhes abaixo ao relatar o problema.",
     details: "Detalhes",
   },
@@ -1752,7 +1752,7 @@ export const ptBR: TranslationResources = {
     },
   },
   onboarding: {
-    title: "Bem-vindo ao open-Factory",
+    title: "Bem-vindo ao KalFactory",
     subtitle: "Conecte seu computador para começar",
     actions: {
       settings: "Configurações",
@@ -1843,7 +1843,7 @@ export const ptBR: TranslationResources = {
     },
     direct: {
       title: "Conexão direta",
-      helper: "Informe o endereço de um servidor open-Factory.",
+      helper: "Informe o endereço de um servidor KalFactory.",
       fields: {
         host: "Host",
         port: "Porta",
@@ -1926,15 +1926,15 @@ export const ptBR: TranslationResources = {
       enableDescription:
         "O relay permite conectar este dispositivo de qualquer lugar. O tráfego de pareamento é criptografado de ponta a ponta.",
       relayDocs: "Como o relay funciona",
-      relayDocsAccessibility: "Leia como o relay do open-Factory funciona",
+      relayDocsAccessibility: "Leia como o relay do KalFactory funciona",
       enableRelay: "Ativar relay",
       enablingRelay: "Ativando...",
       notNow: "Agora não",
       directConnectionHint:
         "Sem relay, conecte diretamente por TCP, Tailscale ou outra VPN. Nenhum código QR é criado.",
-      updateRequired: "Atualize o host para ativar o relay pelo open-Factory Desktop.",
+      updateRequired: "Atualize o host para ativar o relay pelo KalFactory Desktop.",
       unavailable: "Oferta de pareamento indisponível.",
-      hint: "Escaneie este QR code com o open-Factory no seu celular ou copie o link abaixo.",
+      hint: "Escaneie este QR code com o KalFactory no seu celular ou copie o link abaixo.",
       qrUnavailable: "QR code indisponível.",
       qrAccessibility: "Código QR de pareamento",
       retry: "Tentar novamente",
@@ -1989,7 +1989,7 @@ export const ptBR: TranslationResources = {
   serviceUrl: {
     title: "Abrir URL do serviço",
     message: "Abrir {{url}}?",
-    inopenKals: "No open-Factory",
+    inopenKals: "No KalFactory",
     externalBrowser: "Navegador externo",
     dontAskAgain: "Não perguntar novamente",
   },
@@ -2106,8 +2106,8 @@ export const ptBR: TranslationResources = {
       other: "usou {{count}} outras ferramentas",
     },
     openkalsCalls: {
-      one: "chamou o open-Factory {{count}} vez",
-      other: "chamou o open-Factory {{count}} vezes",
+      one: "chamou o KalFactory {{count}} vez",
+      other: "chamou o KalFactory {{count}} vezes",
     },
     and: "e",
   },
@@ -2238,7 +2238,7 @@ export const ptBR: TranslationResources = {
       send: "Enviar",
       sending: "Enviando...",
       sentTitle: "Notificação de teste enviada",
-      sentDescription: "O open-Factory entregou a notificação ao sistema operacional.",
+      sentDescription: "O KalFactory entregou a notificação ao sistema operacional.",
       sendFailedTitle: "Não foi possível enviar a notificação de teste",
     },
     account: accountSettings["pt-BR"],
@@ -2278,14 +2278,14 @@ export const ptBR: TranslationResources = {
     metadataGeneration: {
       title: "Nomes",
       description:
-        "Escolha o modelo usado pelo open-Factory para títulos de espaços de trabalho, nomes de branches, mensagens de commit e rascunhos de pull request",
+        "Escolha o modelo usado pelo KalFactory para títulos de espaços de trabalho, nomes de branches, mensagens de commit e rascunhos de pull request",
       selection: "Seleção de modelo",
       automatic: "Automática",
       preferred: "Manual",
-      automaticHint: "O open-Factory escolhe um modelo rápido disponível",
-      preferredHint: "Escolha o modelo que o open-Factory usa",
+      automaticHint: "O KalFactory escolhe um modelo rápido disponível",
+      preferredHint: "Escolha o modelo que o KalFactory usa",
       model: "Modelo",
-      fallbackHint: "Se ele não estiver disponível, o open-Factory usa outro modelo disponível",
+      fallbackHint: "Se ele não estiver disponível, o KalFactory usa outro modelo disponível",
       docs: "Documentação",
       saveError: "Não foi possível atualizar a geração de metadados",
     },
@@ -2310,7 +2310,7 @@ export const ptBR: TranslationResources = {
       browserData: {
         title: "Dados do navegador",
         siteData: "Cookies e dados de sites",
-        description: "As abas do navegador compartilham logins e dados de sites no open-Factory.",
+        description: "As abas do navegador compartilham logins e dados de sites no KalFactory.",
         clear: "Limpar dados do navegador",
         clearing: "Limpando...",
         confirmTitle: "Limpar dados do navegador?",
@@ -2339,7 +2339,7 @@ export const ptBR: TranslationResources = {
         description: "Onde abrir URLs de scripts em execução",
         options: {
           ask: "Perguntar",
-          inApp: "No open-Factory",
+          inApp: "No KalFactory",
           external: "Navegador externo",
         },
       },
@@ -2415,7 +2415,7 @@ export const ptBR: TranslationResources = {
         label: "Atualizações do app",
         readyToInstall: "Pronta para instalar: {{version}}",
         installTitle: "Instalar atualização desktop",
-        installMessage: "Isso atualiza o open-Factory neste computador",
+        installMessage: "Isso atualiza o KalFactory neste computador",
         installConfirm: "Instalar atualização",
         update: "Atualizar",
         updateTo: "Atualizar para {{version}}",
@@ -2680,11 +2680,11 @@ export const ptBR: TranslationResources = {
         title: "Habilidades",
         description: "Ensine seus agentes a orquestrar pela CLI",
         updateAvailable: "Atualização disponível",
-        updateTitle: "Atualizar open-Factory skills?",
+        updateTitle: "Atualizar KalFactory skills?",
         updateFallback: "Sincronize as skills incluídas com sua máquina.",
-        uninstallTitle: "Desinstalar open-Factory skills?",
+        uninstallTitle: "Desinstalar KalFactory skills?",
         uninstallMessage:
-          "Remove todas as skills de orquestração do open-Factory de ~/.agents, ~/.claude e ~/.codex.",
+          "Remove todas as skills de orquestração do KalFactory de ~/.agents, ~/.claude e ~/.codex.",
         choose: "Escolher skills",
         chooseAll: "Todas as skills",
         chooseAllHint:
@@ -2800,9 +2800,9 @@ export const ptBR: TranslationResources = {
         title: "Ferramentas",
         unavailable: "Conecte-se a este host para gerenciar a orquestração",
         enableTools: {
-          title: "Ativar ferramentas do open-Factory",
+          title: "Ativar ferramentas do KalFactory",
           hint: "Agentes poderão gerenciar worktrees, agentes e agendamentos",
-          accessibilityLabel: "Injetar ferramentas do open-Factory",
+          accessibilityLabel: "Injetar ferramentas do KalFactory",
         },
         systemPrompt: {
           title: "Prompt do sistema",
@@ -2937,7 +2937,7 @@ export const ptBR: TranslationResources = {
           deleteFiles: "Excluir arquivos",
           deleting: "Excluindo...",
           deleteBody:
-            "Isso remove arquivos do produto, evidências e pontos de controle. O open-Factory não consegue restaurá-los.",
+            "Isso remove arquivos do produto, evidências e pontos de controle. O KalFactory não consegue restaurá-los.",
           deleteResult: "Removidos {{completed}}. Sem mudança {{untouched}}.",
           deleteFailed: "A exclusão parou. Os caminhos não concluídos permanecem no disco.",
           close: "Fechar",
@@ -3053,15 +3053,15 @@ export const ptBR: TranslationResources = {
             "Este host não está conectado. Aguarde até ele ficar online antes de reiniciar.",
           offlineTitle: "Host offline",
           offlineMessage:
-            "Este host está offline. O open-Factory reconecta automaticamente. Aguarde ele voltar a ficar online antes de reiniciar.",
+            "Este host está offline. O KalFactory reconecta automaticamente. Aguarde ele voltar a ficar online antes de reiniciar.",
           requestFailedTitle: "Erro",
           requestFailedMessage:
-            "Falha ao enviar a solicitação de reinício. O open-Factory reconecta automaticamente. Tente novamente quando o host aparecer como online.",
+            "Falha ao enviar a solicitação de reinício. O KalFactory reconecta automaticamente. Tente novamente quando o host aparecer como online.",
           dialogFailedMessage: "Não foi possível abrir o diálogo de confirmação de reinício.",
         },
         update: {
           desktopManagedHint:
-            "Este daemon é gerenciado pelo open-Factory Desktop. Atualize o open-Factory Desktop no host.",
+            "Este daemon é gerenciado pelo KalFactory Desktop. Atualize o KalFactory Desktop no host.",
           title: "Atualizar daemon",
           hint: "Atualiza o daemon para a versão mais recente e o reinicia",
           confirm: "Atualizar",
@@ -3245,8 +3245,7 @@ export const ptBR: TranslationResources = {
         saveBlockedCommand: "Para salvar, adicione um comando a {{script}}",
         editScript: "Editar {{name}}",
         runAsService: "Executar como serviço",
-        serviceHint:
-          "O open-Factory supervisiona o processo e atribui uma porta via $OPENKALS_PORT",
+        serviceHint: "O KalFactory supervisiona o processo e atribui uma porta via $OPENKALS_PORT",
         actions: {
           add: "Adicionar script",
           edit: "Editar",
@@ -3255,7 +3254,7 @@ export const ptBR: TranslationResources = {
       },
       metadata: {
         title: "Geração de metadados",
-        info: "Instruções específicas do projeto injetadas nos prompts de IA que o open-Factory usa para gerar metadados. Use-as para aplicar convenções da sua equipe, como nomes de branch, estilo de commit ou formato de PR",
+        info: "Instruções específicas do projeto injetadas nos prompts de IA que o KalFactory usa para gerar metadados. Use-as para aplicar convenções da sua equipe, como nomes de branch, estilo de commit ou formato de PR",
         branchName: "Nomes de branch",
         branchNamePlaceholder: "Prefixe branches com feat/ ou fix/, mb/ para branches pessoais",
         commitMessage: "Mensagens de commit",

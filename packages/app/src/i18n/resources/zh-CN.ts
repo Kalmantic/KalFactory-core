@@ -962,8 +962,7 @@ export const zhCN: TranslationResources = {
           updateDirty: "有本地变更时无法更新，请先 commit 或 stash",
           updateCurrent: "无法更新，因为此分支已与 {{baseRef}} 保持最新",
           mergePrNoGithub: "当前无法 merge PR，因为 GitHub 未连接",
-          archiveNotWorktree:
-            "此处无法归档，因为此 workspace 不是作为 open-Factory worktree 创建的",
+          archiveNotWorktree: "此处无法归档，因为此 workspace 不是作为 KalFactory worktree 创建的",
           mergePrNoForge: "当前无法 merge {{noun}}，因为 {{brand}} 未连接",
           mergePrMissing: "无法 merge PR，因为还没有 pull request",
           mergePrDraft: "无法 merge PR，因为 pull request 仍是 draft",
@@ -1239,7 +1238,7 @@ export const zhCN: TranslationResources = {
       discord: "Discord",
       github: "创建 GitHub Issue",
       whatsNew: "新功能",
-      appName: "open-Factory",
+      appName: "KalFactory",
     },
     sections: {
       factoryStatus: "工厂状态",
@@ -1375,7 +1374,7 @@ export const zhCN: TranslationResources = {
   },
   desktop: {
     quitting: {
-      title: "正在退出 open-Factory...",
+      title: "正在退出 KalFactory...",
       detail: "正在停止本地 daemon。",
     },
     daemon: {
@@ -1389,19 +1388,19 @@ export const zhCN: TranslationResources = {
       },
       management: {
         title: "管理内置 daemon",
-        hint: "让 open-Factory 启动和停止内置 daemon",
+        hint: "让 KalFactory 启动和停止内置 daemon",
         pauseTitle: "暂停内置 daemon",
         pauseMessage:
           "这会立即停止内置 daemon。连接到内置 daemon 的运行中 agents 和 terminals 会被停止。",
         pauseAndStop: "暂停并停止",
         registrationFailed:
-          "内置 daemon 已启动，但 open-Factory 无法保存 localhost 连接。请关闭后重新开启 daemon 管理，或手动添加 localhost。",
-        pausedStopFailed: "内置 daemon 管理已暂停，但 open-Factory 无法停止 daemon。",
+          "内置 daemon 已启动，但 KalFactory 无法保存 localhost 连接。请关闭后重新开启 daemon 管理，或手动添加 localhost。",
+        pausedStopFailed: "内置 daemon 管理已暂停，但 KalFactory 无法停止 daemon。",
         updateFailed: "无法更新内置 daemon 管理设置。",
       },
       keepRunning: {
         title: "退出后保持 daemon 运行",
-        hint: "退出 open-Factory 后 daemon 会继续运行",
+        hint: "退出 KalFactory 后 daemon 会继续运行",
       },
       logs: {
         title: "日志文件",
@@ -1469,7 +1468,7 @@ export const zhCN: TranslationResources = {
     },
     rosetta: {
       title: "下载 Apple Silicon 构建",
-      runningIntel: "你正在 Apple Silicon 上通过 Rosetta 运行 open-Factory 的 Intel 构建。",
+      runningIntel: "你正在 Apple Silicon 上通过 Rosetta 运行 KalFactory 的 Intel 构建。",
       highCpu: "这会导致较高 CPU 使用率。下载 Apple Silicon 构建即可修复。",
       download: "下载",
     },
@@ -1509,7 +1508,7 @@ export const zhCN: TranslationResources = {
         microphone: "尚未检查麦克风状态。",
       },
       testNotification: {
-        title: "open-Factory 通知测试",
+        title: "KalFactory 通知测试",
         body: "如果你能看到这条通知，说明桌面通知可用。",
         notDelivered: "通知未送达。请检查 System Settings > Notifications。",
         failed: "发送通知失败。",
@@ -1523,7 +1522,7 @@ export const zhCN: TranslationResources = {
     },
   },
   rootError: {
-    title: "open-Factory 遇到了问题。",
+    title: "KalFactory 遇到了问题。",
     body: "请重试以重新加载应用。如果问题持续发生，请在报告时附上下面的详细信息。",
     details: "详情",
   },
@@ -1696,7 +1695,7 @@ export const zhCN: TranslationResources = {
     },
   },
   onboarding: {
-    title: "欢迎使用 open-Factory",
+    title: "欢迎使用 KalFactory",
     subtitle: "连接你的电脑即可开始",
     actions: {
       settings: "设置",
@@ -1783,7 +1782,7 @@ export const zhCN: TranslationResources = {
     },
     direct: {
       title: "直接连接",
-      helper: "输入 open-Factory server 的地址。",
+      helper: "输入 KalFactory server 的地址。",
       fields: {
         host: "Host",
         port: "端口",
@@ -1861,15 +1860,15 @@ export const zhCN: TranslationResources = {
       enableTitle: "启用中继？",
       enableDescription: "中继让此设备可以从任何地方连接。配对流量采用端到端加密。",
       relayDocs: "中继如何工作",
-      relayDocsAccessibility: "阅读 open-Factory 中继的工作原理",
+      relayDocsAccessibility: "阅读 KalFactory 中继的工作原理",
       enableRelay: "启用中继",
       enablingRelay: "正在启用...",
       notNow: "暂不",
       directConnectionHint:
         "不使用中继时，请通过 TCP、Tailscale 或其他 VPN 直接连接。不会生成二维码。",
-      updateRequired: "请更新主机，以便从 open-Factory Desktop 启用中继。",
+      updateRequired: "请更新主机，以便从 KalFactory Desktop 启用中继。",
       unavailable: "配对 offer 不可用。",
-      hint: "用手机上的 open-Factory 扫描此二维码，或复制下方链接。",
+      hint: "用手机上的 KalFactory 扫描此二维码，或复制下方链接。",
       qrUnavailable: "二维码不可用。",
       qrAccessibility: "配对二维码",
       retry: "重试",
@@ -1923,7 +1922,7 @@ export const zhCN: TranslationResources = {
   serviceUrl: {
     title: "打开服务 URL",
     message: "打开 {{url}}？",
-    inopenKals: "在 open-Factory 中",
+    inopenKals: "在 KalFactory 中",
     externalBrowser: "外部浏览器",
     dontAskAgain: "不再询问",
   },
@@ -2040,8 +2039,8 @@ export const zhCN: TranslationResources = {
       other: "使用了 {{count}} 个其他工具",
     },
     openkalsCalls: {
-      one: "调用了 open-Factory {{count}} 次",
-      other: "调用了 open-Factory {{count}} 次",
+      one: "调用了 KalFactory {{count}} 次",
+      other: "调用了 KalFactory {{count}} 次",
     },
     and: "并",
   },
@@ -2172,7 +2171,7 @@ export const zhCN: TranslationResources = {
       send: "发送",
       sending: "正在发送...",
       sentTitle: "测试通知已发送",
-      sentDescription: "open-Factory 已将通知交给操作系统。",
+      sentDescription: "KalFactory 已将通知交给操作系统。",
       sendFailedTitle: "无法发送测试通知",
     },
     account: accountSettings["zh-CN"],
@@ -2211,14 +2210,14 @@ export const zhCN: TranslationResources = {
     plugins: pluginSettings["zh-CN"],
     metadataGeneration: {
       title: "名称",
-      description: "选择 open-Factory 用于工作区标题、分支名称、提交消息和拉取请求草稿的模型",
+      description: "选择 KalFactory 用于工作区标题、分支名称、提交消息和拉取请求草稿的模型",
       selection: "模型选择",
       automatic: "自动",
       preferred: "手动",
-      automaticHint: "open-Factory 会选择一个可用的快速模型",
-      preferredHint: "选择 open-Factory 使用的模型",
+      automaticHint: "KalFactory 会选择一个可用的快速模型",
+      preferredHint: "选择 KalFactory 使用的模型",
       model: "模型",
-      fallbackHint: "如果不可用，open-Factory 会改用其他可用模型",
+      fallbackHint: "如果不可用，KalFactory 会改用其他可用模型",
       docs: "文档",
       saveError: "无法更新元数据生成设置",
     },
@@ -2242,7 +2241,7 @@ export const zhCN: TranslationResources = {
       browserData: {
         title: "浏览器数据",
         siteData: "Cookie 和网站数据",
-        description: "浏览器标签页在 open-Factory 中共享登录状态和网站数据。",
+        description: "浏览器标签页在 KalFactory 中共享登录状态和网站数据。",
         clear: "清除浏览器数据",
         clearing: "正在清除...",
         confirmTitle: "清除浏览器数据？",
@@ -2268,7 +2267,7 @@ export const zhCN: TranslationResources = {
         description: "运行脚本中的 URL 打开位置",
         options: {
           ask: "询问",
-          inApp: "在 open-Factory 中",
+          inApp: "在 KalFactory 中",
           external: "外部浏览器",
         },
       },
@@ -2343,7 +2342,7 @@ export const zhCN: TranslationResources = {
         label: "应用更新",
         readyToInstall: "可安装：{{version}}",
         installTitle: "安装桌面版更新",
-        installMessage: "这会更新此电脑上的 open-Factory",
+        installMessage: "这会更新此电脑上的 KalFactory",
         installConfirm: "安装更新",
         update: "更新",
         updateTo: "更新到 {{version}}",
@@ -2605,10 +2604,10 @@ export const zhCN: TranslationResources = {
         title: "技能",
         description: "教会 Agent 通过 CLI 编排任务",
         updateAvailable: "有更新可用",
-        updateTitle: "更新 open-Factory skills？",
+        updateTitle: "更新 KalFactory skills？",
         updateFallback: "将内置 skills 同步到你的机器。",
-        uninstallTitle: "卸载 open-Factory skills？",
-        uninstallMessage: "会从 ~/.agents、~/.claude、~/.codex 移除所有 open-Factory 编排 skills。",
+        uninstallTitle: "卸载 KalFactory skills？",
+        uninstallMessage: "会从 ~/.agents、~/.claude、~/.codex 移除所有 KalFactory 编排 skills。",
         choose: "选择 skills",
         chooseAll: "全部 skills",
         chooseAllHint: "保持安装所有内置 skills，包括以后新增的。",
@@ -2721,9 +2720,9 @@ export const zhCN: TranslationResources = {
         title: "工具",
         unavailable: "连接到这个 Host 以管理编排",
         enableTools: {
-          title: "启用 open-Factory tools",
+          title: "启用 KalFactory tools",
           hint: "Agent 将能够管理 worktree、Agent 和计划",
-          accessibilityLabel: "注入 open-Factory tools",
+          accessibilityLabel: "注入 KalFactory tools",
         },
         systemPrompt: {
           title: "System prompt",
@@ -2849,7 +2848,7 @@ export const zhCN: TranslationResources = {
           deleteTitle: "删除 Factory 文件",
           deleteFiles: "删除文件",
           deleting: "正在删除...",
-          deleteBody: "这会删除产品文件、证据和检查点。open-Factory 无法恢复这些文件。",
+          deleteBody: "这会删除产品文件、证据和检查点。KalFactory 无法恢复这些文件。",
           deleteResult: "已删除 {{completed}}。未更改 {{untouched}}。",
           deleteFailed: "删除已停止。未完成的路径仍留在磁盘上。",
           close: "关闭",
@@ -2958,15 +2957,15 @@ export const zhCN: TranslationResources = {
           unavailableTitle: "Host 不可用",
           unavailableMessage: "这个 Host 尚未连接。请等待它上线后再重启。",
           offlineTitle: "Host 离线",
-          offlineMessage: "这个 Host 已离线。open-Factory 会自动重连，请等它恢复在线后再重启。",
+          offlineMessage: "这个 Host 已离线。KalFactory 会自动重连，请等它恢复在线后再重启。",
           requestFailedTitle: "错误",
           requestFailedMessage:
-            "发送重启请求失败。open-Factory 会自动重连，请在 Host 显示在线后重试。",
+            "发送重启请求失败。KalFactory 会自动重连，请在 Host 显示在线后重试。",
           dialogFailedMessage: "无法打开重启确认对话框。",
         },
         update: {
           desktopManagedHint:
-            "此 Daemon 由 open-Factory Desktop 管理。请在 Host 上更新 open-Factory Desktop。",
+            "此 Daemon 由 KalFactory Desktop 管理。请在 Host 上更新 KalFactory Desktop。",
           title: "Update daemon",
           hint: "Update the daemon to the latest version and restart it",
           confirm: "Update",
@@ -3146,7 +3145,7 @@ export const zhCN: TranslationResources = {
         saveBlockedCommand: "要保存，请为{{script}}添加命令",
         editScript: "编辑 {{name}}",
         runAsService: "作为服务运行",
-        serviceHint: "open-Factory 会监管该进程，并通过 $OPENKALS_PORT 分配端口",
+        serviceHint: "KalFactory 会监管该进程，并通过 $OPENKALS_PORT 分配端口",
         actions: {
           add: "添加 script",
           edit: "编辑",
@@ -3155,7 +3154,7 @@ export const zhCN: TranslationResources = {
       },
       metadata: {
         title: "元数据生成",
-        info: "注入到 open-Factory 用来生成元数据的 AI prompts 中的 Project 专属指令，可用于强制执行团队约定，例如分支命名、提交风格或 PR 格式",
+        info: "注入到 KalFactory 用来生成元数据的 AI prompts 中的 Project 专属指令，可用于强制执行团队约定，例如分支命名、提交风格或 PR 格式",
         branchName: "分支名称",
         branchNamePlaceholder: "分支以 feat/ 或 fix/ 开头，个人分支使用 mb/",
         commitMessage: "提交消息",

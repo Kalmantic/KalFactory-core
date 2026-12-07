@@ -986,7 +986,7 @@ export const ru: TranslationResources = {
           updateCurrent: "Обновление недоступно: эта ветка уже синхронизирована с {{baseRef}}.",
           mergePrNoGithub: "Слияние PR сейчас недоступно: GitHub не подключён.",
           archiveNotWorktree:
-            "Архивирование недоступно: это рабочее пространство не было создано как worktree open-Factory.",
+            "Архивирование недоступно: это рабочее пространство не было создано как worktree KalFactory.",
           mergePrNoForge: "Слияние {{noun}} сейчас недоступно: {{brand}} не подключён.",
           mergePrMissing: "Слияние PR недоступно: PR ещё не создан.",
           mergePrDraft: "Слияние PR недоступно: PR всё ещё является черновиком.",
@@ -1266,7 +1266,7 @@ export const ru: TranslationResources = {
       discord: "Discord",
       github: "Создать issue на GitHub",
       whatsNew: "Что нового",
-      appName: "open-Factory",
+      appName: "KalFactory",
     },
     sections: {
       factoryStatus: "Состояние фабрики",
@@ -1406,7 +1406,7 @@ export const ru: TranslationResources = {
   },
   desktop: {
     quitting: {
-      title: "Завершение работы open-Factory...",
+      title: "Завершение работы KalFactory...",
       detail: "Остановка локального демона.",
     },
     daemon: {
@@ -1420,20 +1420,20 @@ export const ru: TranslationResources = {
       },
       management: {
         title: "Управление встроенным демоном",
-        hint: "Разрешить open-Factory запускать и останавливать встроенный демон",
+        hint: "Разрешить KalFactory запускать и останавливать встроенный демон",
         pauseTitle: "Приостановить встроенный демон",
         pauseMessage:
           "Это немедленно остановит встроенный демон. Запущенные агенты и терминалы, подключенные к встроенному демону, будут остановлены.",
         pauseAndStop: "Приостановить управление и остановить демон",
         registrationFailed:
-          "Встроенный демон запущен, но open-Factory не удалось сохранить подключение к localhost. Выключите и снова включите управление демоном или добавьте localhost вручную.",
+          "Встроенный демон запущен, но KalFactory не удалось сохранить подключение к localhost. Выключите и снова включите управление демоном или добавьте localhost вручную.",
         pausedStopFailed:
-          "Встроенное управление демоном было приостановлено, но open-Factory не смог остановить демон.",
+          "Встроенное управление демоном было приостановлено, но KalFactory не смог остановить демон.",
         updateFailed: "Не удалось изменить настройки управления встроенным демоном.",
       },
       keepRunning: {
         title: "Продолжать работу демона после выхода",
-        hint: "Демон продолжит работать после выхода из open-Factory",
+        hint: "Демон продолжит работать после выхода из KalFactory",
       },
       logs: {
         title: "Файл журнала",
@@ -1507,7 +1507,7 @@ export const ru: TranslationResources = {
     },
     rosetta: {
       title: "Загрузите сборку Apple Silicon",
-      runningIntel: "Вы используете сборку open-Factory для Intel через Rosetta на Apple Silicon.",
+      runningIntel: "Вы используете сборку KalFactory для Intel через Rosetta на Apple Silicon.",
       highCpu:
         "Из-за этого процессор сильно загружен. Чтобы устранить проблему, скачайте сборку для Apple Silicon.",
       download: "Скачать",
@@ -1552,7 +1552,7 @@ export const ru: TranslationResources = {
         microphone: "Состояние микрофона ещё не проверялось.",
       },
       testNotification: {
-        title: "Тест уведомлений open-Factory",
+        title: "Тест уведомлений KalFactory",
         body: "Если вы это видите, уведомления на рабочем столе работают.",
         notDelivered:
           "Уведомление не доставлено. Проверьте раздел «Уведомления» в системных настройках.",
@@ -1567,7 +1567,7 @@ export const ru: TranslationResources = {
     },
   },
   rootError: {
-    title: "В open-Factory возникла проблема.",
+    title: "В KalFactory возникла проблема.",
     body: "Попробуйте перезагрузить приложение. Если ошибка повторится, приложите приведённые ниже сведения к отчёту.",
     details: "Подробности",
   },
@@ -1743,7 +1743,7 @@ export const ru: TranslationResources = {
     },
   },
   onboarding: {
-    title: "Добро пожаловать в open-Factory",
+    title: "Добро пожаловать в KalFactory",
     subtitle: "Подключите компьютер, чтобы начать",
     actions: {
       settings: "Настройки",
@@ -1834,7 +1834,7 @@ export const ru: TranslationResources = {
     },
     direct: {
       title: "Прямое подключение",
-      helper: "Введите адрес сервера open-Factory.",
+      helper: "Введите адрес сервера KalFactory.",
       fields: {
         host: "Хост",
         port: "Порт",
@@ -1918,15 +1918,15 @@ export const ru: TranslationResources = {
       enableDescription:
         "Ретранслятор позволяет этому устройству подключаться откуда угодно. Трафик сопряжения защищён сквозным шифрованием.",
       relayDocs: "Как работает ретранслятор",
-      relayDocsAccessibility: "Узнать, как работает ретранслятор open-Factory",
+      relayDocsAccessibility: "Узнать, как работает ретранслятор KalFactory",
       enableRelay: "Включить ретранслятор",
       enablingRelay: "Включение ретранслятора...",
       notNow: "Не сейчас",
       directConnectionHint:
         "Без ретранслятора подключайтесь напрямую через TCP, Tailscale или другую VPN. QR-код создаваться не будет.",
-      updateRequired: "Обновите хост, чтобы включить ретранслятор из open-Factory Desktop.",
+      updateRequired: "Обновите хост, чтобы включить ретранслятор из KalFactory Desktop.",
       unavailable: "Данные для сопряжения недоступны.",
-      hint: "Отсканируйте этот QR-код с помощью open-Factory на телефоне или скопируйте ссылку ниже.",
+      hint: "Отсканируйте этот QR-код с помощью KalFactory на телефоне или скопируйте ссылку ниже.",
       qrUnavailable: "QR-код недоступен.",
       qrAccessibility: "QR-код сопряжения",
       retry: "Повторить попытку",
@@ -1982,7 +1982,7 @@ export const ru: TranslationResources = {
   serviceUrl: {
     title: "Открыть URL сервиса",
     message: "Открыть {{url}}?",
-    inopenKals: "В open-Factory",
+    inopenKals: "В KalFactory",
     externalBrowser: "Внешний браузер",
     dontAskAgain: "Больше не спрашивать",
   },
@@ -2100,8 +2100,8 @@ export const ru: TranslationResources = {
       other: "использованы другие инструменты ({{count}})",
     },
     openkalsCalls: {
-      one: "выполнен {{count}} вызов open-Factory",
-      other: "выполнены вызовы open-Factory ({{count}})",
+      one: "выполнен {{count}} вызов KalFactory",
+      other: "выполнены вызовы KalFactory ({{count}})",
     },
     and: "и",
   },
@@ -2232,7 +2232,7 @@ export const ru: TranslationResources = {
       send: "Отправить",
       sending: "Отправка...",
       sentTitle: "Тестовое уведомление отправлено",
-      sentDescription: "open-Factory передал уведомление операционной системе.",
+      sentDescription: "KalFactory передал уведомление операционной системе.",
       sendFailedTitle: "Не удалось отправить тестовое уведомление",
     },
     account: accountSettings.ru,
@@ -2272,14 +2272,14 @@ export const ru: TranslationResources = {
     metadataGeneration: {
       title: "Имена",
       description:
-        "Выберите модель, которую open-Factory будет использовать для названий рабочих пространств и веток, сообщений коммитов и черновиков PR",
+        "Выберите модель, которую KalFactory будет использовать для названий рабочих пространств и веток, сообщений коммитов и черновиков PR",
       selection: "Выбор модели",
       automatic: "Автоматически",
       preferred: "Вручную",
-      automaticHint: "open-Factory выбирает быструю доступную модель",
-      preferredHint: "Выберите модель, которую использует open-Factory",
+      automaticHint: "KalFactory выбирает быструю доступную модель",
+      preferredHint: "Выберите модель, которую использует KalFactory",
       model: "Модель",
-      fallbackHint: "Если она недоступна, open-Factory использует другую доступную модель",
+      fallbackHint: "Если она недоступна, KalFactory использует другую доступную модель",
       docs: "Документация",
       saveError: "Не удалось обновить настройки генерации метаданных",
     },
@@ -2304,8 +2304,7 @@ export const ru: TranslationResources = {
       browserData: {
         title: "Данные браузера",
         siteData: "Файлы cookie и данные сайтов",
-        description:
-          "Вкладки браузера в open-Factory используют общие данные входа и данные сайтов.",
+        description: "Вкладки браузера в KalFactory используют общие данные входа и данные сайтов.",
         clear: "Очистить данные браузера",
         clearing: "Очистка...",
         confirmTitle: "Очистить данные браузера?",
@@ -2335,7 +2334,7 @@ export const ru: TranslationResources = {
         description: "Где открывать URL-адреса запущенных скриптов",
         options: {
           ask: "Спрашивать",
-          inApp: "В open-Factory",
+          inApp: "В KalFactory",
           external: "Внешний браузер",
         },
       },
@@ -2405,7 +2404,7 @@ export const ru: TranslationResources = {
       releaseChannel: {
         label: "Канал выпуска",
         description:
-          "Переключитесь на бета-канал, чтобы раньше получать обновления и помогать развивать open-Factory.",
+          "Переключитесь на бета-канал, чтобы раньше получать обновления и помогать развивать KalFactory.",
         stable: "Стабильный",
         beta: "Бета",
       },
@@ -2413,7 +2412,7 @@ export const ru: TranslationResources = {
         label: "Обновления приложения",
         readyToInstall: "Версия {{version}} готова к установке",
         installTitle: "Установить обновление настольного приложения",
-        installMessage: "Это обновит open-Factory на этом компьютере.",
+        installMessage: "Это обновит KalFactory на этом компьютере.",
         installConfirm: "Установить обновление",
         update: "Обновить",
         updateTo: "Обновить до {{version}}",
@@ -2683,11 +2682,11 @@ export const ru: TranslationResources = {
         unavailable: "Подключитесь к этому хосту, чтобы управлять навыками оркестрации",
         unsupported: "Обновите этот хост, чтобы управлять навыками оркестрации",
         updateAvailable: "Доступно обновление",
-        updateTitle: "Обновить навыки open-Factory?",
+        updateTitle: "Обновить навыки KalFactory?",
         updateFallback: "Встроенные навыки будут синхронизированы с этим хостом.",
-        uninstallTitle: "Удалить навыки open-Factory?",
+        uninstallTitle: "Удалить навыки KalFactory?",
         uninstallMessage:
-          "Удаляет все навыки оркестрации open-Factory из ~/.agents, ~/.claude и ~/.codex на этом хосте.",
+          "Удаляет все навыки оркестрации KalFactory из ~/.agents, ~/.claude и ~/.codex на этом хосте.",
         choose: "Выбрать навыки",
         chooseAll: "Все навыки",
         chooseAllHint: "Устанавливать все встроенные навыки, включая добавленные позже.",
@@ -2800,9 +2799,9 @@ export const ru: TranslationResources = {
         title: "Инструменты",
         unavailable: "Подключитесь к этому хосту, чтобы управлять оркестрацией.",
         enableTools: {
-          title: "Включить инструменты open-Factory",
+          title: "Включить инструменты KalFactory",
           hint: "Агенты смогут управлять worktree, агентами и расписаниями.",
-          accessibilityLabel: "Добавить инструменты open-Factory",
+          accessibilityLabel: "Добавить инструменты KalFactory",
         },
         systemPrompt: {
           title: "Системный промпт",
@@ -2938,7 +2937,7 @@ export const ru: TranslationResources = {
           deleteFiles: "Удалить файлы",
           deleting: "Удаление...",
           deleteBody:
-            "Это удаляет файлы продукта, доказательства и контрольные точки. open-Factory не сможет их восстановить.",
+            "Это удаляет файлы продукта, доказательства и контрольные точки. KalFactory не сможет их восстановить.",
           deleteResult: "Удалено {{completed}}. Без изменений {{untouched}}.",
           deleteFailed: "Удаление остановилось. Незавершённые пути остались на диске.",
           close: "Закрыть",
@@ -3054,15 +3053,15 @@ export const ru: TranslationResources = {
             "Этот хост не подключён. Дождитесь его появления в сети перед перезапуском.",
           offlineTitle: "Хост не в сети",
           offlineMessage:
-            "Этот хост не в сети. open-Factory переподключится автоматически. Дождитесь подключения перед перезапуском.",
+            "Этот хост не в сети. KalFactory переподключится автоматически. Дождитесь подключения перед перезапуском.",
           requestFailedTitle: "Ошибка",
           requestFailedMessage:
-            "Не удалось отправить запрос на перезапуск. open-Factory переподключается автоматически. Повторите попытку, когда хост появится в сети.",
+            "Не удалось отправить запрос на перезапуск. KalFactory переподключается автоматически. Повторите попытку, когда хост появится в сети.",
           dialogFailedMessage: "Не удалось открыть диалог подтверждения перезапуска.",
         },
         update: {
           desktopManagedHint:
-            "Этот демон управляется open-Factory Desktop. Обновите open-Factory Desktop на хосте.",
+            "Этот демон управляется KalFactory Desktop. Обновите KalFactory Desktop на хосте.",
           title: "Обновить демон",
           hint: "Обновить демон до последней версии и перезапустить его",
           confirm: "Обновить",
@@ -3248,7 +3247,7 @@ export const ru: TranslationResources = {
         editScript: "Изменить {{name}}",
         runAsService: "Запускать как сервис",
         serviceHint:
-          "open-Factory управляет процессом и назначает порт через переменную $OPENKALS_PORT.",
+          "KalFactory управляет процессом и назначает порт через переменную $OPENKALS_PORT.",
         actions: {
           add: "Добавить скрипт",
           edit: "Редактировать",
@@ -3257,7 +3256,7 @@ export const ru: TranslationResources = {
       },
       metadata: {
         title: "Генерация метаданных",
-        info: "Инструкции для этого проекта, добавляемые в промпты ИИ, с помощью которых open-Factory генерирует метаданные. Используйте их, чтобы соблюдать принятые в команде правила именования веток, оформления коммитов и формата PR.",
+        info: "Инструкции для этого проекта, добавляемые в промпты ИИ, с помощью которых KalFactory генерирует метаданные. Используйте их, чтобы соблюдать принятые в команде правила именования веток, оформления коммитов и формата PR.",
         branchName: "Названия веток",
         branchNamePlaceholder:
           "Добавляйте к веткам префиксы feat/ или fix/, а к личным веткам — mb/",

@@ -982,7 +982,7 @@ export const en = {
             "Update isn't available because this branch is already up to date with {{baseRef}}",
           mergePrNoGithub: "Merge PR isn't available right now because GitHub isn't connected",
           archiveNotWorktree:
-            "Archive isn't available here because this workspace was not created as an open-Factory worktree",
+            "Archive isn't available here because this workspace was not created as an KalFactory worktree",
           mergePrNoForge:
             "Merge {{noun}} isn't available right now because {{brand}} isn't connected",
           mergePrMissing: "Merge PR isn't available because there isn't a pull request yet",
@@ -1260,7 +1260,7 @@ export const en = {
       discord: "Discord",
       github: "Create GitHub issue",
       whatsNew: "What's new",
-      appName: "open-Factory",
+      appName: "KalFactory",
     },
     sections: {
       factoryStatus: "Factory status",
@@ -1399,7 +1399,7 @@ export const en = {
   },
   desktop: {
     quitting: {
-      title: "Quitting open-Factory...",
+      title: "Quitting KalFactory...",
       detail: "Stopping the local daemon.",
     },
     daemon: {
@@ -1413,20 +1413,20 @@ export const en = {
       },
       management: {
         title: "Manage built-in daemon",
-        hint: "Let open-Factory start and stop the built-in daemon",
+        hint: "Let KalFactory start and stop the built-in daemon",
         pauseTitle: "Pause built-in daemon",
         pauseMessage:
           "This will stop the built-in daemon immediately. Running agents and terminals connected to the built-in daemon will be stopped.",
         pauseAndStop: "Pause and stop",
         registrationFailed:
-          "Built-in daemon started, but open-Factory could not save the localhost connection. Toggle daemon management off and on again, or add localhost manually.",
+          "Built-in daemon started, but KalFactory could not save the localhost connection. Toggle daemon management off and on again, or add localhost manually.",
         pausedStopFailed:
-          "Built-in daemon management was paused, but open-Factory could not stop the daemon.",
+          "Built-in daemon management was paused, but KalFactory could not stop the daemon.",
         updateFailed: "Unable to update built-in daemon management.",
       },
       keepRunning: {
         title: "Keep daemon running after quit",
-        hint: "Daemon keeps running when you quit open-Factory",
+        hint: "Daemon keeps running when you quit KalFactory",
       },
       logs: {
         title: "Log file",
@@ -1496,8 +1496,7 @@ export const en = {
     },
     rosetta: {
       title: "Download the Apple Silicon build",
-      runningIntel:
-        "You're running the Intel build of open-Factory under Rosetta on Apple Silicon.",
+      runningIntel: "You're running the Intel build of KalFactory under Rosetta on Apple Silicon.",
       highCpu: "This causes high CPU usage. Download the Apple Silicon build to fix it.",
       download: "Download",
     },
@@ -1539,7 +1538,7 @@ export const en = {
         microphone: "Microphone status has not been checked yet.",
       },
       testNotification: {
-        title: "open-Factory notification test",
+        title: "KalFactory notification test",
         body: "If you can see this, desktop notifications work.",
         notDelivered: "Notification was not delivered. Check System Settings > Notifications.",
         failed: "Failed to send notification.",
@@ -1553,7 +1552,7 @@ export const en = {
     },
   },
   rootError: {
-    title: "open-Factory ran into a problem.",
+    title: "KalFactory ran into a problem.",
     body: "Try again to reload the app. If this keeps happening, include the details below when you report it.",
     details: "Details",
   },
@@ -1728,7 +1727,7 @@ export const en = {
     },
   },
   onboarding: {
-    title: "Welcome to open-Factory",
+    title: "Welcome to KalFactory",
     subtitle: "Connect your computer to get started",
     actions: {
       settings: "Settings",
@@ -1815,7 +1814,7 @@ export const en = {
     },
     direct: {
       title: "Direct connection",
-      helper: "Enter the address of an open-Factory server.",
+      helper: "Enter the address of an KalFactory server.",
       fields: {
         host: "Host",
         port: "Port",
@@ -1896,15 +1895,15 @@ export const en = {
       enableDescription:
         "Relay lets this device connect from anywhere. Pairing traffic is end-to-end encrypted.",
       relayDocs: "How relay works",
-      relayDocsAccessibility: "Read how open-Factory relay works",
+      relayDocsAccessibility: "Read how KalFactory relay works",
       enableRelay: "Enable relay",
       enablingRelay: "Enabling...",
       notNow: "Not now",
       directConnectionHint:
         "Without relay, connect directly over TCP, Tailscale, or another VPN. No QR code is created.",
-      updateRequired: "Update the host to enable relay from open-Factory Desktop.",
+      updateRequired: "Update the host to enable relay from KalFactory Desktop.",
       unavailable: "Pairing offer unavailable.",
-      hint: "Scan this QR code with open-Factory on your phone, or copy the link below.",
+      hint: "Scan this QR code with KalFactory on your phone, or copy the link below.",
       qrUnavailable: "QR code unavailable.",
       qrAccessibility: "Pairing QR code",
       retry: "Retry",
@@ -1958,7 +1957,7 @@ export const en = {
   serviceUrl: {
     title: "Open service URL",
     message: "Open {{url}}?",
-    inopenKals: "In open-Factory",
+    inopenKals: "In KalFactory",
     externalBrowser: "External browser",
     dontAskAgain: "Don't ask again",
   },
@@ -2075,8 +2074,8 @@ export const en = {
       other: "used {{count}} other tools",
     },
     openkalsCalls: {
-      one: "called open-Factory {{count}} time",
-      other: "called open-Factory {{count}} times",
+      one: "called KalFactory {{count}} time",
+      other: "called KalFactory {{count}} times",
     },
     and: "and",
   },
@@ -2207,7 +2206,7 @@ export const en = {
       send: "Send",
       sending: "Sending...",
       sentTitle: "Test notification sent",
-      sentDescription: "open-Factory sent the notification.",
+      sentDescription: "KalFactory sent the notification.",
       sendFailedTitle: "Unable to send test notification",
     },
     account: accountSettings.en,
@@ -2248,7 +2247,7 @@ export const en = {
       trustedTitle: "Plugins are trusted local extensions",
       trustedDescription:
         "Install them from directories on this host. They run inside the app without sandboxing, so install only code you trust.",
-      firstPartyTitle: "Software Factory is built in",
+      firstPartyTitle: "KalFactory is built in",
       firstPartyDescription:
         "The packaged app ships Factory as a first-party feature. Other directory plugins remain trusted, unsandboxed code.",
       reloadDisabledReason: "Enable this plugin before reloading.",
@@ -2362,7 +2361,7 @@ export const en = {
       browserData: {
         title: "Browser data",
         siteData: "Cookies and site data",
-        description: "Browser tabs share sign-ins across open-Factory.",
+        description: "Browser tabs share sign-ins across KalFactory.",
         clear: "Clear browser data",
         clearing: "Clearing...",
         confirmTitle: "Clear browser data?",
@@ -2388,7 +2387,7 @@ export const en = {
         description: "Where to open URLs from running scripts.",
         options: {
           ask: "Ask",
-          inApp: "In open-Factory",
+          inApp: "In KalFactory",
           external: "Browser",
         },
       },
@@ -2464,7 +2463,7 @@ export const en = {
         readyToInstall: "Ready to install: {{version}}",
         installTitle: "Download and restart",
         installMessage:
-          "This downloads and restarts open-Factory on this computer. Desktop-managed work is stopped.",
+          "This downloads and restarts KalFactory on this computer. Desktop-managed work is stopped.",
         installConfirm: "Download and restart",
         update: "Update",
         updateTo: "Update to {{version}}",
@@ -2723,7 +2722,7 @@ export const en = {
       skills: {
         sectionTitle: "Skills",
         title: "Skills",
-        description: "Teach agents to use the open-Factory CLI.",
+        description: "Teach agents to use the KalFactory CLI.",
         docs: "Skills",
         openDocs: "Open skills documentation",
         unavailable: "Connect to this host to manage orchestration skills",
@@ -2733,11 +2732,11 @@ export const en = {
         uninstallFailed: "Unable to uninstall orchestration skills.",
         saveSelectionFailed: "Unable to save the orchestration skills selection.",
         updateAvailable: "Update available",
-        updateTitle: "Update open-Factory skills?",
+        updateTitle: "Update KalFactory skills?",
         updateFallback: "Sync bundled skills to this host.",
-        uninstallTitle: "Uninstall open-Factory skills?",
+        uninstallTitle: "Uninstall KalFactory skills?",
         uninstallMessage:
-          "Removes open-Factory skills from ~/.agents, ~/.claude, ~/.codex on this host.",
+          "Removes KalFactory skills from ~/.agents, ~/.claude, ~/.codex on this host.",
         choose: "Choose skills",
         chooseAll: "All skills",
         chooseAllHint: "Keep every bundled skill installed, including ones added later.",
@@ -2846,9 +2845,9 @@ export const en = {
         title: "Tools",
         unavailable: "Connect to this host to manage orchestration",
         enableTools: {
-          title: "Enable open-Factory tools",
+          title: "Enable KalFactory tools",
           hint: "Agents will be able to manage worktrees, agents and schedules",
-          accessibilityLabel: "Enable open-Factory tools",
+          accessibilityLabel: "Enable KalFactory tools",
         },
         systemPrompt: {
           title: "System prompt",
@@ -2982,7 +2981,7 @@ export const en = {
           deleteFiles: "Delete files",
           deleting: "Deleting...",
           deleteBody:
-            "This removes product files, evidence, and checkpoints. The files cannot be restored from open-Factory.",
+            "This removes product files, evidence, and checkpoints. The files cannot be restored from KalFactory.",
           deleteResult: "Removed {{completed}}. Left unchanged {{untouched}}.",
           deleteFailed: "Deletion stopped. Paths that did not finish stay on disk.",
           close: "Close",
@@ -3096,15 +3095,15 @@ export const en = {
             "This host is not connected. Wait for it to come online before restarting.",
           offlineTitle: "Host offline",
           offlineMessage:
-            "This host is offline. open-Factory reconnects automatically. Wait until it is back online before restarting.",
+            "This host is offline. KalFactory reconnects automatically. Wait until it is back online before restarting.",
           requestFailedTitle: "Error",
           requestFailedMessage:
-            "Failed to send the restart request. open-Factory reconnects automatically. Try again once the host shows as online.",
+            "Failed to send the restart request. KalFactory reconnects automatically. Try again once the host shows as online.",
           dialogFailedMessage: "Unable to open the restart confirmation dialog.",
         },
         update: {
           desktopManagedHint:
-            "This daemon is managed by open-Factory. Update the app on this computer.",
+            "This daemon is managed by KalFactory. Update the app on this computer.",
           title: "Update daemon",
           hint: "Update the daemon to the latest version and restart it",
           confirm: "Update",
@@ -3286,7 +3285,7 @@ export const en = {
         saveBlockedCommand: "To save, add a command to {{script}}",
         editScript: "Edit {{name}}",
         runAsService: "Run as a service",
-        serviceHint: "open-Factory supervises the process and assigns a port via $OPENKALS_PORT",
+        serviceHint: "KalFactory supervises the process and assigns a port via $OPENKALS_PORT",
         actions: {
           add: "Add script",
           edit: "Edit",

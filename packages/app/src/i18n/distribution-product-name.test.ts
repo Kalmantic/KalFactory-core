@@ -28,3 +28,23 @@ it("updates both previous display names while preserving connection and CLI iden
     "KalFactory is built in. Update KalFactory, then use openkals://agent/123 and the openkals CLI.",
   );
 });
+
+it.each([
+  "OpenFactory",
+  "openFactory",
+  "Open-Factory",
+  "open-Factory",
+  "OpenKals",
+  "openKals",
+  "OpenKal",
+  "openKal",
+  "Software Factory",
+])("renders the old %s display name as KalFactory", (name) =>
+  expect(applyDistributionProductName(`Update ${name}.`, "KalFactory")).toBe("Update KalFactory."),
+);
+
+it("preserves publisher credits, Factory actions and technical identifiers", () => {
+  const copy =
+    "Open Factory AI; OpenFactoryAI; Open Factory; openfactory://auth; .openfactory/evidence; openfactory.pr-prepare.v1; openkals://agent/123; OPENKALS_HOME";
+  expect(applyDistributionProductName(copy, "KalFactory")).toBe(copy);
+});

@@ -1,3 +1,6 @@
 export function applyDistributionProductName(value: string, productName: string): string {
-  return value.replace(/Software Factory|open-Factory|openKals|openKal\b/g, () => productName);
+  return value.replace(
+    /\b(?:Software Factory|[Oo]pen-?Factory|[Oo]penKals|[Oo]penKal)\b/g,
+    () => productName,
+  );
 }

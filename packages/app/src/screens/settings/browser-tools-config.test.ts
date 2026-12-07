@@ -28,7 +28,7 @@ describe("browser tools opt-in config", () => {
       title: "Browser tools",
       warning: BROWSER_TOOLS_WARNING,
     });
-    expect(BROWSER_TOOLS_WARNING).toContain("open-Factory");
+    expect(BROWSER_TOOLS_WARNING).toContain("KalFactory");
     expect(BROWSER_TOOLS_WARNING).not.toMatch(/openKal/);
   });
 

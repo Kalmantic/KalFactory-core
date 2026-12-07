@@ -2,7 +2,7 @@ import type { MutableDaemonConfig } from "@openkals/protocol/messages";
 
 export const BROWSER_TOOLS_TITLE = "Browser tools";
 export const BROWSER_TOOLS_WARNING =
-  "Allow agents to access and control open-Factory browser tabs, including logged-in browser state. Only enable this for agents you trust.";
+  "Allow agents to access and control KalFactory browser tabs, including logged-in browser state. Only enable this for agents you trust.";
 
 export interface BrowserToolsCardState {
   isVisible: boolean;
@@ -27,7 +27,7 @@ export function getBrowserToolsCardState(input: {
     isEnabled: input.config?.browserTools.enabled === true,
     title: BROWSER_TOOLS_TITLE,
     warning: input.productName
-      ? BROWSER_TOOLS_WARNING.replace("open-Factory", input.productName)
+      ? BROWSER_TOOLS_WARNING.replace("KalFactory", input.productName)
       : BROWSER_TOOLS_WARNING,
   };
 }

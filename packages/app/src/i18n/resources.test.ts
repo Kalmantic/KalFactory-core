@@ -301,7 +301,7 @@ describe("translation resources", () => {
     expect(en.settings.host.notFound).toBe("Host not found");
     expect(en.settings.host.connections.title).toBe("Connections");
     expect(en.settings.host.daemon.restart.title).toBe("Restart daemon");
-    expect(en.settings.host.orchestration.enableTools.title).toBe("Enable open-Factory tools");
+    expect(en.settings.host.orchestration.enableTools.title).toBe("Enable KalFactory tools");
     expect(en.settings.providers.title).toBe("Providers");
     expect(en.settings.providers.models.addModel).toBe("Add model");
     expect(en.settings.providers.diagnostic.title).toBe("Diagnostic");
@@ -371,7 +371,7 @@ describe("translation resources", () => {
   });
 
   it("includes onboarding and direct connection keys for the Batch 4E migration", () => {
-    expect(en.onboarding.title).toBe("Welcome to open-Factory");
+    expect(en.onboarding.title).toBe("Welcome to KalFactory");
     expect(en.onboarding.actions.settings).toBe("Settings");
     expect(en.pairing.direct.title).toBe("Direct connection");
     expect(en.pairing.direct.fields.host).toBe("Host");
@@ -614,7 +614,7 @@ describe("translation resources", () => {
     expect(en.message.compaction.completed).toBe("Context compacted");
     expect(en.agentPanel.archived.callout).toBe("This agent is archived");
     expect(en.agentPanel.archived.unarchive).toBe("Unarchive");
-    expect(en.desktop.quitting.title).toBe("Quitting open-Factory...");
+    expect(en.desktop.quitting.title).toBe("Quitting KalFactory...");
     expect(en.desktop.quitting.detail).toBe("Stopping the local daemon.");
     expect(en.composer.attachments.dropImagesHere).toBe("Drop images here");
   });
@@ -678,7 +678,7 @@ describe("translation resources", () => {
     );
     expect(en.desktop.rosetta.title).toBe("Download the Apple Silicon build");
     expect(en.desktop.rosetta.runningIntel).toBe(
-      "You're running the Intel build of open-Factory under Rosetta on Apple Silicon.",
+      "You're running the Intel build of KalFactory under Rosetta on Apple Silicon.",
     );
     expect(en.desktop.rosetta.highCpu).toBe(
       "This causes high CPU usage. Download the Apple Silicon build to fix it.",
@@ -706,7 +706,7 @@ describe("translation resources", () => {
     expect(en.desktop.permissions.empty.notifications).toBe(
       "Notification status has not been checked yet.",
     );
-    expect(en.desktop.permissions.testNotification.title).toBe("open-Factory notification test");
+    expect(en.desktop.permissions.testNotification.title).toBe("KalFactory notification test");
     expect(en.desktop.permissions.testNotification.failed).toBe("Failed to send notification.");
   });
 
@@ -768,4 +768,15 @@ describe("translation resources", () => {
     expect(en.agentList.archiveFailure.parentArchivedDescription).toContain("Check status");
     expect(en.agentList.archiveFailure.parentArchivedDescription).not.toMatch(/dismiss/i);
   });
+});
+
+it("uses KalFactory directly in every locale's product labels", () => {
+  for (const resource of [en, ar, es, fr, ja, ko, ptBR, ru, zhCN]) {
+    expect(resource.sidebar.help.appName).toBe("KalFactory");
+    expect(
+      Object.values(flattenStrings(resource)).filter((value) =>
+        /\b(?:Software Factory|[Oo]pen-?Factory|[Oo]penKals|[Oo]penKal)\b/.test(value),
+      ),
+    ).toEqual([]);
+  }
 });

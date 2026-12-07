@@ -43,7 +43,7 @@ export const pluginSettings = {
     trustedTitle: "الإضافات امتدادات محلية موثوقة",
     trustedDescription:
       "ثبّتها من مجلدات على هذا المضيف. تعمل داخل التطبيق دون عزل، لذا ثبّت فقط التعليمات البرمجية التي تثق بها.",
-    firstPartyTitle: "Software Factory مدمج",
+    firstPartyTitle: "KalFactory مدمج",
     firstPartyDescription:
       "التطبيق المعبأ يشحن Factory كميزة أصلية. الإضافات الأخرى تبقى تعليمات برمجية موثوقة وغير معزولة.",
     globalTitle: "تفعيل الإضافات",
@@ -95,7 +95,7 @@ export const pluginSettings = {
     trustedTitle: "Los plugins son extensiones locales de confianza",
     trustedDescription:
       "Instálalos desde directorios de este host. Se ejecutan dentro de la app sin aislamiento, así que instala solo código de confianza.",
-    firstPartyTitle: "Software Factory va incluido",
+    firstPartyTitle: "KalFactory va incluido",
     firstPartyDescription:
       "La app empaquetada incluye Factory como función de primer partido. Los demás plugins de directorio siguen siendo código de confianza sin aislamiento.",
     globalTitle: "Activar plugins",
@@ -147,7 +147,7 @@ export const pluginSettings = {
     trustedTitle: "Les plugins sont des extensions locales de confiance",
     trustedDescription:
       "Installez-les depuis des dossiers de cet hôte. Ils s’exécutent dans l’app sans isolation, donc n’installez que du code fiable.",
-    firstPartyTitle: "Software Factory est intégré",
+    firstPartyTitle: "KalFactory est intégré",
     firstPartyDescription:
       "L’application empaquetée fournit Factory comme fonctionnalité native. Les autres plugins restent du code de confiance non isolé.",
     globalTitle: "Activer les plugins",
@@ -199,7 +199,7 @@ export const pluginSettings = {
     trustedTitle: "プラグインは信頼するローカル拡張機能です",
     trustedDescription:
       "このホスト上のディレクトリからインストールします。アプリ内でサンドボックスなしに実行されるため、信頼できるコードのみインストールしてください。",
-    firstPartyTitle: "Software Factory は組み込みです",
+    firstPartyTitle: "KalFactory は組み込みです",
     firstPartyDescription:
       "パッケージ版は Factory を第一機能として同梱します。他のディレクトリプラグインは信頼済みの非サンドボックスコードのままです。",
     globalTitle: "プラグインを有効化",
@@ -251,7 +251,7 @@ export const pluginSettings = {
     trustedTitle: "플러그인은 신뢰하는 로컬 확장 기능입니다",
     trustedDescription:
       "이 호스트의 디렉터리에서 설치합니다. 앱 안에서 샌드박스 없이 실행되므로 신뢰하는 코드만 설치하세요.",
-    firstPartyTitle: "Software Factory가 기본 제공됩니다",
+    firstPartyTitle: "KalFactory가 기본 제공됩니다",
     firstPartyDescription:
       "패키지 앱은 Factory를 자사 기능으로 제공합니다. 다른 디렉터리 플러그인은 샌드박스 없는 신뢰 코드입니다.",
     globalTitle: "플러그인 활성화",
@@ -303,7 +303,7 @@ export const pluginSettings = {
     trustedTitle: "Plugins são extensões locais confiáveis",
     trustedDescription:
       "Instale-os a partir de diretórios neste host. Eles rodam dentro do app sem sandbox, então instale apenas código confiável.",
-    firstPartyTitle: "Software Factory vem integrado",
+    firstPartyTitle: "KalFactory vem integrado",
     firstPartyDescription:
       "O app empacotado inclui Factory como recurso de primeiro partido. Outros plugins de diretório continuam código confiável sem sandbox.",
     globalTitle: "Ativar plugins",
@@ -355,7 +355,7 @@ export const pluginSettings = {
     trustedTitle: "Плагины — доверенные локальные расширения",
     trustedDescription:
       "Устанавливайте их из каталогов на этом хосте. Они работают в приложении без песочницы, поэтому устанавливайте только доверенный код.",
-    firstPartyTitle: "Software Factory встроен",
+    firstPartyTitle: "KalFactory встроен",
     firstPartyDescription:
       "Упакованное приложение поставляет Factory как собственную функцию. Остальные плагины остаются доверенным кодом без песочницы.",
     globalTitle: "Включить плагины",
@@ -407,7 +407,7 @@ export const pluginSettings = {
     trustedTitle: "插件是受信任的本地扩展",
     trustedDescription:
       "从此 Host 的目录安装插件。插件会在应用内运行且不受沙箱隔离，因此请仅安装你信任的代码。",
-    firstPartyTitle: "Software Factory 已内置",
+    firstPartyTitle: "KalFactory 已内置",
     firstPartyDescription:
       "打包应用将 Factory 作为第一方功能提供。其他目录插件仍是不受沙箱隔离的受信任代码。",
     globalTitle: "启用插件",

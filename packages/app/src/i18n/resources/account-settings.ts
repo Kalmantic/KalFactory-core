@@ -4,11 +4,11 @@ const errors = {
   weak_password: "Password must be at least 6 characters",
   email_in_use: "That email already has an account",
   google_unavailable: "Google sign-in is unavailable for this install",
-  google_timeout: "Google did not return to open-Factory. Click Open open-Factory in the browser.",
+  google_timeout: "Google did not return to KalFactory. Click Open KalFactory in the browser.",
   google_cancelled: "Google sign-in was cancelled",
   microsoft_unavailable: "Microsoft sign-in is unavailable. Try again.",
   microsoft_timeout:
-    "Microsoft did not return to open-Factory. Click Open open-Factory in the browser.",
+    "Microsoft did not return to KalFactory. Click Open KalFactory in the browser.",
   microsoft_cancelled: "Microsoft sign-in was cancelled",
   account_exists_with_different_credential:
     "This email already uses another sign-in method. Sign in with that method to keep your existing account.",
@@ -20,7 +20,7 @@ export const accountSettings = {
   en: {
     title: "Account",
     signedIn: "Signed in",
-    launchTitle: "Sign in to open-Factory",
+    launchTitle: "Sign in to KalFactory",
     launchHint: "Sign in with Google or Microsoft to use this computer.",
     signOutHint: "Signing out does not sign out Codex or Claude.",
     email: "Email",
@@ -40,7 +40,7 @@ export const accountSettings = {
   ar: {
     title: "الحساب",
     signedIn: "تم تسجيل الدخول",
-    launchTitle: "تسجيل الدخول إلى open-Factory",
+    launchTitle: "تسجيل الدخول إلى KalFactory",
     launchHint: "سجّل الدخول عبر Google أو Microsoft لاستخدام هذا الجهاز.",
     signOutHint: "تسجيل الخروج لا يخرج من Codex أو Claude.",
     email: "البريد الإلكتروني",
@@ -61,10 +61,10 @@ export const accountSettings = {
       weak_password: "يجب أن تكون كلمة المرور 6 أحرف على الأقل",
       email_in_use: "هذا البريد الإلكتروني لديه حساب بالفعل",
       google_unavailable: "تسجيل الدخول عبر Google غير متاح لهذا التثبيت",
-      google_timeout: "لم يُرجع Google إلى open-Factory. انقر Open open-Factory في المتصفح.",
+      google_timeout: "لم يُرجع Google إلى KalFactory. انقر Open KalFactory في المتصفح.",
       google_cancelled: "تم إلغاء تسجيل الدخول عبر Google",
       microsoft_unavailable: "تسجيل الدخول عبر Microsoft غير متاح. حاول مجددًا.",
-      microsoft_timeout: "لم يُرجع Microsoft إلى open-Factory. انقر Open open-Factory في المتصفح.",
+      microsoft_timeout: "لم يُرجع Microsoft إلى KalFactory. انقر Open KalFactory في المتصفح.",
       microsoft_cancelled: "تم إلغاء تسجيل الدخول عبر Microsoft",
       account_exists_with_different_credential:
         "هذا البريد يستخدم طريقة تسجيل دخول أخرى. استخدم تلك الطريقة للاحتفاظ بحسابك الحالي.",
@@ -75,7 +75,7 @@ export const accountSettings = {
   es: {
     title: "Cuenta",
     signedIn: "Sesión iniciada",
-    launchTitle: "Inicia sesión en open-Factory",
+    launchTitle: "Inicia sesión en KalFactory",
     launchHint: "Inicia sesión con Google o Microsoft para usar este equipo.",
     signOutHint: "Cerrar sesión no cierra Codex ni Claude.",
     email: "Correo",
@@ -96,12 +96,11 @@ export const accountSettings = {
       weak_password: "La contraseña debe tener al menos 6 caracteres",
       email_in_use: "Ese correo ya tiene una cuenta",
       google_unavailable: "Google no está disponible en esta instalación",
-      google_timeout:
-        "Google no volvió a open-Factory. Haz clic en Open open-Factory en el navegador.",
+      google_timeout: "Google no volvió a KalFactory. Haz clic en Open KalFactory en el navegador.",
       google_cancelled: "Se canceló el inicio de sesión de Google",
       microsoft_unavailable: "Microsoft no está disponible. Inténtalo de nuevo.",
       microsoft_timeout:
-        "Microsoft no volvió a open-Factory. Haz clic en Open open-Factory en el navegador.",
+        "Microsoft no volvió a KalFactory. Haz clic en Open KalFactory en el navegador.",
       microsoft_cancelled: "Se canceló el inicio de sesión de Microsoft",
       account_exists_with_different_credential:
         "Este correo ya usa otro método de inicio de sesión. Usa ese método para conservar tu cuenta actual.",
@@ -112,7 +111,7 @@ export const accountSettings = {
   fr: {
     title: "Compte",
     signedIn: "Connecté",
-    launchTitle: "Connectez-vous à open-Factory",
+    launchTitle: "Connectez-vous à KalFactory",
     launchHint: "Connectez-vous avec Google ou Microsoft pour utiliser cet ordinateur.",
     signOutHint: "La déconnexion ne déconnecte pas Codex ni Claude.",
     email: "E-mail",
@@ -134,11 +133,11 @@ export const accountSettings = {
       email_in_use: "Cet e-mail a déjà un compte",
       google_unavailable: "La connexion Google n’est pas disponible pour cette installation",
       google_timeout:
-        "Google n’est pas revenu à open-Factory. Cliquez sur Open open-Factory dans le navigateur.",
+        "Google n’est pas revenu à KalFactory. Cliquez sur Open KalFactory dans le navigateur.",
       google_cancelled: "La connexion Google a été annulée",
       microsoft_unavailable: "La connexion Microsoft est indisponible. Réessayez.",
       microsoft_timeout:
-        "Microsoft n’est pas revenu à open-Factory. Cliquez sur Open open-Factory dans le navigateur.",
+        "Microsoft n’est pas revenu à KalFactory. Cliquez sur Open KalFactory dans le navigateur.",
       microsoft_cancelled: "La connexion Microsoft a été annulée",
       account_exists_with_different_credential:
         "Cette adresse utilise déjà une autre méthode de connexion. Utilisez cette méthode pour conserver votre compte actuel.",
@@ -149,7 +148,7 @@ export const accountSettings = {
   ja: {
     title: "アカウント",
     signedIn: "サインイン済み",
-    launchTitle: "open-Factory にサインイン",
+    launchTitle: "KalFactory にサインイン",
     launchHint: "このコンピューターを使うには Google または Microsoft でサインインしてください。",
     signOutHint: "サインアウトしても Codex や Claude からはログアウトしません。",
     email: "メール",
@@ -171,11 +170,11 @@ export const accountSettings = {
       email_in_use: "そのメールはすでに登録されています",
       google_unavailable: "このインストールでは Google サインインを使えません",
       google_timeout:
-        "Google が open-Factory に戻りませんでした。ブラウザで Open open-Factory をクリックしてください。",
+        "Google が KalFactory に戻りませんでした。ブラウザで Open KalFactory をクリックしてください。",
       google_cancelled: "Google サインインはキャンセルされました",
       microsoft_unavailable: "Microsoft サインインを利用できません。もう一度お試しください。",
       microsoft_timeout:
-        "Microsoft から open-Factory に戻れませんでした。ブラウザーで Open open-Factory をクリックしてください。",
+        "Microsoft から KalFactory に戻れませんでした。ブラウザーで Open KalFactory をクリックしてください。",
       microsoft_cancelled: "Microsoft サインインはキャンセルされました",
       account_exists_with_different_credential:
         "このメールアドレスは別のサインイン方法を使用しています。既存のアカウントを維持するには、その方法でサインインしてください。",
@@ -186,7 +185,7 @@ export const accountSettings = {
   ko: {
     title: "계정",
     signedIn: "로그인됨",
-    launchTitle: "open-Factory에 로그인",
+    launchTitle: "KalFactory에 로그인",
     launchHint: "이 컴퓨터를 사용하려면 Google 또는 Microsoft로 로그인하세요.",
     signOutHint: "로그아웃해도 Codex나 Claude에서 로그아웃되지 않습니다.",
     email: "이메일",
@@ -208,11 +207,11 @@ export const accountSettings = {
       email_in_use: "이미 계정이 있는 이메일입니다",
       google_unavailable: "이 설치에서는 Google 로그인을 사용할 수 없습니다",
       google_timeout:
-        "Google이 open-Factory로 돌아오지 않았습니다. 브라우저에서 Open open-Factory를 클릭하세요.",
+        "Google이 KalFactory로 돌아오지 않았습니다. 브라우저에서 Open KalFactory를 클릭하세요.",
       google_cancelled: "Google 로그인이 취소되었습니다",
       microsoft_unavailable: "Microsoft 로그인을 사용할 수 없습니다. 다시 시도하세요.",
       microsoft_timeout:
-        "Microsoft가 open-Factory로 돌아오지 않았습니다. 브라우저에서 Open open-Factory를 클릭하세요.",
+        "Microsoft가 KalFactory로 돌아오지 않았습니다. 브라우저에서 Open KalFactory를 클릭하세요.",
       microsoft_cancelled: "Microsoft 로그인이 취소되었습니다",
       account_exists_with_different_credential:
         "이 이메일은 이미 다른 로그인 방법을 사용합니다. 기존 계정을 유지하려면 해당 방법으로 로그인하세요.",
@@ -223,7 +222,7 @@ export const accountSettings = {
   "pt-BR": {
     title: "Conta",
     signedIn: "Conectado",
-    launchTitle: "Entre no open-Factory",
+    launchTitle: "Entre no KalFactory",
     launchHint: "Entre com o Google ou Microsoft para usar este computador.",
     signOutHint: "Sair não desconecta o Codex nem o Claude.",
     email: "E-mail",
@@ -244,12 +243,11 @@ export const accountSettings = {
       weak_password: "A senha deve ter pelo menos 6 caracteres",
       email_in_use: "Esse e-mail já tem uma conta",
       google_unavailable: "O login do Google não está disponível nesta instalação",
-      google_timeout:
-        "O Google não voltou ao open-Factory. Clique em Open open-Factory no navegador.",
+      google_timeout: "O Google não voltou ao KalFactory. Clique em Open KalFactory no navegador.",
       google_cancelled: "O login do Google foi cancelado",
       microsoft_unavailable: "O login da Microsoft está indisponível. Tente novamente.",
       microsoft_timeout:
-        "A Microsoft não retornou ao open-Factory. Clique em Open open-Factory no navegador.",
+        "A Microsoft não retornou ao KalFactory. Clique em Open KalFactory no navegador.",
       microsoft_cancelled: "O login da Microsoft foi cancelado",
       account_exists_with_different_credential:
         "Este e-mail já usa outro método de login. Use esse método para manter sua conta atual.",
@@ -260,7 +258,7 @@ export const accountSettings = {
   ru: {
     title: "Аккаунт",
     signedIn: "Вы вошли",
-    launchTitle: "Войдите в open-Factory",
+    launchTitle: "Войдите в KalFactory",
     launchHint: "Войдите через Google или Microsoft, чтобы пользоваться этим компьютером.",
     signOutHint: "Выход не завершает сеанс Codex или Claude.",
     email: "Эл. почта",
@@ -281,11 +279,10 @@ export const accountSettings = {
       weak_password: "Пароль должен быть не короче 6 символов",
       email_in_use: "Для этой почты уже есть аккаунт",
       google_unavailable: "Вход через Google недоступен в этой установке",
-      google_timeout: "Google не вернулся в open-Factory. Нажмите Open open-Factory в браузере.",
+      google_timeout: "Google не вернулся в KalFactory. Нажмите Open KalFactory в браузере.",
       google_cancelled: "Вход через Google отменён",
       microsoft_unavailable: "Вход через Microsoft недоступен. Повторите попытку.",
-      microsoft_timeout:
-        "Microsoft не вернулся в open-Factory. Нажмите Open open-Factory в браузере.",
+      microsoft_timeout: "Microsoft не вернулся в KalFactory. Нажмите Open KalFactory в браузере.",
       microsoft_cancelled: "Вход через Microsoft отменён",
       account_exists_with_different_credential:
         "Для этой почты уже используется другой способ входа. Войдите этим способом, чтобы сохранить существующий аккаунт.",
@@ -296,7 +293,7 @@ export const accountSettings = {
   "zh-CN": {
     title: "账户",
     signedIn: "已登录",
-    launchTitle: "登录 open-Factory",
+    launchTitle: "登录 KalFactory",
     launchHint: "使用 Google 或 Microsoft 登录后才能使用这台电脑。",
     signOutHint: "退出不会登出 Codex 或 Claude。",
     email: "邮箱",
@@ -317,10 +314,10 @@ export const accountSettings = {
       weak_password: "密码至少 6 个字符",
       email_in_use: "该邮箱已有账户",
       google_unavailable: "此安装无法使用 Google 登录",
-      google_timeout: "Google 未返回 open-Factory。请在浏览器中点击 Open open-Factory。",
+      google_timeout: "Google 未返回 KalFactory。请在浏览器中点击 Open KalFactory。",
       google_cancelled: "已取消 Google 登录",
       microsoft_unavailable: "Microsoft 登录不可用。请重试。",
-      microsoft_timeout: "Microsoft 未返回 open-Factory。请在浏览器中点击 Open open-Factory。",
+      microsoft_timeout: "Microsoft 未返回 KalFactory。请在浏览器中点击 Open KalFactory。",
       microsoft_cancelled: "已取消 Microsoft 登录",
       account_exists_with_different_credential:
         "此邮箱已使用其他登录方式。请使用该方式登录以保留现有账户。",
