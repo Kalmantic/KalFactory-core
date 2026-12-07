@@ -1,7 +1,7 @@
 {
-  "outline": "M4 4v16M4 12l8-8M4 12l8 8",
-  "monogram": "M16 20V4h5M16 11h4",
+  "outline": "M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9l-6 4V9l-6 4V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2Z M8 17h.01 M12 17h.01 M16 17h.01",
   "ink": "#303841",
   "paper": "#F9F8F6",
-  "accent": "#FBD024"
+  "accent": "#FBD024",
+  "strokeWidth": 2
 }

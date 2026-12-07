@@ -10,7 +10,7 @@ interface QuietFactoryLockupProps {
   markSize?: number;
 }
 
-/** The loading animation retains its slab geometry; product identity uses the shared K mark. */
+/** The loading animation retains its slab geometry; product identity uses the shared factory icon. */
 export function slabFaces(y: number) {
   return {
     top: `16,${y} 28,${y + 6} 16,${y + 12} 4,${y + 6}`,

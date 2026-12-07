@@ -5,10 +5,9 @@ import mark from "../../../assets/brand/kal-factory.json";
 interface KalFactoryLogoProps {
   size?: number;
   color?: string;
-  accentColor?: string;
 }
 
-export function KalFactoryLogo({ size = 64, color, accentColor }: KalFactoryLogoProps) {
+export function KalFactoryLogo({ size = 64, color }: KalFactoryLogoProps) {
   const stroke = color ?? UnistylesRuntime.getTheme().colors.foreground;
   return (
     <Svg
@@ -19,8 +18,7 @@ export function KalFactoryLogo({ size = 64, color, accentColor }: KalFactoryLogo
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <Path d={mark.outline} stroke={stroke} strokeWidth={2.8} />
-      <Path d={mark.monogram} stroke={accentColor ?? stroke} strokeWidth={2.8} />
+      <Path d={mark.outline} stroke={stroke} strokeWidth={mark.strokeWidth} />
     </Svg>
   );
 }

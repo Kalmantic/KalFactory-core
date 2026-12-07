@@ -29,9 +29,8 @@ function svg({ light = false, tile = true, square = false, monochrome = false, d
   const bg = light ? mark.paper : mark.ink;
   let fg = light ? mark.ink : mark.paper;
   if (monochrome) fg = "#ffffff";
-  const accent = monochrome || light ? fg : mark.accent;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 32 32"><title>KalFactory</title>${tile ? `<rect width="32" height="32" rx="${square ? 0 : 7}" fill="${bg}"/>` : ""}<g transform="translate(4 4)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${mark.outline}" stroke="${fg}" stroke-width="2.8"/><path d="${mark.monogram}" stroke="${accent}" stroke-width="2.8"/></g>${dev ? `<circle cx="26" cy="6" r="3.5" fill="${mark.accent}" stroke="${mark.ink}" stroke-width="1"/>` : ""}</svg>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 32 32"><title>KalFactory</title>${tile ? `<rect width="32" height="32" rx="${square ? 0 : 7}" fill="${bg}"/>` : ""}<g transform="translate(4 4)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${mark.outline}" stroke="${fg}" stroke-width="${mark.strokeWidth}"/></g>${dev ? `<circle cx="26" cy="6" r="3.5" fill="${mark.accent}" stroke="${mark.ink}" stroke-width="1"/>` : ""}</svg>` +
     "\n"
   );
 }

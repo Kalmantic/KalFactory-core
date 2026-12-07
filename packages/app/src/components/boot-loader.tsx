@@ -305,7 +305,7 @@ function StackMark({
       <Svg width={width} height={height} viewBox={`0 0 ${BOX_W} ${DRAW_H}`}>
         <G transform={`translate(${CX - 24} ${topY - 64}) scale(2)`}>
           <Path
-            d={`${brandMark.outline} ${brandMark.monogram}`}
+            d={brandMark.outline}
             fill="none"
             stroke={palette.glyph}
             strokeWidth={2}
