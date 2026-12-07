@@ -140,9 +140,10 @@ lifecycle lane.
 Factory explicitly yields the failed station request before the daemon may
 dispatch its continuation. Observing a terminal failure alone does not grant
 that authority. The executor adopts the acknowledged continuation in the same
-conversation; it does not create a second worker or resend the task. Keep the
-original execution deadline and cumulative attempt allowance across automatic
-station generations and checkpoint restore.
+conversation; it does not create a second worker or resend the task. Factory's
+default is explicitly unlimited execution; chosen finite deadlines and attempt
+allowances retain their scope across generations and restart. See the
+[Factory execution policy](../../Software-Factory-Plugins/docs/throughput.md#the-resolution-ladder).
 
 | Owner       | Retained identity and work                                                            | Additional authority                                                 |
 | ----------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
@@ -158,7 +159,7 @@ Provider `usageLimited` can be recoverable; `budgetLimited` cannot. Preserve a
 canonical owner goal identity even when a provider needs a new native session.
 A newer user goal wins, including one with the same objective text.
 
-Retain the original deadline, attempt limit and cumulative token/spend usage.
+Retain explicitly chosen deadlines, attempt limits and cumulative token/spend usage.
 Compute remaining limits from recorded totals immediately before admission;
 changing provider never resets them. Expiry at the final dispatch check withholds
 the whole grant; it cannot become an unconstrained continuation. A finite limit requires confirmed target

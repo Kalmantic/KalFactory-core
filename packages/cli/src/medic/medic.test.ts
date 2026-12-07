@@ -448,6 +448,35 @@ describe("medic", () => {
     expect(h.ports.command).not.toHaveBeenCalled();
   });
 
+  it("recovers an authorized unlimited run after a day without overriding pause or Stop", async () => {
+    const old = { ...run, lastActivityAt: "2026-11-07T12:00:00Z", runUntilComplete: true };
+    const h = harness(health({ engineAttached: false }));
+    h.ports.listRuns.mockResolvedValue([old]);
+    await h.check();
+    h.advance(8 * MINUTE);
+    await h.check();
+    expect(h.ports.command).toHaveBeenCalledWith(old, "resume", 3);
+
+    const pausedHealth = health({ engineAttached: false });
+    pausedHealth.stations[1]!.controlState = "paused";
+    pausedHealth.stations[1]!.pausedBy = "you";
+    const paused = harness(pausedHealth);
+    paused.ports.listRuns.mockResolvedValue([old]);
+    await paused.check();
+    paused.advance(8 * MINUTE);
+    await paused.check();
+    expect(paused.lastRow()?.state).toBe("paused");
+    expect(paused.ports.command).not.toHaveBeenCalled();
+
+    const stopped = harness(health({ engineAttached: false }));
+    stopped.ports.listRuns.mockResolvedValue([{ ...old, status: "archived" }]);
+    await stopped.check();
+    stopped.advance(8 * MINUTE);
+    await stopped.check();
+    expect(stopped.ports.health).not.toHaveBeenCalled();
+    expect(stopped.ports.command).not.toHaveBeenCalled();
+  });
+
   it("answers the Heal button on an old run it otherwise leaves alone", async () => {
     const old = { ...run, lastActivityAt: "2026-11-01T12:00:00Z" };
     const clock = Date.parse("2026-11-09T12:00:00Z");

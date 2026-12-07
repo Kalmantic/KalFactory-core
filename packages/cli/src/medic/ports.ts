@@ -114,6 +114,7 @@ export function createDaemonPorts(options: { host?: string } = {}): MedicPorts &
             name: string;
             status: string;
             lastActivityAt: string | null;
+            runUntilComplete?: boolean;
           }[];
         };
         return (output.rows ?? []).map((row) => ({
@@ -123,6 +124,7 @@ export function createDaemonPorts(options: { host?: string } = {}): MedicPorts &
           name: row.name,
           status: row.status,
           lastActivityAt: row.lastActivityAt ?? null,
+          runUntilComplete: row.runUntilComplete,
         }));
       } catch {
         return null;

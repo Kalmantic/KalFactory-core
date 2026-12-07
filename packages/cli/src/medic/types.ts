@@ -7,8 +7,10 @@ export interface RunRef {
   workspaceId: string | null;
   name: string;
   status: string;
-  /** When the run last did anything; Medic leaves runs idle for a day alone. */
+  /** When the run last did anything. */
   lastActivityAt: string | null;
+  /** An authorized active run may recover after overnight inactivity. */
+  runUntilComplete?: boolean;
 }
 
 /** One station, as `factory.run.health` reports it (R8). */

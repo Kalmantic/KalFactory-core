@@ -38,6 +38,23 @@ Its two-station Factory/PR plans cover execution, not the entire planning,
 GitHub intake or product/browser-verification flow. Record that scope separately
 from exact-package UI acceptance.
 
+For run-until-complete or checkpoint changes, run the sibling Plugins proof with
+`npm run proof:checker-browser -- --next-day --luna` and
+`npm run proof:checker-browser -- --next-day`. Each uses a real opposite-family
+Luna/Haiku Maker to write a fixed source specification, then persists a legacy
+checkpoint with expired deadlines and eleven prior Checker attempts. It restarts
+a private daemon and requires the exact pinned Checker to finish both browser
+phases, with the completed Maker record and captured metadata unchanged. The
+outer test deadline and cheap-model dollar/turn caps are test controls. Record
+that this covers native engine/file/daemon recovery and fixed product evidence,
+without a live planner or unconstrained product-generation claim. Keep user
+Stop/pause and explicit finite-limit regressions alongside it. For discovery and
+Medic coverage, run `npx tsx packages/desktop/e2e/factory-checkpoint-restart.mjs`
+with a fresh evidence directory and `--next-day`, then repeat with a separate
+directory and `--next-day --user-paused`. These public-RPC cases use local provider
+shims without inference; they verify a real process restart, next-day checkpoint
+eligibility, completed Maker preservation and the user-pause fence.
+
 When Checker handoff changes, run `npm run proof:codex-checker` and
 `npm run proof:claude-host-correction` from the sibling Plugins checkout. These
 bounded Luna and Haiku checks cover Phase 1 and a same-agent target correction;

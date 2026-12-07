@@ -22,7 +22,7 @@ export interface IsolatedHostDaemon {
   port: number;
   openkalsHome: string;
   getPid(): number | undefined;
-  restart(): Promise<void>;
+  restart(beforeStart?: () => Promise<void>): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -270,9 +270,10 @@ export async function startIsolatedHostDaemon(
     port,
     openkalsHome,
     getPid: () => child.pid,
-    restart: async () => {
+    restart: async (beforeStart) => {
       if (closed) throw new Error(`Cannot restart closed isolated daemon ${serverId}`);
       await stopProcess(child);
+      await beforeStart?.();
       child = await spawnDaemon();
     },
     close: async () => {

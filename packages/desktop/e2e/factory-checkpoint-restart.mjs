@@ -1,5 +1,5 @@
 // Private-daemon restart proof. Providers are local shims, with no model calls.
-// npx tsx packages/desktop/e2e/factory-checkpoint-restart.mjs <new-evidence-dir> [--user-paused] [--app /mounted/App.app]
+// npx tsx packages/desktop/e2e/factory-checkpoint-restart.mjs <new-evidence-dir> [--next-day] [--user-paused] [--app /mounted/App.app]
 import assert from "node:assert/strict";
 import { execFile, execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
@@ -15,6 +15,7 @@ import {
   rm,
   stat,
   realpath,
+  utimes,
 } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
@@ -133,13 +134,14 @@ const { writePendingFactoryTemplate } = await import(
 const { pinApprovedIntent, intentContractDigest } = await import(
   pathToFileURL(path.join(factoryCheckout, "src/execution/approved-intent.server.ts")).href
 );
-const { loadNativeCheckpoint } = await import(
+const { loadNativeCheckpoint, persistNativeCheckpointSync } = await import(
   pathToFileURL(path.join(factoryCheckout, "src/engine/native-checkpoint-io.server.ts")).href
 );
 const { factoryRoot, resolveGitCommonDir } = await import(
   pathToFileURL(path.join(factoryCheckout, "src/recovery/git-common-dir.server.ts")).href
 );
 const pauseByUser = process.argv.includes("--user-paused");
+const nextDay = process.argv.includes("--next-day");
 const evidence = path.resolve(
   process.argv[2] ??
     path.join(
@@ -419,7 +421,36 @@ ${(id === "checker" ? baseChecker : baseMaker).instructions}`,
   receipt.pauseByUser = pauseByUser;
   await client.close();
   client = void 0;
-  await daemon.restart();
+  await daemon.restart(
+    nextDay
+      ? async () => {
+          // The old process has exited; never edit a checkpoint under a live engine.
+          const checkpoint = await loadNativeCheckpoint(checkpointPath);
+          assert.ok(checkpoint);
+          const yesterday = Date.now() - 2 * 86400000;
+          delete checkpoint.assembly.executionPolicyVersion;
+          Object.assign(checkpoint.assembly.limits, {
+            stationTimeoutMinutes: 45,
+            maxWallTimeMinutes: 180,
+            maxGenerationsPerRole: 5,
+          });
+          checkpoint.recoveryDeadline = { kind: "recorded", at: yesterday };
+          for (const task of checkpoint.tasks)
+            task.recoveryDeadline = { kind: "recorded", at: yesterday };
+          persistNativeCheckpointSync(checkpointPath, checkpoint);
+          await utimes(
+            path.join(checkpointPath, "engine-checkpoint.json"),
+            yesterday / 1000,
+            yesterday / 1000,
+          );
+          receipt.nextDay = true;
+          receipt.beforeCheckpoint = checkpoint;
+          receipt.agedCheckpointMtimeMs = (
+            await stat(path.join(checkpointPath, "engine-checkpoint.json"))
+          ).mtimeMs;
+        }
+      : undefined,
+  );
   receipt.afterSupervisorPid = daemon.getPid();
   assert.notEqual(receipt.beforeSupervisorPid, receipt.afterSupervisorPid);
   await connect();
@@ -436,6 +467,13 @@ ${(id === "checker" ? baseChecker : baseMaker).instructions}`,
     asks = [];
   ports = createDaemonPorts({ host: `127.0.0.1:${daemon.port}` });
   receipt.medicRuns = await ports.listRuns();
+  if (nextDay) {
+    assert.equal(
+      receipt.medicRuns.find((x) => x.factoryId === at.factoryId)?.runUntilComplete,
+      true,
+    );
+    assert.ok(Date.now() - receipt.agedCheckpointMtimeMs >= 86400000);
+  }
   receipt.medicInitialHealth = await ports.health(at);
   const medic = createMedic({
     lastWorkedAt: async () => {
@@ -496,6 +534,14 @@ ${(id === "checker" ? baseChecker : baseMaker).instructions}`,
   );
   receipt.final = final;
   receipt.finalCheckpoint = await loadNativeCheckpoint(checkpointPath);
+  if (nextDay) {
+    assert.deepEqual(
+      receipt.finalCheckpoint.tasks.find((x) => x.id === "station_frontend"),
+      receipt.beforeCheckpoint.tasks.find((x) => x.id === "station_frontend"),
+      "Completed Maker record must survive unchanged",
+    );
+    assert.equal(receipt.finalCheckpoint.recoveryDeadline.kind, "unbounded");
+  }
   receipt.ledger = ledger;
   receipt.asks = asks;
   const turns = (await readFile(path.join(root, "turns.jsonl"), "utf8"))

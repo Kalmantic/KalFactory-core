@@ -1653,8 +1653,9 @@ export function createMedic(deps: MedicDeps) {
     return { state: "healing", line };
   }
 
-  /** A run with no work in a day, or none Medic can see, was left rather than broken. */
+  /** Legacy/finite runs retain the inactivity guard; active unlimited runs may recover next day. */
   async function isDormant(run: RunRef, at: number): Promise<boolean> {
+    if (run.runUntilComplete === true) return false;
     let worked: number | null = null;
     if (deps.lastWorkedAt) worked = await deps.lastWorkedAt(run).catch(() => null);
     else if (run.lastActivityAt) worked = Date.parse(run.lastActivityAt);
