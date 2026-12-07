@@ -20,7 +20,7 @@ const runtime = {
   arch: "arm64",
   platform: "darwin",
 };
-const expected = { bin: "/candidate/openwiki/cli.js", node: "/candidate/open-Factory", runtime };
+const expected = { bin: "/candidate/openwiki/cli.js", node: "/candidate/KalFactory", runtime };
 
 function sqliteAdapter({ wrongRow = false, staysOpen = false } = {}) {
   const calls = [];
@@ -160,7 +160,7 @@ test("terminal receipt reader waits for a complete actual file, not echoed comma
   t.after(() => clearTimeout(writer));
   const actualExpected = {
     bin: path.join(f.appPath, "Contents/Resources/openwiki/node_modules/openwiki/dist/cli/cli.js"),
-    node: path.join(f.appPath, "Contents/MacOS/open-Factory"),
+    node: path.join(f.appPath, "Contents/MacOS/KalFactory"),
     runtime,
   };
   const receipt = {

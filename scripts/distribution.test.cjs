@@ -14,9 +14,9 @@ test("missing and blank selectors resolve to the self-hosted distribution", () =
   for (const environment of [{}, { [DISTRIBUTION_ENV]: "" }, { [DISTRIBUTION_ENV]: "   " }]) {
     assert.deepEqual(resolveDistribution(environment), {
       id: "self-hosted",
-      productName: "Software Factory",
-      windowTitle: "Software Factory by Open Factory AI",
-      artifactName: "Software-Factory",
+      productName: "KalFactory",
+      windowTitle: "KalFactory by Open Factory AI",
+      artifactName: "KalFactory",
       officialAccount: false,
       officialUpdater: false,
       officialOAuthProtocol: false,
@@ -27,9 +27,9 @@ test("missing and blank selectors resolve to the self-hosted distribution", () =
 test("both build profiles disable account services and OAuth callbacks", () => {
   assert.deepEqual(resolveDistribution({ [DISTRIBUTION_ENV]: "official" }), {
     id: "official",
-    productName: "Software Factory",
-    windowTitle: "Software Factory by Open Factory AI",
-    artifactName: "Software-Factory",
+    productName: "KalFactory",
+    windowTitle: "KalFactory by Open Factory AI",
+    artifactName: "KalFactory",
     officialAccount: false,
     officialUpdater: false,
     officialOAuthProtocol: false,
@@ -43,7 +43,7 @@ test("both build profiles disable account services and OAuth callbacks", () => {
 test("the explicit self-hosted selector retains the source identity", () => {
   assert.equal(
     resolveDistribution({ [DISTRIBUTION_ENV]: "self-hosted" }).productName,
-    "Software Factory",
+    "KalFactory",
   );
   assert.throws(
     () => assertOfficialDistribution({ [DISTRIBUTION_ENV]: "self-hosted" }, "Publishing"),

@@ -62,7 +62,7 @@ function prepareManagedRuntimeProbe({ appPath, cwd, platform = process.platform 
   assert.equal(provenance.phase, "target_abi_pristine_electron");
   const expected = {
     bin: path.join(resources, "openwiki/node_modules/openwiki/dist/cli/cli.js"),
-    node: path.join(appPath, "Contents/MacOS/open-Factory"),
+    node: path.join(appPath, "Contents/MacOS/KalFactory"),
     runtime: provenance.runtime,
   };
   assert.equal(expected.runtime.platform, "darwin");

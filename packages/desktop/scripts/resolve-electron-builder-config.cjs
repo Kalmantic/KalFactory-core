@@ -23,7 +23,7 @@ function resolveElectronBuilderConfig(environment = process.env) {
       schemes: ["openkals"],
     },
     ...(distribution.officialOAuthProtocol
-      ? [{ name: "open-Factory Google sign-in", schemes: ["openfactory"] }]
+      ? [{ name: "KalFactory Google sign-in", schemes: ["openfactory"] }]
       : []),
   ];
 

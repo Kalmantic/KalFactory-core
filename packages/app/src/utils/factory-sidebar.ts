@@ -13,7 +13,7 @@ import {
 } from "@/utils/factory-owned-agent";
 import { normalizeWorkspaceOpaqueId } from "@/utils/workspace-identity";
 
-export const FACTORY_APP_NAME = "open-Factory";
+export const FACTORY_APP_NAME = "KalFactory";
 
 export interface FactoryNameFields {
   title?: string | null;

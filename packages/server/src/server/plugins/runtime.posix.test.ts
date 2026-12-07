@@ -932,9 +932,9 @@ it("sends one snapshotted packaged location in the actual initialize frame", asy
     return originalSend(message, callback);
   };
   const location = {
-    resourcesPath: "/Applications/open-Factory.app/Contents/Resources",
+    resourcesPath: "/Applications/KalFactory.app/Contents/Resources",
     nodeExecPath:
-      "/Applications/open-Factory.app/Contents/Frameworks/open-Factory Helper.app/Contents/MacOS/open-Factory Helper",
+      "/Applications/KalFactory.app/Contents/Frameworks/KalFactory Helper.app/Contents/MacOS/KalFactory Helper",
   };
   const runtime = createTestRuntime({ spawnChild: () => child, packagedRuntime: location });
   location.resourcesPath = "/changed-after-construction";
@@ -945,7 +945,7 @@ it("sends one snapshotted packaged location in the actual initialize frame", asy
         type: "initialize",
         pluginId: "packaged-context",
         packagedRuntime: expect.objectContaining({
-          resourcesPath: "/Applications/open-Factory.app/Contents/Resources",
+          resourcesPath: "/Applications/KalFactory.app/Contents/Resources",
         }),
       }),
     );

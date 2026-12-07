@@ -54,7 +54,7 @@ const install = spawnSync("npm", ["install", "--omit=dev", "--no-fund", "--no-au
   env: process.env,
 });
 if (install.status !== 0) {
-  throw new Error("Failed to install Software Factory runtime dependencies");
+  throw new Error("Failed to install KalFactory runtime dependencies");
 }
 
 if (!existsSync(path.join(destRoot, "node_modules", "yaml"))) {
@@ -66,4 +66,4 @@ if (!existsSync(path.join(destRoot, "node_modules", "bytemd"))) {
 
 rmSync(path.join(destRoot, "node_modules", ".bin"), { recursive: true, force: true });
 
-console.log(`Staged Software Factory plugin at ${destRoot}`);
+console.log(`Staged KalFactory plugin at ${destRoot}`);

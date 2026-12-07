@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Build a signed, notarized internal Software Factory candidate.
+# Build a signed, notarized internal KalFactory candidate.
 #
 # Any agent can run this. It refuses to run unless both sources are clean and
 # pushed, so the artifact is always reproducible from origin.
@@ -205,7 +205,7 @@ OPENKALS_PROFILER_SOURCE="$PROFILER_SOURCE" \
 
 # ---------------------------------------------------------------- verify pack
 say "Pack contents"
-APP="$OUT_DIR/mac-arm64/open-Factory.app"
+APP="$OUT_DIR/mac-arm64/KalFactory.app"
 [ -d "$APP" ] || fail "the packaged app is missing: $APP"
 
 EXPECTED_PLUGINS="software-factory linear profiler"
@@ -228,8 +228,8 @@ say "Receipt"
 cat "$OUT_DIR/candidate-build-receipt.json"
 
 say "Artifact"
-DMG="$OUT_DIR/Software-Factory-$VERSION-arm64.dmg"
-STAMPED_DMG="$OUT_DIR/Software-Factory-$BUILD_NAME-arm64.dmg"
+DMG="$OUT_DIR/KalFactory-$VERSION-arm64.dmg"
+STAMPED_DMG="$OUT_DIR/KalFactory-$BUILD_NAME-arm64.dmg"
 [ -f "$DMG" ] || fail "the DMG is missing: $DMG"
 ln "$DMG" "$STAMPED_DMG"
 printf '  build %s\n' "$BUILD_NAME"
@@ -237,9 +237,9 @@ shasum -a 256 "$DMG" "$STAMPED_DMG"
 ls -lh "$DMG" "$STAMPED_DMG"
 
 # ---------------------------------------------------------------- two copies
-# This Mac keeps two open-Factory copies: the released one in /Applications and
+# This Mac keeps two KalFactory copies: the released one in /Applications and
 # the newest build. Older build folders go to the Trash, and the build's own
-# unpacked app is unregistered from LaunchServices, so opening open-Factory by
+# unpacked app is unregistered from LaunchServices, so opening KalFactory by
 # bundle id or through an openkals:// link always lands on /Applications.
 say "Copies on this Mac"
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
@@ -251,7 +251,7 @@ for old in "$PARENT_DIR"/openfactory-candidate-*; do
   mkdir -p "$TRASH_DIR"
   mv "$old" "$TRASH_DIR/" && printf '  trashed   %s\n' "$(basename "$old")"
 done
-RELEASED_APP=/Applications/open-Factory.app
+RELEASED_APP=/Applications/KalFactory.app
 if [ -d "$RELEASED_APP" ]; then
   printf '  released  %s.%s  %s\n' \
     "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$RELEASED_APP/Contents/Info.plist")" \

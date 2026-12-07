@@ -82,7 +82,7 @@ await smokePackagedDesktopApp({
     );
     const helper = path.join(
       appPath,
-      "Contents/Frameworks/open-Factory Helper.app/Contents/MacOS/open-Factory Helper",
+      "Contents/Frameworks/KalFactory Helper.app/Contents/MacOS/KalFactory Helper",
     );
     const runner = path.join(resources, "app.asar.unpacked/dist/daemon/node-entrypoint-runner.js");
     const cli = path.join(resources, "app.asar/node_modules/@openkals/cli/dist/index.js");
@@ -115,7 +115,7 @@ await smokePackagedDesktopApp({
             .map(([, plugin]) => plugin.path)
             .join(path.delimiter),
           OPENWIKI_BIN: path.join(resources, "openwiki/node_modules/openwiki/dist/cli/cli.js"),
-          OPENWIKI_NODE: path.join(appPath, "Contents/MacOS/open-Factory"),
+          OPENWIKI_NODE: path.join(appPath, "Contents/MacOS/KalFactory"),
         },
         timeout: 90000,
         maxBuffer: 4 * 1024 * 1024,

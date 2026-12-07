@@ -18,7 +18,7 @@ const version = "0.79.0";
 const sha512 = Buffer.alloc(64, 7).toString("base64");
 
 function artifact(arch, kind, overrides = {}) {
-  const fileName = `Software-Factory-${version}-${arch}.${kind}`;
+  const fileName = `KalFactory-${version}-${arch}.${kind}`;
   return {
     arch,
     kind,
@@ -31,14 +31,14 @@ function artifact(arch, kind, overrides = {}) {
       errors: [],
       bundleId: "app.openfactory.desktop",
       bundleVersion: version,
-      bundleExecutable: "open-Factory",
+      bundleExecutable: "KalFactory",
       expectedArch: arch,
       distribution: "official",
-      productName: "open-Factory",
+      productName: "KalFactory",
       rendererDistribution: {
         schemaVersion: 1,
         id: "official",
-        productName: "open-Factory",
+        productName: "KalFactory",
         officialAccount: true,
         officialUpdater: true,
       },
@@ -83,8 +83,8 @@ describe("Firebase desktop release plan", () => {
     assert.deepEqual(
       plan.channelManifest.manifest.files.map((file) => file.url),
       [
-        `${FIREBASE_RELEASE_ROOT}/releases/${version}/darwin/arm64/Software-Factory-${version}-arm64.zip`,
-        `${FIREBASE_RELEASE_ROOT}/releases/${version}/darwin/arm64/Software-Factory-${version}-arm64.dmg`,
+        `${FIREBASE_RELEASE_ROOT}/releases/${version}/darwin/arm64/KalFactory-${version}-arm64.zip`,
+        `${FIREBASE_RELEASE_ROOT}/releases/${version}/darwin/arm64/KalFactory-${version}-arm64.dmg`,
       ],
     );
   });
@@ -93,7 +93,7 @@ describe("Firebase desktop release plan", () => {
     const plan = buildFirebaseReleasePlan(input([artifact("arm64", "zip")]));
 
     assert.equal(plan.publishable, false);
-    assert.deepEqual(plan.missing, [`Software-Factory-${version}-arm64.dmg`]);
+    assert.deepEqual(plan.missing, [`KalFactory-${version}-arm64.dmg`]);
     assert.equal(plan.channelManifest, null);
     assert.deepEqual(plan.publishOrder, []);
   });
@@ -116,10 +116,10 @@ describe("Firebase desktop release plan", () => {
     assert.equal(plan.publishable, false);
     assert.equal(plan.channelManifest, null);
     assert.deepEqual(plan.invalid[0], {
-      artifact: `Software-Factory-${version}-arm64.zip`,
+      artifact: `KalFactory-${version}-arm64.zip`,
       errors: [
         "not notarized",
-        `Expected filename Software-Factory-${version}-arm64.zip`,
+        `Expected filename KalFactory-${version}-arm64.zip`,
         "Artifact SHA-512 is invalid",
         "Artifact verification did not pass",
       ],
@@ -147,7 +147,7 @@ describe("Firebase desktop release plan", () => {
 
     assert.deepEqual(officialPackageVerificationErrors(missing.verification), [
       "Packaged distribution marker is not official",
-      "Packaged product name is not open-Factory",
+      "Packaged product name is not KalFactory",
       "Renderer distribution marker is not the exact official profile",
       "Packaged protocols are not the exact official protocol set",
     ]);

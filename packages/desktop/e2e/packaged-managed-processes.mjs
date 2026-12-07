@@ -168,7 +168,7 @@ if (process.argv[2] === "--worker") {
     "Contents/Resources/app.asar/node_modules/@openkals/server/dist/server/server/managed-processes/managed-processes.js",
   );
   const result = spawnSync(
-    path.join(app, "Contents/MacOS/open-Factory"),
+    path.join(app, "Contents/MacOS/KalFactory"),
     [fileURLToPath(import.meta.url), "--worker", modulePath, evidence],
     {
       env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", OPENKALS_SMOKE_SKIP_OS_PROTOCOL: "1" },

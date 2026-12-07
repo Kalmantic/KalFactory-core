@@ -36,7 +36,7 @@ describe("daemon watchdog", () => {
     expect(h.restart).toHaveBeenCalledTimes(1);
     expect(h.restart).toHaveBeenCalledWith("crashed");
     expect(h.notify).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "open-Factory restarted" }),
+      expect.objectContaining({ title: "KalFactory restarted" }),
     );
   });
 
@@ -68,7 +68,7 @@ describe("daemon watchdog", () => {
     const h = harness(["crashed"]);
     for (let i = 0; i < 6; i++) await h.tick();
     expect(h.restart).toHaveBeenCalledTimes(3);
-    const needsYou = h.notify.mock.calls.filter(([m]) => m.title === "open-Factory needs you");
+    const needsYou = h.notify.mock.calls.filter(([m]) => m.title === "KalFactory needs you");
     expect(needsYou).toHaveLength(1);
   });
 

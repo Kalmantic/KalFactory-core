@@ -1553,7 +1553,7 @@ export function createMedic(deps: MedicDeps) {
     deps.notify({
       kind: "ask",
       title: "openKals daemon is down",
-      body: `${line} Quit and reopen open-Factory if it does not come back.`,
+      body: `${line} Quit and reopen KalFactory if it does not come back.`,
       factoryId: "",
       cwd: "",
       workspaceId: null,

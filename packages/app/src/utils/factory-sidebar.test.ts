@@ -91,7 +91,7 @@ function project(
 describe("factory sidebar stations", () => {
   it("keeps Agent Squad as the only stage in the tree", () => {
     expect(FACTORY_SIDEBAR_STAGES).toEqual([{ id: "floor", label: "Agent Squad" }]);
-    expect(FACTORY_APP_NAME).toBe("open-Factory");
+    expect(FACTORY_APP_NAME).toBe("KalFactory");
   });
 
   it("labels a Factory workspace with the Factory name, not the product name", () => {
@@ -726,7 +726,7 @@ describe("presentFactorySidebarProjects", () => {
     ]);
   });
 
-  it("relabels a bare main project row to open-Factory when no sibling title exists", () => {
+  it("relabels a bare main project row to KalFactory when no sibling title exists", () => {
     const presented = presentFactorySidebarProjects({
       projects: [project("wks_a", [placement("wks_a")], "main")],
       workspaceEntriesByKey: new Map([

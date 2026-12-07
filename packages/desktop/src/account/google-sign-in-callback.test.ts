@@ -100,7 +100,7 @@ describe("google sign-in callback", () => {
   it("reads the Google return from argv without treating it as an agent link", () => {
     expect(
       parseOpenFactoryGoogleAuthReturnFromArgv([
-        "/Applications/Software Factory.app/Contents/MacOS/open-Factory",
+        "/Applications/KalFactory.app/Contents/MacOS/KalFactory",
         "openfactory://auth/google?code=from-argv",
       ]),
     ).toBe("openfactory://auth/google?code=from-argv");

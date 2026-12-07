@@ -466,12 +466,12 @@ function seedSoftwareFactoryPlugin(): boolean {
       checkoutPluginPath: resolveCheckoutFactoryPluginPath(app.getAppPath()),
     });
     if (seeded) {
-      logDesktopDaemonLifecycle("seeded Software Factory plugin");
+      logDesktopDaemonLifecycle("seeded KalFactory plugin");
     }
     return seeded;
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    logDesktopDaemonLifecycle("failed to seed Software Factory plugin", {
+    logDesktopDaemonLifecycle("failed to seed KalFactory plugin", {
       error: errorMessage,
     });
     return false;
@@ -499,7 +499,7 @@ async function applyFactoryPluginToRunningDaemon(listen: string): Promise<void> 
     return;
   }
 
-  logDesktopDaemonLifecycle("applying Software Factory plugin to running daemon", {
+  logDesktopDaemonLifecycle("applying KalFactory plugin to running daemon", {
     action: plan.action,
     path: plan.path,
   });
@@ -540,9 +540,8 @@ async function waitForFactoryPluginReady(listen: string): Promise<void> {
     if (attempt >= FACTORY_PLUGIN_POLL_MAX_ATTEMPTS - 1) {
       throw new Error(
         factory?.error
-          ? `Software Factory failed to start: ${factory.error}`
-          : (listError ??
-              "Software Factory did not become ready after the desktop daemon started."),
+          ? `KalFactory failed to start: ${factory.error}`
+          : (listError ?? "KalFactory did not become ready after the desktop daemon started."),
       );
     }
     await sleep(STARTUP_POLL_INTERVAL_MS);

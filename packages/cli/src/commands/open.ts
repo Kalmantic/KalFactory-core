@@ -7,6 +7,8 @@ import { buildAgentDeepLink, type AgentDeepLinkTarget } from "@openkals/protocol
 function findDesktopApp(): string | null {
   if (process.platform === "darwin") {
     const candidates = [
+      "/Applications/KalFactory.app",
+      path.join(homedir(), "Applications", "KalFactory.app"),
       "/Applications/open-Factory.app",
       path.join(homedir(), "Applications", "open-Factory.app"),
       "/Applications/openKals.app",
@@ -24,6 +26,9 @@ function findDesktopApp(): string | null {
 
   if (process.platform === "linux") {
     const candidates = [
+      "/usr/bin/KalFactory",
+      "/opt/KalFactory/KalFactory",
+      path.join(homedir(), "Applications", "KalFactory.AppImage"),
       "/usr/bin/open-Factory",
       "/opt/open-Factory/open-Factory",
       path.join(homedir(), "Applications", "open-Factory.AppImage"),
@@ -49,6 +54,8 @@ function findDesktopApp(): string | null {
       return null;
     }
 
+    const kalFactory = path.join(localAppData, "Programs", "KalFactory", "KalFactory.exe");
+    if (existsSync(kalFactory)) return kalFactory;
     const candidate = path.join(localAppData, "Programs", "open-Factory", "open-Factory.exe");
     if (existsSync(candidate)) {
       return candidate;
@@ -81,13 +88,13 @@ function spawnDetached(command: string, args: string[]): void {
 
 function launchDesktop(args: string[]): void {
   if (process.env.OPENKALS_DESKTOP_CLI === "1") {
-    throw new Error("Cannot open open-Factory while running in desktop CLI passthrough mode.");
+    throw new Error("Cannot open KalFactory while running in desktop CLI passthrough mode.");
   }
 
   const desktopApp = findDesktopApp();
   if (!desktopApp) {
     throw new Error(
-      "open-Factory desktop app not found. Install it from https://github.com/Kalmantic/KalFactory-core/releases",
+      "KalFactory desktop app not found. Install it from https://github.com/Kalmantic/KalFactory-core/releases",
     );
   }
 

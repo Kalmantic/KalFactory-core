@@ -17,3 +17,14 @@ describe("distribution product-name rendering", () => {
     ).toBe("Update openKals, then open openkals://agent/123 with the openkals CLI");
   });
 });
+
+it("updates both previous display names while preserving connection and CLI identifiers", () => {
+  expect(
+    applyDistributionProductName(
+      "Software Factory is built in. Update open-Factory, then use openkals://agent/123 and the openkals CLI.",
+      "KalFactory",
+    ),
+  ).toBe(
+    "KalFactory is built in. Update KalFactory, then use openkals://agent/123 and the openkals CLI.",
+  );
+});

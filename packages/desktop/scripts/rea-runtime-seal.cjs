@@ -11,7 +11,7 @@ const { parseManifest, inventoryDigest, LIMITS } = require("../rea-runtime/proto
 const leases = new WeakMap();
 const TEAM = "W9YFTLP24W",
   IDENTIFIER = "app.openfactory.desktop",
-  PRODUCT = "open-Factory";
+  PRODUCT = "KalFactory";
 const APPLE = `anchor apple generic and certificate leaf[subject.OU] = "${TEAM}"`;
 const VERIFY = "--test-requirement==" + APPLE;
 const NATIVE = ["native/darwin-arm64/observer", "native/darwin-arm64/group-observer"];

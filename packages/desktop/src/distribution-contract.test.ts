@@ -9,7 +9,7 @@ describe("desktop distribution contract", () => {
         packagedMarker: "self-hosted",
         environment: { OPENKALS_DISTRIBUTION: "official" },
       }),
-    ).toMatchObject({ id: "self-hosted", productName: "Software Factory", officialUpdater: false });
+    ).toMatchObject({ id: "self-hosted", productName: "KalFactory", officialUpdater: false });
   });
 
   it("falls back to self-hosted for an older package with no marker", () => {
@@ -26,7 +26,7 @@ describe("desktop distribution contract", () => {
         isPackaged: false,
         environment: { OPENKALS_DISTRIBUTION: "official" },
       }).productName,
-    ).toBe("Software Factory");
+    ).toBe("KalFactory");
     expect(() =>
       resolveDesktopDistribution({
         isPackaged: false,
@@ -49,9 +49,9 @@ describe("desktop distribution contract", () => {
       resolveDesktopDisplayNames({
         distribution,
         isPackaged: true,
-        testAppName: "open-Factory",
+        testAppName: "KalFactory",
       }),
-    ).toEqual({ appName: "Software Factory", windowTitle: "Software Factory by Open Factory AI" });
+    ).toEqual({ appName: "KalFactory", windowTitle: "KalFactory by Open Factory AI" });
     expect(
       resolveDesktopDisplayNames({
         distribution,

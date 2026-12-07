@@ -62,7 +62,7 @@ export function createMedicSupervisor(deps: MedicSupervisorDeps) {
           deps.log("factory medic stopped restarting", { code, signal });
           deps.notify({
             title: "Factory Medic stopped",
-            body: "It exited three times in ten minutes, so it was left stopped. Your runs keep going without it. Restart open-Factory to start it again.",
+            body: "It exited three times in ten minutes, so it was left stopped. Your runs keep going without it. Restart KalFactory to start it again.",
           });
         }
         return;

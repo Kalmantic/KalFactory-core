@@ -58,7 +58,7 @@ function sealer(stage, io = fs, hashing = require("node:crypto")) {
 }
 async function fixture() {
   const f = staging.setup();
-  f.input.productName = "open-Factory";
+  f.input.productName = "KalFactory";
   f.input.teamId = TEAM;
   f.clock.originalEnd = 1800001;
   let instant = 1;
@@ -69,12 +69,12 @@ async function fixture() {
   const nested = nesting.fixture();
   const parent = path.join(f.scratch, "candidate");
   fs.mkdirSync(parent);
-  const app = path.join(parent, "open-Factory.app");
+  const app = path.join(parent, "KalFactory.app");
   fs.renameSync(nested.root, app);
   fs.rmSync(path.join(app, "Contents/Resources/rea"), { recursive: true });
   const helper = path.join(
     app,
-    "Contents/Frameworks/open-Factory Helper.app/Contents/MacOS/open-Factory Helper",
+    "Contents/Frameworks/KalFactory Helper.app/Contents/MacOS/KalFactory Helper",
   );
   fs.mkdirSync(path.dirname(helper), { recursive: true });
   fs.writeFileSync(helper, "helper");
@@ -96,7 +96,7 @@ async function fixture() {
 function targetRole(target) {
   if (target.endsWith("/group-observer")) return "group";
   if (target.endsWith("/observer")) return "identity";
-  if (target.endsWith("open-Factory Helper")) return "helper";
+  if (target.endsWith("KalFactory Helper")) return "helper";
   if (target.endsWith("/Electron Framework")) return "framework";
   return "app";
 }
@@ -169,7 +169,7 @@ function ports(f, mode = "normal") {
           assert(args.includes("--sign=" + IDENTITY));
           assert(!args.includes("--deep"));
           rootSigned = true;
-          fs.appendFileSync(path.join(f.app, "Contents/MacOS/open-Factory"), "-final");
+          fs.appendFileSync(path.join(f.app, "Contents/MacOS/KalFactory"), "-final");
           fs.appendFileSync(path.join(f.app, "Contents/_CodeSignature/CodeResources"), "-final");
         } else if (args.includes("--verbose=4")) {
           let letter = "c";

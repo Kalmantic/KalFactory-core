@@ -11,7 +11,7 @@ node_modules/
 # Isolated dev environment (OPENKALS_HOME + Electron userData) created by scripts/dev.sh
 .dev/
 
-# Staged Software Factory plugin and OpenWiki CLI copied into extraResources at pack time
+# Staged KalFactory plugin and OpenWiki CLI copied into extraResources at pack time
 resources/bundled-plugins/
 resources/bundled-openwiki/
 resources/bundled-rea/

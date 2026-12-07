@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "openKals",
-  "short_name": "openKals",
+  "name": "KalFactory",
+  "short_name": "KalFactory",
   "description": "Monitor and control local AI coding agents from anywhere.",
   "start_url": "/",
   "scope": "/",

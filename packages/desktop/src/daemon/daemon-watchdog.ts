@@ -44,8 +44,8 @@ export function createDaemonWatchdog(deps: DaemonWatchdogDeps) {
         gaveUp = true;
         deps.log("daemon watchdog stopped restarting", { restarts: restarts.length, kind });
         deps.notify({
-          title: "open-Factory needs you",
-          body: "Its engine stopped three times in ten minutes, so it was left stopped. Open open-Factory to start it and see the log.",
+          title: "KalFactory needs you",
+          body: "Its engine stopped three times in ten minutes, so it was left stopped. Open KalFactory to start it and see the log.",
         });
       }
       return;
@@ -56,7 +56,7 @@ export function createDaemonWatchdog(deps: DaemonWatchdogDeps) {
       const restarted = await deps.restart(kind);
       if (!restarted) return;
       unresponsiveSince = null;
-      deps.notify({ title: "open-Factory restarted", body: RESTARTED_BODY[kind] });
+      deps.notify({ title: "KalFactory restarted", body: RESTARTED_BODY[kind] });
     } catch (error) {
       deps.log("daemon watchdog restart failed", {
         kind,

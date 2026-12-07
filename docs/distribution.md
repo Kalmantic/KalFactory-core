@@ -1,7 +1,7 @@
 # Distribution
 
 Lead product documentation with **Open Factory AI** and link to
-[openfactoryai.co](https://openfactoryai.co). The product is **Software Factory**.
+[openfactoryai.co](https://openfactoryai.co). The product is **KalFactory**.
 The repositories are `KalFactory-core`, `KalFactory-plugins` and
 `KalFactory-inspector`. The Inspector surface is
 **Bottleneck Inspector**.
@@ -12,8 +12,8 @@ The repositories are `KalFactory-core`, `KalFactory-plugins` and
 An absent value selects `self-hosted`; another non-empty value fails the build.
 `APP_VARIANT` selects production/debug independently.
 
-Both profiles display Software Factory, use the window title Software Factory
-by Open Factory AI and produce Software-Factory artifacts. The self-hosted
+Both profiles display KalFactory, use the window title KalFactory
+by Open Factory AI and produce KalFactory artifacts. The self-hosted
 profile needs no managed account, billing service or telemetry backend. Both
 profiles disable Firebase sign-in and its OAuth callback registration. Local
 desktop authority comes from the private IPC transport; remote steering uses the
@@ -22,7 +22,9 @@ host approval rules in [Multiplayer](multiplayer.md).
 Keep the existing `openkals` technical namespace for CLI commands, npm packages,
 storage keys, home directories, environment variables, RPC identifiers,
 application identifiers and the `openkals://` protocol. The main Mac executable
-and bundle filename remain `open-Factory` and `open-Factory.app`. Packaged Helper
+and bundle filename are `KalFactory` and `KalFactory.app`. Keep the existing
+`open-Factory` desktop profile directory so settings, cookies and trusted local
+owner state survive the rename. Packaged Helper
 names follow the visible product name. Resolve those independently when spawning
 the CLI or daemon. Side-by-side installation is not supported because application
 identifiers stay unchanged.

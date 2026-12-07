@@ -64,14 +64,14 @@ function setup(t, change = () => {}) {
     for (const row of manifest.native)
       row.signedSha256 = manifest.inventory.find((item) => item.path === row.path).sha256;
     manifest.helper.relativePath =
-      "Frameworks/open-Factory Helper.app/Contents/MacOS/open-Factory Helper";
+      "Frameworks/KalFactory Helper.app/Contents/MacOS/KalFactory Helper";
     for (const row of [manifest.helper, manifest.framework]) {
       const body = Buffer.from(row.relativePath);
       write(path.join(app, "Contents", row.relativePath), body);
       row.sha256 = sha(body);
     }
     const main = Buffer.from("final-root-main");
-    write(path.join(app, "Contents/MacOS/open-Factory"), main);
+    write(path.join(app, "Contents/MacOS/KalFactory"), main);
     proof.signedRoles.post.app.sha256 = sha(main);
     manifest.inventorySha256 = protocol.inventoryDigest(manifest.inventory);
     const bytes = Buffer.from(JSON.stringify(manifest));
@@ -95,7 +95,7 @@ function setup(t, change = () => {}) {
     stage: {
       inspectRuntimeSources(inputValue, currentClock) {
         events.push("inspect");
-        assert.equal(inputValue.productName, "open-Factory");
+        assert.equal(inputValue.productName, "KalFactory");
         assert.equal(inputValue.teamId, "W9YFTLP24W");
         clock = currentClock;
         inspected = { admitted: true, buildExpectations: {} };
@@ -155,7 +155,7 @@ function setup(t, change = () => {}) {
       events.push("builder");
       assert.equal(config.directories.output, output);
       assert.equal(config.mac.notarize, true);
-      app = path.join(output, "mac-arm64/open-Factory.app");
+      app = path.join(output, "mac-arm64/KalFactory.app");
       fs.mkdirSync(path.join(app, "Contents/Resources"), { recursive: true });
       const context = { app, arch: 3, electronPlatformName: "darwin" };
       await config.afterPack(context);
@@ -341,7 +341,7 @@ test("owner loss during normal terminal pause refuses a previously valid candida
 test("changed final root code after notarization refuses without a verification call", async (t) => {
   const f = setup(t, ({ modules }) => {
     modules.createAfterSignHandler = () => async (context) => {
-      fs.writeFileSync(path.join(context.app, "Contents/MacOS/open-Factory"), "changed");
+      fs.writeFileSync(path.join(context.app, "Contents/MacOS/KalFactory"), "changed");
     };
   });
   const row = await runReaCandidateBuild(f.recipe, f.ports).completion;
@@ -384,7 +384,7 @@ test("replaced child directory identity refuses even when all file bytes match",
   fs.readdirSync = function observedRead(directory, ...args) {
     if (
       !changed &&
-      directory === path.join(f.output, "mac-arm64/open-Factory.app/Contents/Resources/rea/base")
+      directory === path.join(f.output, "mac-arm64/KalFactory.app/Contents/Resources/rea/base")
     ) {
       changed = true;
       const saved = path.join(f.output, ".rea-candidate-work/saved-base");

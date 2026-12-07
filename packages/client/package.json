@@ -1,6 +1,6 @@
 {
   "name": "@openkals/client",
-  "version": "2.8.5",
+  "version": "2.8.6",
   "description": "Software Factory client SDK package",
   "license": "MIT",
   "files": [
@@ -40,8 +40,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@openkals/protocol": "2.8.5",
-    "@openkals/relay": "2.8.5",
+    "@openkals/protocol": "2.8.6",
+    "@openkals/relay": "2.8.6",
     "zod": "^4.4.3"
   },
   "devDependencies": {

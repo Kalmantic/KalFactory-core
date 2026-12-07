@@ -23,18 +23,18 @@ function writeExecutable(filePath: string, contents: string): void {
 
 function createFakeMacBundle(options: {
   includeHelper: boolean;
-  helperProductName?: "Software Factory" | "open-Factory" | "openKals" | "openKal";
+  helperProductName?: "KalFactory" | "KalFactory" | "openKals" | "openKal";
 }): {
   root: string;
   shimPath: string;
 } {
   const root = mkdtempSync(join(tmpdir(), "openkals-cli-shim-test-"));
-  const appPath = join(root, "Software Factory.app");
+  const appPath = join(root, "KalFactory.app");
   const contentsPath = join(appPath, "Contents");
   const resourcesPath = join(contentsPath, "Resources");
   const shimPath = join(resourcesPath, "bin", "openkals");
-  const mainPath = join(contentsPath, "MacOS", "open-Factory");
-  const helperProductName = options.helperProductName ?? "open-Factory";
+  const mainPath = join(contentsPath, "MacOS", "KalFactory");
+  const helperProductName = options.helperProductName ?? "KalFactory";
   const helperPath = join(
     contentsPath,
     "Frameworks",
@@ -108,7 +108,7 @@ describe("desktop packaging", () => {
     expect(inherit).toContain("com.apple.security.cs.disable-library-validation");
   });
 
-  it("ships Software Factory as a bundled directory plugin", () => {
+  it("ships KalFactory as a bundled directory plugin", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
 
     expect(config).toContain("from: resources/bundled-plugins/software-factory");
@@ -137,21 +137,21 @@ describe("desktop packaging", () => {
     expect(runtimeTrace).toContain('"packages/server/dist/server/skills/**"');
   });
 
-  it("ships as the open-Factory desktop product", () => {
+  it("ships as the KalFactory desktop product", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
 
     expect(config).toContain("appId: app.openfactory.desktop");
-    expect(config).toContain("productName: open-Factory");
-    expect(config).toContain("executableName: open-Factory");
-    expect(config).toContain("name: open-Factory agent link");
-    expect(config).toContain("name: open-Factory Google sign-in");
-    expect(config).toContain('artifactName: "Software-Factory-${version}-${arch}.${ext}"');
-    expect(config).toContain('artifactName: "open-Factory-Setup-${version}-${arch}.${ext}"');
+    expect(config).toContain("productName: KalFactory");
+    expect(config).toContain("executableName: KalFactory");
+    expect(config).toContain("name: KalFactory agent link");
+    expect(config).toContain("name: KalFactory Google sign-in");
+    expect(config).toContain('artifactName: "KalFactory-${version}-${arch}.${ext}"');
+    expect(config).toContain('artifactName: "KalFactory-Setup-${version}-${arch}.${ext}"');
     expect(config).not.toContain('artifactName: "openKals-');
     expect(config).toContain("- openkals");
     expect(config).toContain("- openfactory");
     expect(config).toContain("owner: Kalmantic");
-    expect(config).toContain("repo: openKals");
+    expect(config).toContain("repo: KalFactory-core");
     expect(config).not.toContain("owner: openkals");
   });
 
@@ -167,9 +167,10 @@ describe("desktop packaging", () => {
     };
     const deps = pkg.dependencies ?? {};
 
-    for (const required of ["@openkals/cli", "@openkals/server", "firebase"]) {
+    for (const required of ["@openkals/cli", "@openkals/server"]) {
       expect(deps[required], `${required} must be declared in dependencies`).toBeTruthy();
     }
+    expect(deps.firebase).toBeUndefined();
   });
 
   it("declares React as a desktop runtime dependency matching the plugin peer and lock", () => {
@@ -226,7 +227,7 @@ describe("desktop packaging", () => {
     if (process.platform === "win32") return;
     const bundle = createFakeMacBundle({
       includeHelper: true,
-      helperProductName: "Software Factory",
+      helperProductName: "KalFactory",
     });
     try {
       const result = spawnSync(bundle.shimPath, ["--version"], { encoding: "utf8" });

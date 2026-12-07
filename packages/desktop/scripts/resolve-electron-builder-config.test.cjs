@@ -7,39 +7,35 @@ const { resolveElectronBuilderConfig } = require("./resolve-electron-builder-con
 test("self-hosted is the default resolved desktop package", () => {
   const config = resolveElectronBuilderConfig({});
   assert.equal(config.appId, "app.openfactory.desktop");
-  assert.equal(config.productName, "Software Factory");
-  assert.equal(config.executableName, "open-Factory");
+  assert.equal(config.productName, "KalFactory");
+  assert.equal(config.executableName, "KalFactory");
   assert.equal(config.extraMetadata.openkalsDistribution, "self-hosted");
-  assert.deepEqual(config.protocols, [
-    { name: "Software Factory agent link", schemes: ["openkals"] },
-  ]);
+  assert.deepEqual(config.protocols, [{ name: "KalFactory agent link", schemes: ["openkals"] }]);
   assert.equal(config.publish, undefined);
   assert.equal(config.mac.publish, undefined);
-  assert.equal(config.mac.artifactName, "Software-Factory-${version}-${arch}.${ext}");
-  assert.equal(config.linux.artifactName, "Software-Factory-${version}-${arch}.${ext}");
-  assert.equal(config.appImage.artifactName, "Software-Factory-${arch}.${ext}");
-  assert.equal(config.win.artifactName, "Software-Factory-Setup-${version}-${arch}.${ext}");
-  assert.equal(config.linux.vendor, "Software Factory");
-  assert.match(config.linux.maintainer, /^Software Factory </);
+  assert.equal(config.mac.artifactName, "KalFactory-${version}-${arch}.${ext}");
+  assert.equal(config.linux.artifactName, "KalFactory-${version}-${arch}.${ext}");
+  assert.equal(config.appImage.artifactName, "KalFactory-${arch}.${ext}");
+  assert.equal(config.win.artifactName, "KalFactory-Setup-${version}-${arch}.${ext}");
+  assert.equal(config.linux.vendor, "KalFactory");
+  assert.match(config.linux.maintainer, /^KalFactory </);
 });
 
 test("official retains its marker without Firebase login or managed publishing", () => {
   const config = resolveElectronBuilderConfig({ OPENKALS_DISTRIBUTION: "official" });
   assert.equal(config.appId, "app.openfactory.desktop");
-  assert.equal(config.productName, "Software Factory");
-  assert.equal(config.executableName, "open-Factory");
+  assert.equal(config.productName, "KalFactory");
+  assert.equal(config.executableName, "KalFactory");
   assert.equal(config.extraMetadata.openkalsDistribution, "official");
-  assert.deepEqual(config.protocols, [
-    { name: "Software Factory agent link", schemes: ["openkals"] },
-  ]);
+  assert.deepEqual(config.protocols, [{ name: "KalFactory agent link", schemes: ["openkals"] }]);
   assert.equal(config.publish, undefined);
   assert.equal(config.mac.publish, undefined);
-  assert.equal(config.mac.artifactName, "Software-Factory-${version}-${arch}.${ext}");
-  assert.equal(config.linux.artifactName, "Software-Factory-${version}-${arch}.${ext}");
-  assert.equal(config.appImage.artifactName, "Software-Factory-${arch}.${ext}");
-  assert.equal(config.win.artifactName, "Software-Factory-Setup-${version}-${arch}.${ext}");
-  assert.equal(config.linux.vendor, "Software Factory");
-  assert.match(config.linux.maintainer, /^Software Factory </);
+  assert.equal(config.mac.artifactName, "KalFactory-${version}-${arch}.${ext}");
+  assert.equal(config.linux.artifactName, "KalFactory-${version}-${arch}.${ext}");
+  assert.equal(config.appImage.artifactName, "KalFactory-${arch}.${ext}");
+  assert.equal(config.win.artifactName, "KalFactory-Setup-${version}-${arch}.${ext}");
+  assert.equal(config.linux.vendor, "KalFactory");
+  assert.match(config.linux.maintainer, /^KalFactory </);
 });
 
 test("bundled plugins have DMG copy headroom without retaining the temporary image size", () => {
@@ -66,7 +62,7 @@ test("a release build carries its DDMMYY.HH.MM stamp as the build number", () =>
   });
   assert.equal(config.buildVersion, "081126.20.32");
   assert.equal(config.extraMetadata.openkalsBuildStamp, "081126.20.32");
-  assert.equal(config.mac.artifactName, "Software-Factory-${version}-${arch}.${ext}");
+  assert.equal(config.mac.artifactName, "KalFactory-${version}-${arch}.${ext}");
   assert.equal(resolveElectronBuilderConfig({}).buildVersion, undefined);
   assert.throws(
     () => resolveElectronBuilderConfig({ OPENKALS_BUILD_STAMP: "2026-11-08" }),

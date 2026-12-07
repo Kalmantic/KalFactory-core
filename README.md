@@ -1,17 +1,17 @@
 # Open Factory AI
 
-**KalFactory Core — Software Factory by Open Factory AI**
+**KalFactory — by Open Factory AI**
 
 Learn more at [openfactoryai.co](https://openfactoryai.co).
 
 **Turn a goal into a reviewed plan, a team of coding agents, and verified work.**
 
-Software Factory brings your coding agents into one workspace. Talk to one agent,
+KalFactory brings your coding agents into one workspace. Talk to one agent,
 pair agents for a second opinion, or let a Factory team work through a larger
 goal. Use the same environment to build something new or work on an existing
 pull request, from your desktop or a connected browser or phone.
 
-You bring your agent accounts and development environment. Software Factory
+You bring your agent accounts and development environment. KalFactory
 provides the workspace, planning, orchestration, controls and evidence around them.
 
 ## Our approach

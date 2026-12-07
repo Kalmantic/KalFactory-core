@@ -35,7 +35,7 @@ export OPENFACTORY_ANALYTICS="${OPENFACTORY_ANALYTICS:-1}"
 npm --prefix "$DESKTOP_DIR" run build:main
 
 echo "══════════════════════════════════════════════════════"
-echo "  open-Factory Desktop Dev"
+echo "  KalFactory Desktop Dev"
 echo "══════════════════════════════════════════════════════"
 echo "  Metro:      ${EXPO_DEV_URL}"
 echo "  Daemon:     ${OPENKALS_LISTEN}"

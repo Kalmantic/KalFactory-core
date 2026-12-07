@@ -28,7 +28,7 @@ function put(file, bytes = "inert") {
 function fixture() {
   const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "nested-seal-"));
   for (const file of [
-    "Contents/MacOS/open-Factory",
+    "Contents/MacOS/KalFactory",
     "Contents/_CodeSignature/CodeResources",
     "Contents/Resources/rea/runtime-manifest.json",
     "Contents/Resources/rea/native/observer",
@@ -85,7 +85,7 @@ test("one capture and comparison preserve nested seal while exact root rows may 
     assert.throws(() => api.captureNestedSeal({ appRoot: f.root }, f.clock));
     assert.throws(() => api.compareNestedSeal(JSON.parse(JSON.stringify(r.snapshot)), f.clock));
     assert.throws(() => api.compareNestedSeal(r.snapshot, { ...f.clock }));
-    for (const rel of ["Contents/MacOS/open-Factory", "Contents/_CodeSignature/CodeResources"]) {
+    for (const rel of ["Contents/MacOS/KalFactory", "Contents/_CodeSignature/CodeResources"]) {
       fs.unlinkSync(path.join(f.root, rel));
       put(path.join(f.root, rel), "signed root");
     }

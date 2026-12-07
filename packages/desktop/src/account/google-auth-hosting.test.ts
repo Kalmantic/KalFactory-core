@@ -14,10 +14,10 @@ const bounce = readFileSync(join(hostingRoot, "index.html"), "utf8");
 const hosting = readFileSync(join(hostingRoot, "firebase.json"), "utf8");
 
 describe("google auth factory bounce", () => {
-  it("opens packaged open-Factory via openfactory://auth/google", () => {
+  it("opens packaged KalFactory via openfactory://auth/google", () => {
     expect(bounce).toContain("location.replace");
     expect(bounce).toContain("openfactory://auth/google");
-    expect(bounce).toContain("Returning to open-Factory");
+    expect(bounce).toContain("Returning to KalFactory");
     expect(bounce).not.toContain("openkals://");
     expect(bounce).not.toContain("openFactory://");
     expect(bounce).not.toContain("serviceWorker");
@@ -25,8 +25,8 @@ describe("google auth factory bounce", () => {
     expect(bounce).not.toContain("127.0.0.1");
   });
 
-  it("keeps a clickable Open open-Factory link so Chrome can return on a first-time Mac", () => {
-    expect(bounce).toMatch(/<a[^>]*id="open"[^>]*>Open open-Factory<\/a>/);
+  it("keeps a clickable Open KalFactory link so Chrome can return on a first-time Mac", () => {
+    expect(bounce).toMatch(/<a[^>]*id="open"[^>]*>Open KalFactory<\/a>/);
     expect(bounce).toContain('"openfactory://auth/google" + location.search + location.hash');
   });
 

@@ -5,7 +5,7 @@ const path = require("node:path");
 const { createHash } = require("node:crypto");
 const jobs = new WeakMap(),
   snapshots = new WeakMap();
-const MUTABLE = ["Contents/MacOS/open-Factory", "Contents/_CodeSignature/CodeResources"];
+const MUTABLE = ["Contents/MacOS/KalFactory", "Contents/_CodeSignature/CodeResources"];
 const MANIFEST = "Contents/Resources/rea/runtime-manifest.json";
 // Reviewed historical R7 graph, expected only for the pinned Electron layout.
 const LINKS = [

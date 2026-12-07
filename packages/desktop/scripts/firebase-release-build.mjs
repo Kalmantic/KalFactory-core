@@ -161,18 +161,18 @@ export function createReleaseBuildSteps(input) {
         "--verify",
         "--deep",
         "--strict",
-        path.join(input.outputDir, "mac-arm64", "open-Factory.app"),
+        path.join(input.outputDir, "mac-arm64", "KalFactory.app"),
       ],
     });
     steps.push({
       id: "verify-local-dmg",
       command: "hdiutil",
-      args: ["verify", path.join(input.outputDir, `Software-Factory-${input.version}-arm64.dmg`)],
+      args: ["verify", path.join(input.outputDir, `KalFactory-${input.version}-arm64.dmg`)],
     });
     return steps;
   }
   for (const arch of FIREBASE_RELEASE_ARCHES) {
-    const dmg = path.join(input.outputDir, `Software-Factory-${input.version}-${arch}.dmg`);
+    const dmg = path.join(input.outputDir, `KalFactory-${input.version}-${arch}.dmg`);
     steps.push(
       { id: `verify-dmg-${arch}`, command: "codesign", args: ["--verify", "--strict", dmg] },
       {
@@ -198,7 +198,7 @@ export function createReleaseBuildSteps(input) {
       args: [
         path.join(repoRoot, "packages/desktop/e2e/packaged-app-smoke.js"),
         "--app",
-        path.join(input.outputDir, appDirectory, "open-Factory.app"),
+        path.join(input.outputDir, appDirectory, "KalFactory.app"),
       ],
     });
     steps.push({
@@ -229,7 +229,7 @@ export async function inspectCandidateBuild({
   completed,
   localOnly = false,
 }) {
-  const filename = `Software-Factory-${version}-arm64.dmg`;
+  const filename = `KalFactory-${version}-arm64.dmg`;
   const dmgPath = path.join(outputDir, filename);
   const metadata = await lstat(dmgPath);
   if (!metadata.isFile()) throw new Error("Candidate DMG must be a regular file");

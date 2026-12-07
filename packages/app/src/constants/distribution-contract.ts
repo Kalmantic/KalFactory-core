@@ -2,12 +2,12 @@ export type AppDistributionId = "official" | "self-hosted";
 
 export interface AppDistribution {
   id: AppDistributionId;
-  productName: "Software Factory";
+  productName: "KalFactory";
   /**
-   * The name the brand lockup shows, as the website writes it. Display only:
+   * The product name shown by the brand lockup. Display only:
    * the product name above stays the baked, packaged identity.
    */
-  brandName: "Open Factory AI";
+  brandName: "KalFactory";
   officialAccount: boolean;
   officialUpdater: boolean;
 }
@@ -15,15 +15,15 @@ export interface AppDistribution {
 const DISTRIBUTIONS: Record<AppDistributionId, AppDistribution> = {
   official: {
     id: "official",
-    productName: "Software Factory",
-    brandName: "Open Factory AI",
+    productName: "KalFactory",
+    brandName: "KalFactory",
     officialAccount: false,
     officialUpdater: false,
   },
   "self-hosted": {
     id: "self-hosted",
-    productName: "Software Factory",
-    brandName: "Open Factory AI",
+    productName: "KalFactory",
+    brandName: "KalFactory",
     officialAccount: false,
     officialUpdater: false,
   },

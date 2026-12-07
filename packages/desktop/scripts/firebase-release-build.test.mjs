@@ -89,7 +89,7 @@ describe("macOS Firebase release preparation", () => {
       "packaged-smoke-native-architecture",
       "prepare-verified-artifacts",
     ]);
-    expect(steps.at(-2).args.at(-1)).toBe("/tmp/new-release/mac-arm64/open-Factory.app");
+    expect(steps.at(-2).args.at(-1)).toBe("/tmp/new-release/mac-arm64/KalFactory.app");
     expect(() => createReleaseBuildSteps({ ...input, arch: "x64" })).toThrow("arm64 macOS host");
     expect(() => createReleaseBuildSteps({ ...input, platform: "linux" })).toThrow("macOS host");
   });
@@ -283,10 +283,7 @@ describe("macOS Firebase release preparation", () => {
           run: async (step) => {
             calls.push(step.id);
             if (step.id === "build") {
-              await writeFile(
-                path.join(outputDir, `Software-Factory-${input.version}-arm64.dmg`),
-                bytes,
-              );
+              await writeFile(path.join(outputDir, `KalFactory-${input.version}-arm64.dmg`), bytes);
             }
           },
           record: async () => calls.push("step-receipt"),
@@ -327,7 +324,7 @@ describe("macOS Firebase release preparation", () => {
         channel: "stable",
         sourceCommits: { host: "a".repeat(40), plugin: "b".repeat(40) },
         dmg: {
-          filename: `Software-Factory-${input.version}-arm64.dmg`,
+          filename: `KalFactory-${input.version}-arm64.dmg`,
           sizeBytes: bytes.length,
           sha256: createHash("sha256").update(bytes).digest("hex"),
         },

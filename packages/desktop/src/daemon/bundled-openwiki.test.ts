@@ -18,16 +18,16 @@ describe("bundled OpenWiki CLI", () => {
   });
 
   it("pairs the bundled CLI and packaged runtime only when the CLI exists", () => {
-    expect(bundledOpenWikiEnvOverlay("/missing-resources", "/App/open-Factory")).toEqual({});
-    expect(bundledOpenWikiEnvOverlay(undefined, "/App/open-Factory")).toEqual({});
+    expect(bundledOpenWikiEnvOverlay("/missing-resources", "/App/KalFactory")).toEqual({});
+    expect(bundledOpenWikiEnvOverlay(undefined, "/App/KalFactory")).toEqual({});
     const root = mkdtempSync(join(tmpdir(), "openwiki-bundle-"));
     directories.push(root);
     const cliPath = resolveBundledOpenWikiCliPath(root);
     mkdirSync(join(cliPath, ".."), { recursive: true });
     writeFileSync(cliPath, "export {}\n");
-    expect(bundledOpenWikiEnvOverlay(root, "/App/open-Factory")).toEqual({
+    expect(bundledOpenWikiEnvOverlay(root, "/App/KalFactory")).toEqual({
       OPENWIKI_BIN: cliPath,
-      OPENWIKI_NODE: "/App/open-Factory",
+      OPENWIKI_NODE: "/App/KalFactory",
     });
   });
 

@@ -9,8 +9,8 @@ const SELF_HOSTED_UPDATE_UNAVAILABLE =
   "Configure your own update feed or install a new build manually.";
 
 const PRODUCT_BY_DISTRIBUTION = Object.freeze({
-  official: "Software Factory",
-  "self-hosted": "Software Factory",
+  official: "KalFactory",
+  "self-hosted": "KalFactory",
 });
 
 const OFFICIAL_SERVICE_HOSTS = new Set([

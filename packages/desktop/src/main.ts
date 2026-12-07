@@ -343,10 +343,7 @@ if (forcedUserDataDir) {
     );
     const isWorktree = path.resolve(topLevel, ".git") !== commonDir;
     if (isWorktree) {
-      app.setPath(
-        "userData",
-        path.join(app.getPath("appData"), `Software-Factory-${devWorktreeName}`),
-      );
+      app.setPath("userData", path.join(app.getPath("appData"), `KalFactory-${devWorktreeName}`));
       log.info("[worktree] isolated userData for worktree:", devWorktreeName);
     } else {
       devWorktreeName = null;

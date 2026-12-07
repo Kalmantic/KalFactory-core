@@ -1,3 +1,4 @@
+import brandMark from "../../assets/brand/kal-factory.json";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AccessibilityInfo,
@@ -304,7 +305,7 @@ function StackMark({
       <Svg width={width} height={height} viewBox={`0 0 ${BOX_W} ${DRAW_H}`}>
         <G transform={`translate(${CX - 24} ${topY - 64}) scale(2)`}>
           <Path
-            d={ICON.factory}
+            d={`${brandMark.outline} ${brandMark.monogram}`}
             fill="none"
             stroke={palette.glyph}
             strokeWidth={2}

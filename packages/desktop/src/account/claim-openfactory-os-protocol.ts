@@ -23,7 +23,7 @@ export function claimOpenFactoryOsProtocol(): void {
       );
     },
     onLaunchServicesError: (error) => {
-      log.warn("[account] failed to claim openfactory:// for open-Factory", error);
+      log.warn("[account] failed to claim openfactory:// for KalFactory", error);
     },
   });
 }

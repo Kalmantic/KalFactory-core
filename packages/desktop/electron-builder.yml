@@ -1,12 +1,12 @@
 npmRebuild: false
 appId: app.openfactory.desktop
-productName: open-Factory
-executableName: open-Factory
+productName: KalFactory
+executableName: KalFactory
 protocols:
-  - name: open-Factory agent link
+  - name: KalFactory agent link
     schemes:
       - openkals
-  - name: open-Factory Google sign-in
+  - name: KalFactory Google sign-in
     schemes:
       - openfactory
 afterPack: ./scripts/after-pack.js
@@ -62,14 +62,14 @@ extraResources:
 publish:
   provider: github
   owner: Kalmantic
-  repo: openKals
+  repo: KalFactory-core
 mac:
   # Build metadata only. The main process replaces this with the authenticated
   # Firebase provider before checking; a direct updater call must fail closed.
   publish:
     provider: generic
     url: https://updates.invalid/openfactory/
-  artifactName: "Software-Factory-${version}-${arch}.${ext}"
+  artifactName: "KalFactory-${version}-${arch}.${ext}"
   category: public.app-category.developer-tools
   icon: assets/icon.icns
   hardenedRuntime: true
@@ -86,6 +86,8 @@ mac:
     - dmg
     - zip
 dmg:
+  title: "KalFactory ${version}"
+  icon: assets/icon.icns
   sign: true
   # Bundled plugins contain many small files; automatic sizing underallocates
   # the temporary filesystem. Shrink it after copying, before compression.
@@ -94,9 +96,9 @@ dmg:
 linux:
   category: Development
   icon: assets
-  artifactName: "Software-Factory-${version}-${arch}.${ext}"
-  maintainer: "open-Factory <266920839+openkals-ai[bot]@users.noreply.github.com>"
-  vendor: "open-Factory"
+  artifactName: "KalFactory-${version}-${arch}.${ext}"
+  maintainer: "KalFactory <266920839+openkals-ai[bot]@users.noreply.github.com>"
+  vendor: "KalFactory"
   extraResources:
     - from: bin/openkals
       to: bin/openkals
@@ -111,9 +113,9 @@ appImage:
   # versioned path. A rename orphans the old binary, breaks desktop shortcuts, and
   # dangles the ~/.local/bin/openkals CLI symlink, which points at $APPIMAGE. The
   # version stays discoverable via the release tag and the in-app version.
-  artifactName: "Software-Factory-${arch}.${ext}"
+  artifactName: "KalFactory-${arch}.${ext}"
 win:
-  artifactName: "open-Factory-Setup-${version}-${arch}.${ext}"
+  artifactName: "KalFactory-Setup-${version}-${arch}.${ext}"
   icon: assets/icon.ico
   extraResources:
     - from: bin/openkals.cmd

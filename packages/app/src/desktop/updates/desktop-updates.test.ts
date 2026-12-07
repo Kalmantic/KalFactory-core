@@ -119,7 +119,7 @@ describe("desktop-updates helpers", () => {
     const { buildMacAppleSiliconDownloadUrl } = await loadModuleForPlatform("web");
 
     expect(buildMacAppleSiliconDownloadUrl("v0.1.64", { officialUpdater: true })).toBe(
-      "https://github.com/openkals/openkals/releases/download/v0.1.64/open-Factory-0.1.64-arm64.dmg",
+      "https://github.com/openkals/openkals/releases/download/v0.1.64/KalFactory-0.1.64-arm64.dmg",
     );
     expect(buildMacAppleSiliconDownloadUrl(null, { officialUpdater: true })).toBeNull();
     expect(buildMacAppleSiliconDownloadUrl("v0.1.64", { officialUpdater: false })).toBeNull();

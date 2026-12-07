@@ -18,7 +18,7 @@ const {
 
 // The executable is a technical package identifier. Distribution changes the visible product and
 // artifact names, while the existing executable name remains stable.
-const EXECUTABLE_NAME = "open-Factory";
+const EXECUTABLE_NAME = "KalFactory";
 const SMOKE_TIMEOUT_MS = 120_000;
 const EXIT_TIMEOUT_MS = 10_000;
 const TERMINAL_CAPTURE_ATTEMPTS = 20;
@@ -997,7 +997,7 @@ function factoryPluginError(plugin) {
 }
 
 async function waitForBundledFactoryPlugin({ appPath, env }) {
-  console.log("Packaged desktop smoke: listing bundled Software Factory plugin");
+  console.log("Packaged desktop smoke: listing bundled KalFactory plugin");
   const deadline = Date.now() + SMOKE_TIMEOUT_MS;
   let plugins = [];
   while (Date.now() < deadline) {
@@ -1015,9 +1015,7 @@ async function waitForBundledFactoryPlugin({ appPath, env }) {
     }
     await delay(500);
   }
-  throw new Error(
-    `Software Factory was not enabled after first launch: ${JSON.stringify(plugins)}`,
-  );
+  throw new Error(`KalFactory was not enabled after first launch: ${JSON.stringify(plugins)}`);
 }
 
 async function invokeFactoryRpc({ appPath, env, method, input, label }) {
@@ -1153,7 +1151,7 @@ async function smokeBundledFactoryFirstRun({ appPath, env, factoryParent }) {
   const loaded = await waitForBundledFactoryPlugin({ appPath, env });
   const loadedError = factoryPluginError(loaded);
   if (loadedError) {
-    throw new Error(`Software Factory loaded with an error: ${loadedError}`);
+    throw new Error(`KalFactory loaded with an error: ${loadedError}`);
   }
 
   console.log("Packaged desktop smoke: preparing a Factory without extra plugin install");

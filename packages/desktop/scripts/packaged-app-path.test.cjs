@@ -19,8 +19,8 @@ function context(productFilename, platform = "darwin") {
 
 test("resolves official and self-hosted macOS bundles from electron-builder context", () => {
   assert.equal(
-    resolvePackagedMacAppPath(context("open-Factory")),
-    "/tmp/release/mac-arm64/Software Factory.app",
+    resolvePackagedMacAppPath(context("KalFactory")),
+    "/tmp/release/mac-arm64/KalFactory.app",
   );
   assert.equal(
     resolvePackagedMacAppPath(context("openKals")),
@@ -55,6 +55,6 @@ test("both packaging hooks use the distribution-aware path contract", () => {
   for (const filename of ["after-pack.js", "after-sign.js"]) {
     const source = fs.readFileSync(path.join(__dirname, filename), "utf8");
     assert.match(source, /packaged-app-path\.cjs/);
-    assert.doesNotMatch(source, /open-Factory\.app/);
+    assert.doesNotMatch(source, /KalFactory\.app/);
   }
 });

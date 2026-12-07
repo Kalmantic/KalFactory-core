@@ -276,7 +276,7 @@ if (process.argv[2] === "--worker") {
     logLevel: "silent",
   });
   const result = spawnSync(
-    path.join(app, "Contents/MacOS/open-Factory"),
+    path.join(app, "Contents/MacOS/KalFactory"),
     [fileURLToPath(import.meta.url), "--worker", app, evidence, fixture],
     {
       env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", OPENKALS_SMOKE_SKIP_OS_PROTOCOL: "1" },

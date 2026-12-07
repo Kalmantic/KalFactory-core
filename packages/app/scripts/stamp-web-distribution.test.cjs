@@ -25,8 +25,8 @@ function withExportedWebApp(run) {
 }
 
 for (const [selector, productName] of [
-  ["self-hosted", "openKals"],
-  ["official", "open-Factory"],
+  ["self-hosted", "KalFactory"],
+  ["official", "KalFactory"],
 ]) {
   test(`stamps the ${selector} rendered web identity`, () => {
     withExportedWebApp((distDir) => {
@@ -56,8 +56,8 @@ for (const [selector, productName] of [
           schemaVersion: 1,
           id: selector,
           productName,
-          officialAccount: selector === "official",
-          officialUpdater: selector === "official",
+          officialAccount: false,
+          officialUpdater: false,
         },
       );
     });

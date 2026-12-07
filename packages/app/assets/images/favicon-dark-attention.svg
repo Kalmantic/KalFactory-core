@@ -1,10 +1,1 @@
-<svg width="48" height="48" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="32" height="32" rx="7" fill="#303841"/>
-  <g transform="translate(4 4)" stroke="#F9F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 16h.01"/>
-    <path d="M16 16h.01"/>
-    <path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/>
-    <path d="M8 16h.01"/>
-  </g>
-  <circle cx="25" cy="25" r="5" fill="#22c55e"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 32 32"><title>KalFactory</title><rect width="32" height="32" rx="7" fill="#303841"/><g transform="translate(4 4)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M4 12l8-8M4 12l8 8" stroke="#F9F8F6" stroke-width="2.8"/><path d="M16 20V4h5M16 11h4" stroke="#FBD024" stroke-width="2.8"/></g></svg>

@@ -1009,7 +1009,7 @@ async function binding(f, sources, compiler = { createBindingBuildPlan, executeB
     },
     async stop() {},
   });
-  assert.equal(result.state, "built");
+  assert.equal(result.state, "built", JSON.stringify(result.receipt));
   return result.descriptor;
 }
 

@@ -23,6 +23,7 @@ RESOURCES_DIR=$(CDPATH= cd -- "${SCRIPT_DIR}/.." && pwd)
 MACOS_DIR="${RESOURCES_DIR}/../MacOS"
 MACOS_HELPER_EXECUTABLE=""
 for helper in \
+  "${RESOURCES_DIR}/../Frameworks/KalFactory Helper.app/Contents/MacOS/KalFactory Helper" \
   "${RESOURCES_DIR}/../Frameworks/Software Factory Helper.app/Contents/MacOS/Software Factory Helper" \
   "${RESOURCES_DIR}/../Frameworks/open-Factory Helper.app/Contents/MacOS/open-Factory Helper" \
   "${RESOURCES_DIR}/../Frameworks/openKals Helper.app/Contents/MacOS/openKals Helper" \
@@ -43,6 +44,10 @@ if [ -d "${MACOS_DIR}" ]; then
     exit 1
   fi
   APP_EXECUTABLE="${MACOS_HELPER_EXECUTABLE}"
+elif [ -x "${RESOURCES_DIR}/../KalFactory.bin" ]; then
+  APP_EXECUTABLE="${RESOURCES_DIR}/../KalFactory.bin"
+elif [ -x "${RESOURCES_DIR}/../KalFactory" ]; then
+  APP_EXECUTABLE="${RESOURCES_DIR}/../KalFactory"
 elif [ -x "${RESOURCES_DIR}/../open-Factory.bin" ]; then
   APP_EXECUTABLE="${RESOURCES_DIR}/../open-Factory.bin"
 elif [ -x "${RESOURCES_DIR}/../openKals.bin" ]; then
@@ -52,7 +57,7 @@ elif [ -x "${RESOURCES_DIR}/../open-Factory" ]; then
 elif [ -x "${RESOURCES_DIR}/../openKals" ]; then
   APP_EXECUTABLE="${RESOURCES_DIR}/../openKals"
 else
-  echo "Bundled open-Factory executable not found relative to ${RESOURCES_DIR}" >&2
+  echo "Bundled KalFactory executable not found relative to ${RESOURCES_DIR}" >&2
   exit 1
 fi
 

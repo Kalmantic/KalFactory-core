@@ -114,10 +114,10 @@ export function shouldStageFactoryPluginPath(sourceRoot, candidate) {
 export function stageBundledFactoryPluginTree({ sourceRoot, destRoot }) {
   const sourceStat = lstatSync(sourceRoot);
   if (!sourceStat.isDirectory() || sourceStat.isSymbolicLink()) {
-    throw new Error("Software Factory source must be a real directory, not a symlink");
+    throw new Error("KalFactory source must be a real directory, not a symlink");
   }
   if (!existsSync(path.join(sourceRoot, "openkals-plugin.json"))) {
-    throw new Error(`Software Factory plugin not found at ${sourceRoot}`);
+    throw new Error(`KalFactory plugin not found at ${sourceRoot}`);
   }
   rmSync(destRoot, { recursive: true, force: true });
   mkdirSync(destRoot, { recursive: true });

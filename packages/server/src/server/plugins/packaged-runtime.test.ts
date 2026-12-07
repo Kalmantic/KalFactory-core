@@ -6,18 +6,18 @@ import {
   PACKAGED_REA_POLICY,
 } from "./packaged-runtime.js";
 const helper =
-  "/Applications/open-Factory.app/Contents/Frameworks/open-Factory Helper.app/Contents/MacOS/open-Factory Helper";
+  "/Applications/KalFactory.app/Contents/Frameworks/KalFactory Helper.app/Contents/MacOS/KalFactory Helper";
 describe("packaged plugin location and connected host", () => {
   it("derives only the exact packaged Helper, with fixed product identity policy", () => {
     expect(derivePackagedRuntime(helper, "darwin")).toEqual({
-      resourcesPath: "/Applications/open-Factory.app/Contents/Resources",
+      resourcesPath: "/Applications/KalFactory.app/Contents/Resources",
       nodeExecPath: helper,
     });
     expect(PACKAGED_REA_POLICY.teamId).toBe("W9YFTLP24W");
     expect(PACKAGED_REA_POLICY.bundleIdentifier).toBe("app.openfactory.desktop");
     for (const value of [
       "/usr/local/bin/node",
-      helper.replace("open-Factory Helper.app", "other Helper.app"),
+      helper.replace("KalFactory Helper.app", "other Helper.app"),
       helper.replace("/Applications/", "/Applications/../Applications/"),
       helper + "/extra",
       "relative" + helper,
@@ -29,12 +29,12 @@ describe("packaged plugin location and connected host", () => {
   });
   it("snapshots location data and refuses malformed metadata without getters", () => {
     const source = {
-      resourcesPath: "/Applications/open-Factory.app/Contents/Resources",
+      resourcesPath: "/Applications/KalFactory.app/Contents/Resources",
       nodeExecPath: helper,
     };
     const snapshot = snapshotPackagedRuntime(source);
     source.resourcesPath = "/changed";
-    expect(snapshot?.resourcesPath).toBe("/Applications/open-Factory.app/Contents/Resources");
+    expect(snapshot?.resourcesPath).toBe("/Applications/KalFactory.app/Contents/Resources");
     expect(Object.isFrozen(snapshot)).toBe(true);
     let reads = 0;
     expect(
@@ -43,7 +43,7 @@ describe("packaged plugin location and connected host", () => {
           reads++;
           return helper;
         },
-        resourcesPath: "/Applications/open-Factory.app/Contents/Resources",
+        resourcesPath: "/Applications/KalFactory.app/Contents/Resources",
       }),
     ).toBeNull();
     expect(reads).toBe(0);

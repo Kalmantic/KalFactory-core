@@ -11,9 +11,9 @@ import { chromium } from "playwright";
 import packagedDistribution from "./packaged-distribution-network.cjs";
 
 const { createPackagedSmokeDaemonConfig, readPackagedDistribution } = packagedDistribution;
-const APP_NAME = "open-Factory";
+const APP_NAME = "KalFactory";
 const REVIEWED_APP_PATH =
-  "/Users/k/work/openfactory-selfhosted-137-20261003-tc125/mac-arm64/Software Factory.app";
+  "/Users/k/work/openfactory-selfhosted-137-20261003-tc125/mac-arm64/KalFactory.app";
 const EVIDENCE_ROOT = "/Users/k/OpenkTest/packaged-managed-quit";
 const TIMEOUT_MS = 120_000;
 const EXIT_TIMEOUT_MS = 15_000;

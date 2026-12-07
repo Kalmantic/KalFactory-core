@@ -11,16 +11,16 @@ const {
   resolveAppAsarPath,
 } = require("./packaged-distribution-network.cjs");
 
-function packagedExpoFixture({ name = "openKals", version = "1.2.36", id = "self-hosted" } = {}) {
+function packagedExpoFixture({ name = "KalFactory", version = "1.2.36", id = "self-hosted" } = {}) {
   const distribution = {
     id,
     productName: name,
-    officialAccount: id === "official",
-    officialUpdater: id === "official",
+    officialAccount: false,
+    officialUpdater: false,
   };
   const manifest = { name, version, extra: { distribution } };
   return {
-    distribution: { id, productName: id === "official" ? "open-Factory" : "openKals" },
+    distribution: { id, productName: "KalFactory" },
     extractFileImpl: () => Buffer.from(JSON.stringify({ version: "1.2.36" })),
     readFileSyncImpl: (fileName) =>
       fileName.endsWith("index.html")
@@ -32,18 +32,18 @@ function packagedExpoFixture({ name = "openKals", version = "1.2.36", id = "self
 test("requires the packaged Expo manifest to match desktop version and distribution", () => {
   const good = packagedExpoFixture();
   assert.deepEqual(
-    assertPackagedExpoIdentity("/tmp/Software Factory.app", good.distribution, {
+    assertPackagedExpoIdentity("/tmp/KalFactory.app", good.distribution, {
       platform: "darwin",
       extractFileImpl: good.extractFileImpl,
       readFileSyncImpl: good.readFileSyncImpl,
     }),
     {
       bundle: "/_expo/static/js/web/index-fixture.js",
-      name: "openKals",
+      name: "KalFactory",
       version: "1.2.36",
       distribution: {
         id: "self-hosted",
-        productName: "openKals",
+        productName: "KalFactory",
         officialAccount: false,
         officialUpdater: false,
       },
@@ -51,12 +51,12 @@ test("requires the packaged Expo manifest to match desktop version and distribut
   );
   for (const bad of [
     packagedExpoFixture({ version: "1.2.32" }),
-    packagedExpoFixture({ name: "open-Factory" }),
+    packagedExpoFixture({ name: "Software Factory" }),
     packagedExpoFixture({ id: "official" }),
   ]) {
     assert.throws(
       () =>
-        assertPackagedExpoIdentity("/tmp/Software Factory.app", good.distribution, {
+        assertPackagedExpoIdentity("/tmp/KalFactory.app", good.distribution, {
           platform: "darwin",
           extractFileImpl: bad.extractFileImpl,
           readFileSyncImpl: bad.readFileSyncImpl,
@@ -66,7 +66,7 @@ test("requires the packaged Expo manifest to match desktop version and distribut
   }
   assert.throws(
     () =>
-      assertPackagedExpoIdentity("/tmp/Software Factory.app", good.distribution, {
+      assertPackagedExpoIdentity("/tmp/KalFactory.app", good.distribution, {
         platform: "darwin",
         extractFileImpl: good.extractFileImpl,
         readFileSyncImpl: () => "<html></html>",
@@ -75,7 +75,7 @@ test("requires the packaged Expo manifest to match desktop version and distribut
   );
   assert.throws(
     () =>
-      assertPackagedExpoIdentity("/tmp/Software Factory.app", good.distribution, {
+      assertPackagedExpoIdentity("/tmp/KalFactory.app", good.distribution, {
         platform: "darwin",
         extractFileImpl: good.extractFileImpl,
         readFileSyncImpl: (fileName) =>
@@ -91,10 +91,10 @@ test("reads packaged Expo output from the shared Linux and Windows resources lay
   const fixture = packagedExpoFixture();
   for (const platform of ["linux", "win32"]) {
     const readPaths = [];
-    const result = assertPackagedExpoIdentity("/tmp/open-Factory", fixture.distribution, {
+    const result = assertPackagedExpoIdentity("/tmp/KalFactory", fixture.distribution, {
       platform,
       extractFileImpl: (asarPath) => {
-        assert.equal(asarPath, "/tmp/open-Factory/resources/app.asar");
+        assert.equal(asarPath, "/tmp/KalFactory/resources/app.asar");
         return fixture.extractFileImpl();
       },
       readFileSyncImpl: (fileName) => {
@@ -104,8 +104,8 @@ test("reads packaged Expo output from the shared Linux and Windows resources lay
     });
     assert.equal(result.version, "1.2.36");
     assert.deepEqual(readPaths, [
-      "/tmp/open-Factory/resources/app-dist/index.html",
-      "/tmp/open-Factory/resources/app-dist/_expo/static/js/web/index-fixture.js",
+      "/tmp/KalFactory/resources/app-dist/index.html",
+      "/tmp/KalFactory/resources/app-dist/_expo/static/js/web/index-fixture.js",
     ]);
   }
 });
@@ -117,25 +117,25 @@ test("reads official and self-hosted markers without changing the technical app 
   };
 
   assert.deepEqual(
-    readPackagedDistribution("/tmp/Software Factory.app", {
+    readPackagedDistribution("/tmp/KalFactory.app", {
       platform: "darwin",
       extractFileImpl: fixture("official"),
     }),
-    { id: "official", productName: "open-Factory" },
+    { id: "official", productName: "KalFactory" },
   );
   assert.deepEqual(
     readPackagedDistribution("/tmp/openKals.app", {
       platform: "darwin",
       extractFileImpl: fixture("self-hosted"),
     }),
-    { id: "self-hosted", productName: "openKals" },
+    { id: "self-hosted", productName: "KalFactory" },
   );
   assert.deepEqual(
     readPackagedDistribution("/tmp/legacy.app", {
       platform: "darwin",
       extractFileImpl: fixture(undefined),
     }),
-    { id: "self-hosted", productName: "openKals" },
+    { id: "self-hosted", productName: "KalFactory" },
   );
   assert.equal(
     resolveAppAsarPath("/tmp/openKals.app", "darwin"),
@@ -185,11 +185,13 @@ test("accepts only local self-hosted account and update results", () => {
       message: "Accounts are unavailable in self-hosted builds.",
     },
     hostClaim: { ok: true, published: false },
-    updateCheck: { errorMessage: "App updates are unavailable in self-hosted builds." },
+    updateCheck: {
+      errorMessage: "Configure your own update feed or install a new build manually.",
+    },
     updateInstall: {
       installed: false,
       version: "1.2.22",
-      message: "App updates are unavailable in self-hosted builds.",
+      message: "Configure your own update feed or install a new build manually.",
     },
   };
   assert.doesNotThrow(() => assertSelfHostedBoundaryResults(results));

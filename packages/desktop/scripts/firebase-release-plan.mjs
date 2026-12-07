@@ -12,7 +12,7 @@ import distributionContract from "../../../scripts/distribution.cjs";
 const { assertOfficialDistribution } = distributionContract;
 
 const OFFICIAL_DISTRIBUTION = "official";
-const OFFICIAL_PRODUCT_NAME = "Software Factory";
+const OFFICIAL_PRODUCT_NAME = "KalFactory";
 const OFFICIAL_RENDERER_DISTRIBUTION = Object.freeze({
   schemaVersion: 1,
   id: OFFICIAL_DISTRIBUTION,
@@ -41,7 +41,7 @@ const RELEASE_PLAN_ARGUMENTS = new Set([
 ]);
 
 function requiredArtifactName(version, arch, kind) {
-  return `Software-Factory-${version}-${arch}.${kind}`;
+  return `KalFactory-${version}-${arch}.${kind}`;
 }
 
 function channelDescriptor(channel) {
@@ -89,7 +89,7 @@ export function officialPackageVerificationErrors(verification) {
     errors.push("Packaged distribution marker is not official");
   }
   if (verification?.productName !== OFFICIAL_PRODUCT_NAME) {
-    errors.push("Packaged product name is not open-Factory");
+    errors.push("Packaged product name is not KalFactory");
   }
   if (!isDeepStrictEqual(verification?.rendererDistribution, OFFICIAL_RENDERER_DISTRIBUTION)) {
     errors.push("Renderer distribution marker is not the exact official profile");
@@ -396,7 +396,7 @@ async function inspectZip(filePath, version, arch) {
   const temp = await mkdtemp(path.join(os.tmpdir(), "openfactory-release-zip-"));
   try {
     await run("ditto", ["-x", "-k", filePath, temp]);
-    const appPath = path.join(temp, "open-Factory.app");
+    const appPath = path.join(temp, "KalFactory.app");
     await access(appPath);
     return await inspectAppBundle(appPath, version, arch);
   } finally {
@@ -426,7 +426,7 @@ async function inspectDmg(filePath, version, arch) {
     await mkdir(mountPoint);
     await run("hdiutil", ["attach", "-readonly", "-nobrowse", "-mountpoint", mountPoint, filePath]);
     mounted = true;
-    const app = await inspectAppBundle(path.join(mountPoint, "open-Factory.app"), version, arch);
+    const app = await inspectAppBundle(path.join(mountPoint, "KalFactory.app"), version, arch);
     errors.push(...app.errors);
     result = { ...app, ok: errors.length === 0, errors };
   } catch (error) {

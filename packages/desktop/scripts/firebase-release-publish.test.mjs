@@ -41,7 +41,7 @@ async function createFixture(version = "0.79.0") {
   const artifacts = [];
   for (const arch of FIREBASE_RELEASE_ARCHES) {
     for (const kind of FIREBASE_RELEASE_KINDS) {
-      const fileName = `Software-Factory-${version}-${arch}.${kind}`;
+      const fileName = `KalFactory-${version}-${arch}.${kind}`;
       const localPath = path.join(releaseDir, fileName);
       const bytes = Buffer.from(`${version}:${arch}:${kind}:signed-notarized-fixture`);
       await writeFile(localPath, bytes);
@@ -58,14 +58,14 @@ async function createFixture(version = "0.79.0") {
           errors: [],
           bundleId: "app.openfactory.desktop",
           bundleVersion: version,
-          bundleExecutable: "open-Factory",
+          bundleExecutable: "KalFactory",
           expectedArch: arch,
           distribution: "official",
-          productName: "open-Factory",
+          productName: "KalFactory",
           rendererDistribution: {
             schemaVersion: 1,
             id: "official",
-            productName: "open-Factory",
+            productName: "KalFactory",
             officialAccount: true,
             officialUpdater: true,
           },

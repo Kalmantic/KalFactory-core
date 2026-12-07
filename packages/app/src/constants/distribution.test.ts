@@ -5,8 +5,8 @@ describe("app distribution marker", () => {
   it("falls back safely to self-hosted when an older package has no marker", () => {
     expect(resolveAppDistribution(undefined)).toEqual({
       id: "self-hosted",
-      productName: "Software Factory",
-      brandName: "Open Factory AI",
+      productName: "KalFactory",
+      brandName: "KalFactory",
       officialAccount: false,
       officialUpdater: false,
     });
@@ -16,23 +16,23 @@ describe("app distribution marker", () => {
     expect(
       resolveAppDistribution({
         id: "official",
-        productName: "Software Factory",
+        productName: "KalFactory",
         officialAccount: false,
         officialUpdater: false,
       }),
     ).toMatchObject({
       id: "official",
-      productName: "Software Factory",
-      brandName: "Open Factory AI",
+      productName: "KalFactory",
+      brandName: "KalFactory",
     });
     expect(
       resolveAppDistribution({
         id: "self-hosted",
-        productName: "Software Factory",
+        productName: "KalFactory",
         officialAccount: false,
         officialUpdater: false,
       }),
-    ).toMatchObject({ id: "self-hosted", productName: "Software Factory" });
+    ).toMatchObject({ id: "self-hosted", productName: "KalFactory" });
   });
 
   it("aborts on malformed or internally inconsistent package markers", () => {

@@ -1,4 +1,4 @@
-# Local desktop candidates
+# Local KalFactory desktop candidates
 
 Build unpublished arm64 Mac candidates from clean, pushed sources. Never install
 into `/Applications`, restart the user's daemon or publish an update as part of
