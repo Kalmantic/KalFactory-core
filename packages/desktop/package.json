@@ -1,6 +1,6 @@
 {
   "name": "@openkals/desktop",
-  "version": "2.8.6",
+  "version": "2.8.7",
   "private": true,
   "description": "KalFactory desktop app (Electron wrapper)",
   "homepage": "https://openfactoryai.co",
