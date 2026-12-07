@@ -1,8 +1,9 @@
 # Distribution
 
 Lead product documentation with **Open Factory AI** and link to
-[openfactoryai.co](https://openfactoryai.co). The product is **Software Factory**;
-Core, Plugins and Inspector are repository names. The Inspector surface is
+[openfactoryai.co](https://openfactoryai.co). The product is **Software Factory**.
+The repositories are `KalFactory-core`, `KalFactory-plugins` and
+`KalFactory-inspector`. The Inspector surface is
 **Bottleneck Inspector**.
 
 ## Build profiles

@@ -28,6 +28,8 @@ function findDesktopApp(): string | null {
       "/opt/open-Factory/open-Factory",
       path.join(homedir(), "Applications", "open-Factory.AppImage"),
       "/usr/bin/openKals",
+      "/opt/KalFactory-core/openKals",
+      // COMPAT(repositoryRename): added in v2.8.5, remove after 2027-06-07 once old Linux installs have moved.
       "/opt/Software-Factory-Core/openKals",
       path.join(homedir(), "Applications", "openKals.AppImage"),
     ];
@@ -85,7 +87,7 @@ function launchDesktop(args: string[]): void {
   const desktopApp = findDesktopApp();
   if (!desktopApp) {
     throw new Error(
-      "open-Factory desktop app not found. Install it from https://github.com/Kalmantic/Software-Factory-Core/releases",
+      "open-Factory desktop app not found. Install it from https://github.com/Kalmantic/KalFactory-core/releases",
     );
   }
 

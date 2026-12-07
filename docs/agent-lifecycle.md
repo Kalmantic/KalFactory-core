@@ -143,7 +143,7 @@ that authority. The executor adopts the acknowledged continuation in the same
 conversation; it does not create a second worker or resend the task. Factory's
 default is explicitly unlimited execution; chosen finite deadlines and attempt
 allowances retain their scope across generations and restart. See the
-[Factory execution policy](../../Software-Factory-Plugins/docs/throughput.md#the-resolution-ladder).
+[Factory execution policy](../../KalFactory-plugins/docs/throughput.md#the-resolution-ladder).
 
 | Owner       | Retained identity and work                                                            | Additional authority                                                 |
 | ----------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |

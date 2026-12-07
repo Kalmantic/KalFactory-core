@@ -358,8 +358,8 @@ async function main() {
   };
   const readSources = () =>
     Promise.all([
-      sourceState("openKals", repoRoot),
-      sourceState("Software-Factory-Plugins", options.pluginRoot),
+      sourceState("KalFactory-core", repoRoot),
+      sourceState("KalFactory-plugins", options.pluginRoot),
     ]);
   const sources = await readSources();
   const steps = createReleaseBuildSteps(input);

@@ -1,6 +1,6 @@
 # Open Factory AI
 
-**Software Factory Core**
+**KalFactory Core — Software Factory by Open Factory AI**
 
 Learn more at [openfactoryai.co](https://openfactoryai.co).
 
@@ -72,23 +72,23 @@ account sign-in and coding-provider sign-in are separate.
 ### Get Core and Plugins
 
 Keep the checkout directory names shown below: the existing development tooling
-uses sibling directories named `Software-Factory-Core` and `Software-Factory-Plugins`.
+uses sibling directories named `KalFactory-core` and `KalFactory-plugins`.
 
 ```sh
 mkdir software-factory
 cd software-factory
-git clone https://github.com/Kalmantic/Software-Factory-Core.git
-git clone https://github.com/Kalmantic/Software-Factory-Plugins.git
+git clone https://github.com/Kalmantic/KalFactory-core.git
+git clone https://github.com/Kalmantic/KalFactory-plugins.git
 
-cd Software-Factory-Core
+cd KalFactory-core
 npm ci
 npm run build:server
 npm run build:app-deps
 
-cd ../Software-Factory-Plugins
+cd ../KalFactory-plugins
 npm ci
 
-cd ../Software-Factory-Core
+cd ../KalFactory-core
 npm run dev:desktop
 ```
 
@@ -117,7 +117,7 @@ Factory setup, turn on **Enable plugins** in Settings → Plugins, then install
 the sibling plugin from the Core checkout:
 
 ```sh
-npm run cli -- plugin install ../Software-Factory-Plugins
+npm run cli -- plugin install ../KalFactory-plugins
 npm run cli -- plugin ls
 ```
 
@@ -160,7 +160,7 @@ Give the Factory examples, constraints and release gates. A failed required
 check needs a fix and another check; missing evidence should remain explicit.
 Review requests for permissions or decisions before allowing the run to continue.
 See [run modes](docs/run-modes.md) and
-[working with Factory](https://github.com/Kalmantic/Software-Factory-Plugins/blob/main/docs/working-with-factory.md).
+[working with Factory](https://github.com/Kalmantic/KalFactory-plugins/blob/main/docs/working-with-factory.md).
 
 ## Work on a pull request
 
@@ -207,15 +207,15 @@ See [Self-hosting](docs/self-hosting.md) for service boundaries and
 
 ## Repositories and integrations
 
-| Repository / component                                                            | Purpose                                                        | Installation                                  |
-| --------------------------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------- |
-| [Software-Factory-Core](https://github.com/Kalmantic/Software-Factory-Core)       | Daemon, desktop/mobile/web clients, CLI, relay and plugin SDK  | Clone as `Software-Factory-Core`              |
-| [Software-Factory-Plugins](https://github.com/Kalmantic/Software-Factory-Plugins) | Factory and PR workflows, AI CoWorkers, playbooks and recovery | Clone as sibling `Software-Factory-Plugins`   |
-| [Linear integration](plugins/linear/README.md)                                    | Attach Linear issue context to agent work                      | Included in Core; configure separately        |
-| [Bottleneck Inspector](https://github.com/Kalmantic/Software-Factory-Inspector)   | Local session and repository analysis                          | Clone as sibling `Software-Factory-Inspector` |
-| [Plugin SDK and examples](public-docs/plugins/index.md)                           | Build local integrations and workspace surfaces                | Included in Core                              |
+| Repository / component                                                    | Purpose                                                        | Installation                            |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------- |
+| [KalFactory-core](https://github.com/Kalmantic/KalFactory-core)           | Daemon, desktop/mobile/web clients, CLI, relay and plugin SDK  | Clone as `KalFactory-core`              |
+| [KalFactory-plugins](https://github.com/Kalmantic/KalFactory-plugins)     | Factory and PR workflows, AI CoWorkers, playbooks and recovery | Clone as sibling `KalFactory-plugins`   |
+| [Linear integration](plugins/linear/README.md)                            | Attach Linear issue context to agent work                      | Included in Core; configure separately  |
+| [Bottleneck Inspector](https://github.com/Kalmantic/KalFactory-inspector) | Local session and repository analysis                          | Clone as sibling `KalFactory-inspector` |
+| [Plugin SDK and examples](public-docs/plugins/index.md)                   | Build local integrations and workspace surfaces                | Included in Core                        |
 
-Bottleneck Inspector is available in [Software-Factory-Inspector](https://github.com/Kalmantic/Software-Factory-Inspector), including its local analysis engine.
+Bottleneck Inspector is available in [KalFactory-inspector](https://github.com/Kalmantic/KalFactory-inspector), including its local analysis engine.
 
 ## Contribute
 

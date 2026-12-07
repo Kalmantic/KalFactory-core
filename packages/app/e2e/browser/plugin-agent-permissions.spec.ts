@@ -125,7 +125,7 @@ for (const width of [1280, 390]) {
       await writeFile(
         path.join(directory, "index.tsx"),
         factoryPermissionPluginSource({
-          factorySourceRoot: path.resolve(process.cwd(), "../../../Software-Factory-Plugins/src"),
+          factorySourceRoot: path.resolve(process.cwd(), "../../../KalFactory-plugins/src"),
           factoryId: FACTORY_ID,
           stationId: STATION_ID,
           agentId: agent.id,

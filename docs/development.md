@@ -7,8 +7,8 @@ of `main`**, not a second product version. The short name holds the `.git`
 store. Work on `main` in the worktree. After targeted tests pass, commit and
 push that `main` so origin matches; leave the tree clean. See
 [release.md](release.md). The plugin follows the same layout:
-`Software-Factory-Plugins-0791-local-e2e` is the `main` worktree of
-`Software-Factory-Plugins`. Desktop-dev pairs those suffixes; see
+`KalFactory-plugins-0791-local-e2e` is the `main` worktree of
+`KalFactory-plugins`. Desktop-dev pairs those suffixes; see
 [plugins.md](plugins.md). Machine paths are in the
 [Factory handoff](../Factory_Small_Improvements_HANDOFF.md#checkouts).
 

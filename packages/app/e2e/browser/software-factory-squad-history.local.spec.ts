@@ -27,7 +27,7 @@ test("squad history reads only explicitly selected sessions and only after the u
   page,
 }) => {
   test.setTimeout(120_000);
-  const pluginRoot = path.resolve(process.cwd(), "../../..", "Software-Factory-Plugins");
+  const pluginRoot = path.resolve(process.cwd(), "../../..", "KalFactory-plugins");
   const workspace = await seedWorkspace({ repoPrefix: "factory-squad-history-" });
   const installClient = await connectNewWorkspaceDaemonClient({ ownProjects: false });
   const calls: Array<{ type: string; method?: string; input?: unknown; agentId?: string }> = [];
@@ -179,7 +179,7 @@ test("squad history reads only explicitly selected sessions and only after the u
 
 test("an abandoned history selection cannot insert into a different chat", async ({ page }) => {
   test.setTimeout(120_000);
-  const pluginRoot = path.resolve(process.cwd(), "../../..", "Software-Factory-Plugins");
+  const pluginRoot = path.resolve(process.cwd(), "../../..", "KalFactory-plugins");
   const workspace = await seedWorkspace({ repoPrefix: "factory-squad-history-stale-" });
   const installClient = await connectNewWorkspaceDaemonClient({ ownProjects: false });
   let resolveReadSeen!: () => void;
@@ -293,7 +293,7 @@ test("an abandoned authorization clears only its own selection after changing ch
   page,
 }) => {
   test.setTimeout(120_000);
-  const pluginRoot = path.resolve(process.cwd(), "../../..", "Software-Factory-Plugins");
+  const pluginRoot = path.resolve(process.cwd(), "../../..", "KalFactory-plugins");
   const workspace = await seedWorkspace({ repoPrefix: "factory-squad-history-stale-" });
   const installClient = await connectNewWorkspaceDaemonClient({ ownProjects: false });
   let resolveReadSeen!: () => void;

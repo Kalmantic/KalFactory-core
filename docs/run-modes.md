@@ -7,8 +7,8 @@ and says which one the message starts.
 This file is the contract. The screens it describes live in the app's composer
 and in the Factory plugin's planning panel and Agent Squad panel. The run the
 control starts is shaped and then executed under the plugin's contracts:
-[dynamic team runs](Software-Factory-Plugins/docs/dynamic-team.md)
-and [throughput](Software-Factory-Plugins/docs/throughput.md).
+[dynamic team runs](KalFactory-plugins/docs/dynamic-team.md)
+and [throughput](KalFactory-plugins/docs/throughput.md).
 
 The [AI CoWorkers contract](ai-coworkers.md) owns the prioritized single-coworker
 launch from Factory and its checklist/document requirements.
@@ -155,7 +155,7 @@ never leaves a half-started run behind. The plugin owns what happens after the
 message is handed over: a provider that is not ready, not signed in, or out of
 quota is named before the run starts, and a provider that fails mid-run is
 replaced without stopping the run. That contract is
-[throughput](Software-Factory-Plugins/docs/throughput.md).
+[throughput](KalFactory-plugins/docs/throughput.md).
 
 ## The proposal
 
@@ -166,7 +166,7 @@ proposed**, with **Edit** on each station. Both start the run. After the run
 starts, the Agent Squad panel carries it to completion.
 
 The proposal surface is
-[the proposal surface](Software-Factory-Plugins/docs/proposal-surface.md).
+[the proposal surface](KalFactory-plugins/docs/proposal-surface.md).
 
 ## What did not change
 
@@ -190,8 +190,8 @@ The openKals WebSocket protocol is unchanged.
 | The routes that pick a mode       | `packages/app/src/plugins/run-mode/run-mode-route.ts`        |
 | The entries that open them        | `packages/app/src/plugins/run-mode/use-run-mode-chat.ts`     |
 | The segmented control it reuses   | `packages/app/src/components/ui/segmented-control.tsx:47`    |
-| The intake that receives the goal | `Software-Factory-Plugins/src/intake/service.server.ts`      |
-| The proposal that opens by itself | `Software-Factory-Plugins/src/intake/panel.client.tsx`       |
-| The proposal surface              | `Software-Factory-Plugins/docs/proposal-surface.md`          |
-| The team the run carries          | `Software-Factory-Plugins/docs/dynamic-team.md`              |
-| Why the run does not stall        | `Software-Factory-Plugins/docs/throughput.md`                |
+| The intake that receives the goal | `KalFactory-plugins/src/intake/service.server.ts`            |
+| The proposal that opens by itself | `KalFactory-plugins/src/intake/panel.client.tsx`             |
+| The proposal surface              | `KalFactory-plugins/docs/proposal-surface.md`                |
+| The team the run carries          | `KalFactory-plugins/docs/dynamic-team.md`                    |
+| Why the run does not stall        | `KalFactory-plugins/docs/throughput.md`                      |

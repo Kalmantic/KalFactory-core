@@ -14,7 +14,7 @@ import {
   type ConnectionOffer,
 } from "@openkals/protocol/connection-offer";
 
-const require = createRequire("/Users/k/work/Software-Factory-Core-0791-local-e2e/package.json");
+const require = createRequire("/Users/k/work/KalFactory-core-0791-local-e2e/package.json");
 const { chromium } = require("playwright") as typeof import("playwright");
 type PlaywrightPage = import("playwright").Page;
 

@@ -1483,7 +1483,7 @@ adds versioning work without increasing replaceability.
 ## Plugin structure
 
 ```text
-Software-Factory-Plugins/
+KalFactory-plugins/
   openkals-plugin.json
   index.ts
   package.json

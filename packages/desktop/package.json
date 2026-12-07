@@ -7,7 +7,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Kalmantic/Software-Factory-Core.git"
+    "url": "https://github.com/Kalmantic/KalFactory-core.git"
   },
   "main": "dist/main.js",
   "scripts": {

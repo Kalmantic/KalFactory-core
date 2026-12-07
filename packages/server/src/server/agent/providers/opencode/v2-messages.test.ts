@@ -10,7 +10,7 @@ function getPartsOfType(type: string) {
 
 function readCapture(name: string): V2Message[] {
   const payload = JSON.parse(
-    readFileSync(path.resolve("/Users/kmac/work/Software-Factory-Core/.dev", name), "utf8"),
+    readFileSync(path.resolve("/Users/kmac/work/KalFactory-core/.dev", name), "utf8"),
   ) as { data: V2Message[] };
   return payload.data;
 }

@@ -14,7 +14,7 @@ describe("pluginSourceKind", () => {
   it("marks a sibling checkout as local even when the id is Factory", () => {
     expect(
       pluginSourceKind({
-        path: "/Users/k/work/Software-Factory-Plugins-0791-local-e2e",
+        path: "/Users/k/work/KalFactory-plugins-0791-local-e2e",
         bundledPaths: ["/App/plugins/software-factory"],
       }),
     ).toBe("local");

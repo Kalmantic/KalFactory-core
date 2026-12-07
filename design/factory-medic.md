@@ -1,7 +1,7 @@
 # Factory Medic
 
 Status: phase 1 being built (section 14)
-Implementation owner: `openkals medic run` in the bundled CLI, separate from `Software-Factory-Plugins`
+Implementation owner: `openkals medic run` in the bundled CLI, separate from `KalFactory-plugins`
 Host impact: the desktop app starts and keeps the Medic process alive and shows its state; two small RPCs in the Factory plugin (R28, R29)
 
 ## Decision

@@ -9,10 +9,10 @@ import {
 } from "./checkout-factory-plugin-path.js";
 
 const overlay = "local-dirty-overlay-20260909";
-const pairedHost = "/Users/k/work/Software-Factory-Core-0791-local-e2e";
-const pairedPlugin = "/Users/k/work/Software-Factory-Plugins-0791-local-e2e";
-const canonicalPlugin = "/Users/k/work/Software-Factory-Plugins";
-const canonicalHost = "/Users/k/work/Software-Factory-Core";
+const pairedHost = "/Users/k/work/KalFactory-core-0791-local-e2e";
+const pairedPlugin = "/Users/k/work/KalFactory-plugins-0791-local-e2e";
+const canonicalPlugin = "/Users/k/work/KalFactory-plugins";
+const canonicalHost = "/Users/k/work/KalFactory-core";
 
 describe("Factory checkout pairing", () => {
   it("pairs a suffixed host checkout with the matching plugin worktree first", () => {
@@ -21,7 +21,7 @@ describe("Factory checkout pairing", () => {
     expect(openkalsHostCheckoutCandidates(pairedPlugin)).toEqual([pairedHost, canonicalHost]);
   });
 
-  it("keeps a canonical openKals clone on Software-Factory-Plugins", () => {
+  it("keeps a canonical openKals clone on KalFactory-plugins", () => {
     expect(factoryPluginCheckoutCandidates(canonicalHost)).toEqual([canonicalPlugin]);
     expect(openkalsHostCheckoutCandidates(canonicalPlugin)).toEqual([canonicalHost]);
   });
@@ -94,7 +94,7 @@ describe("Factory checkout pairing", () => {
       ),
     ).toBe(pairedHost);
     expect(
-      resolveOpenkalsHostCheckout(pairedPlugin, { OPENKALS_ROOT: "/opt/Software-Factory-Core" }),
-    ).toBe("/opt/Software-Factory-Core");
+      resolveOpenkalsHostCheckout(pairedPlugin, { OPENKALS_ROOT: "/opt/KalFactory-core" }),
+    ).toBe("/opt/KalFactory-core");
   });
 });

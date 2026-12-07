@@ -41,7 +41,7 @@ function sessionMessage(raw: string | Buffer): Record<string, unknown> | null {
 
 test("a saved squad opens a host and project scoped read-only preview", async ({ page }) => {
   test.setTimeout(120_000);
-  const pluginRoot = path.resolve(process.cwd(), "../../..", "Software-Factory-Plugins");
+  const pluginRoot = path.resolve(process.cwd(), "../../..", "KalFactory-plugins");
   const workspace = await seedWorkspace({ repoPrefix: "factory-squad-preview-" });
   const primaryClient = await connectNewWorkspaceDaemonClient({ ownProjects: false });
   const secondaryDaemon = await startIsolatedHostDaemon("srv_e2e_squad_preview_secondary");

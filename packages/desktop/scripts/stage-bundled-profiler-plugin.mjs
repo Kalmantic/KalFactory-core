@@ -37,7 +37,7 @@ export function resolveAidaSource(hostRoot, env = process.env) {
 
 export function resolveProfilerSource(hostRoot, env = process.env) {
   const override = env.OPENKALS_PROFILER_SOURCE;
-  if (override === undefined) return path.resolve(hostRoot, "..", "Software-Factory-Inspector");
+  if (override === undefined) return path.resolve(hostRoot, "..", "KalFactory-inspector");
   if (!path.isAbsolute(override)) {
     throw new Error("OPENKALS_PROFILER_SOURCE must be an absolute path");
   }

@@ -6,7 +6,7 @@ candidate preparation.
 
 ## Sources
 
-Clone Software-Factory-Core, Software-Factory-Plugins and Software-Factory-Inspector
+Clone KalFactory-core, KalFactory-plugins and KalFactory-inspector
 as sibling directories. Install Core dependencies and build its workspace stack,
 then install the plugins and build Inspector's engine. Keep tracked sources clean
 and pushed before packing; do not commit while a pack is running.

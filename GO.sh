@@ -33,6 +33,6 @@ echo "  - Never weaken budgets, ownership fences, or acceptance gates."
 echo
 echo "Current checkouts:"
 git status --short --branch
-echo "  factory-plugin:"; git -C ../Software-Factory-Plugins status --short --branch
+echo "  factory-plugin:"; git -C ../KalFactory-plugins status --short --branch
 echo
 echo "Next action: see CURRENT_GOAL.md order, step 1."

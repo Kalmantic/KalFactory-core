@@ -26,7 +26,7 @@ const LINE_REFERENCE =
  * A pointer with no line number. Only repo-rooted paths are checked.
  */
 const BARE_REFERENCE =
-  /`((?:packages|docs|scripts|design|plugins|Software-Factory-Plugins)\/[A-Za-z0-9_./-]+)`/g;
+  /`((?:packages|docs|scripts|design|plugins|KalFactory-plugins)\/[A-Za-z0-9_./-]+)`/g;
 
 /**
  * Pages a Factory station writes inside the user's project. They are not
@@ -72,10 +72,10 @@ const IDENTIFIER = /`([A-Za-z_][A-Za-z0-9_]*)`/g;
 const REPO_PREFIXES = ["packages/", "docs/", "scripts/", "design/", "plugins/"];
 
 function resolveReference(reference) {
-  if (reference.startsWith("Software-Factory-Plugins/")) {
-    const sibling = path.resolve(repoRoot.pathname, "..", "Software-Factory-Plugins");
+  if (reference.startsWith("KalFactory-plugins/")) {
+    const sibling = path.resolve(repoRoot.pathname, "..", "KalFactory-plugins");
     return existsSync(sibling)
-      ? path.join(sibling, reference.slice("Software-Factory-Plugins/".length))
+      ? path.join(sibling, reference.slice("KalFactory-plugins/".length))
       : null;
   }
   if (!REPO_PREFIXES.some((prefix) => reference.startsWith(prefix))) {

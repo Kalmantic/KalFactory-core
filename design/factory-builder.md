@@ -1,7 +1,7 @@
 # Factory Builder
 
 Status: 0.78 conversational intake refinement  
-The bundled `Software-Factory-Plugins` repository owns this implementation.
+The bundled `KalFactory-plugins` repository owns this implementation.
 
 Host impact: optional host-owned agent conversation capability for workspace panels
 

@@ -16,7 +16,7 @@ The intake PM and Governor use Boris Cherny-inspired working principles: inspect
 
 ## Sequence (no overlap)
 
-Earlier pages are inputs. A later station reads them and fills gaps only. It does not replace jobs, tokens, or a finished slice. When an earlier page is missing, the station writes what it needs and says so instead of waiting; the plugin's [architecture doc](../../Software-Factory-Plugins/docs/architecture.md) owns the handoff block every station gets.
+Earlier pages are inputs. A later station reads them and fills gaps only. It does not replace jobs, tokens, or a finished slice. When an earlier page is missing, the station writes what it needs and says so instead of waiting; the plugin's [architecture doc](../../KalFactory-plugins/docs/architecture.md) owns the handoff block every station gets.
 
 | Role keyword   | Station ids                | Instruction writes (visible)                 | Does not do                    |
 | -------------- | -------------------------- | -------------------------------------------- | ------------------------------ |

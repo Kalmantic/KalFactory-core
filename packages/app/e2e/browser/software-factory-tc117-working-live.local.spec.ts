@@ -119,7 +119,7 @@ function retainedRoot(): string {
   }
   for (const forbidden of [
     path.resolve(process.cwd(), "../.."),
-    "/Users/k/work/Software-Factory-Plugins-0791-local-e2e",
+    "/Users/k/work/KalFactory-plugins-0791-local-e2e",
     "/Users/k/.openkals",
   ]) {
     const source = realpathSync(forbidden);
@@ -147,7 +147,7 @@ async function sourceState(hostRoot: string, pluginRoot: string) {
 }
 
 async function sourcePreflight(hostRoot: string, pluginRoot: string) {
-  expect(pluginRoot).toBe("/Users/k/work/Software-Factory-Plugins-0791-local-e2e");
+  expect(pluginRoot).toBe("/Users/k/work/KalFactory-plugins-0791-local-e2e");
   expect(git(hostRoot, "branch", "--show-current")).toBe("main");
   expect(git(pluginRoot, "branch", "--show-current")).toBe("main");
   expect(git(hostRoot, "rev-parse", "HEAD")).toBe(git(hostRoot, "rev-parse", "origin/main"));

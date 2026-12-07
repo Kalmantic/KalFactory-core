@@ -114,7 +114,7 @@ try {
   await setup.patchDaemonConfig({ pluginsEnabled: true });
   await setup.installDirectoryPlugin(
     process.env.OPENKALS_COWORKER_PLUGIN_SOURCE ??
-      fileURLToPath(new URL("../../../../../Software-Factory-Plugins", import.meta.url)),
+      fileURLToPath(new URL("../../../../../KalFactory-plugins", import.meta.url)),
   );
   const serverId = setup.getLastServerInfoMessage()!.serverId;
   await setup.close();

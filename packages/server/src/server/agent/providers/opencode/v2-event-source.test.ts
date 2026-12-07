@@ -8,9 +8,7 @@ import {
 } from "./v2-event-source.js";
 
 function capturedEvents(): OpenCodeV2Event[] {
-  return captureFileEvents(
-    "/Users/kmac/work/Software-Factory-Core/.dev/opencode-v2-events-capture.log",
-  );
+  return captureFileEvents("/Users/kmac/work/KalFactory-core/.dev/opencode-v2-events-capture.log");
 }
 
 function captureFileEvents(path: string): OpenCodeV2Event[] {
@@ -201,7 +199,7 @@ describe("opencode v2 event translation", () => {
     // .dev/opencode-v2-error-events-capture.log holds a real 2.3 run whose
     // provider 503s: step.started + retry.scheduled pairs, no completion.
     const events = captureFileEvents(
-      "/Users/kmac/work/Software-Factory-Core/.dev/opencode-v2-error-events-capture.log",
+      "/Users/kmac/work/KalFactory-core/.dev/opencode-v2-error-events-capture.log",
     );
     expect(events.length).toBeGreaterThan(10);
     const translated = events

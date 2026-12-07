@@ -119,8 +119,7 @@ const { createDaemonPorts } = packaged
   ? await import(pathToFileURL(path.join(packaged.cli, "ports.js")).href)
   : await import("../../cli/src/medic/ports.ts");
 const factoryCheckout = path.resolve(
-  process.env.OPENKALS_FACTORY_PLUGIN_SOURCE ??
-    path.join(repository, "../Software-Factory-Plugins"),
+  process.env.OPENKALS_FACTORY_PLUGIN_SOURCE ?? path.join(repository, "../KalFactory-plugins"),
 );
 const { createFactoryRuntime } = await import(
   pathToFileURL(path.join(factoryCheckout, "src/factory-runtime.server.ts")).href

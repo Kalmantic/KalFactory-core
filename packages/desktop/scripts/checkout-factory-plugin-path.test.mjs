@@ -6,9 +6,9 @@ import {
 } from "./checkout-factory-plugin-path.mjs";
 
 const overlay = "local-dirty-overlay-20260909";
-const pairedHost = "/Users/k/work/Software-Factory-Core-0791-local-e2e";
-const pairedPlugin = "/Users/k/work/Software-Factory-Plugins-0791-local-e2e";
-const canonicalPlugin = "/Users/k/work/Software-Factory-Plugins";
+const pairedHost = "/Users/k/work/KalFactory-core-0791-local-e2e";
+const pairedPlugin = "/Users/k/work/KalFactory-plugins-0791-local-e2e";
+const canonicalPlugin = "/Users/k/work/KalFactory-plugins";
 
 describe("pack plugin checkout pairing", () => {
   it("prefers the paired plugin worktree over a parked overlay sibling", () => {

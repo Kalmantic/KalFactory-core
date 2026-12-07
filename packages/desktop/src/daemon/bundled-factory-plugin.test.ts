@@ -47,7 +47,7 @@ describe("bundled Factory plugin seed", () => {
       plugins: {
         [BUNDLED_FACTORY_PLUGIN_ID]: {
           source: "directory",
-          path: "/Users/me/Software-Factory-Plugins",
+          path: "/Users/me/KalFactory-plugins",
           enabled: true,
         },
       },
@@ -121,7 +121,7 @@ describe("bundled Factory plugin seed", () => {
       planRunningDaemonFactoryPlugin({
         bundledPath: "/App/plugins/software-factory",
         bundledPresent: true,
-        running: { path: "/Users/me/Software-Factory-Plugins" },
+        running: { path: "/Users/me/KalFactory-plugins" },
       }),
     ).toEqual({ action: "replace", path: "/App/plugins/software-factory" });
   });
@@ -166,7 +166,7 @@ describe("bundled Factory plugin seed", () => {
 
   it("resolves the sibling checkout plugin from the desktop app path", () => {
     expect(resolveCheckoutFactoryPluginPath("/Users/me/openKals/packages/desktop")).toBe(
-      "/Users/me/Software-Factory-Plugins",
+      "/Users/me/KalFactory-plugins",
     );
   });
 

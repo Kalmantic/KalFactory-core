@@ -8,13 +8,13 @@
     "expo-two-way-audio",
     "react-native"
   ],
-  "homepage": "https://github.com/Kalmantic/Software-Factory-Core/tree/main/packages/expo-two-way-audio",
+  "homepage": "https://github.com/Kalmantic/KalFactory-core/tree/main/packages/expo-two-way-audio",
   "bugs": {
     "url": "https://github.com/speechmatics/expo-two-way-audio/issues"
   },
   "license": "MIT",
   "author": "Speechmatics <devrel@speechmatics.com> (https://github.com/speechmatics)",
-  "repository": "https://github.com/Kalmantic/Software-Factory-Core",
+  "repository": "https://github.com/Kalmantic/KalFactory-core",
   "main": "build/index.js",
   "types": "build/index.d.ts",
   "scripts": {

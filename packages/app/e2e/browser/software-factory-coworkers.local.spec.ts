@@ -9,7 +9,7 @@ import { getServerId } from "../support/helpers/server-id";
 const PLUGIN = "software-factory";
 const source =
   process.env.OPENKALS_COWORKER_PLUGIN_SOURCE ??
-  path.resolve(__dirname, "../../../../../Software-Factory-Plugins");
+  path.resolve(__dirname, "../../../../../KalFactory-plugins");
 interface Library {
   revision: number;
   coworkers: Array<{

@@ -641,7 +641,7 @@ describe("presentFactorySidebarProjects", () => {
     expect(isFactorySidebarProject(project("wks_a", [placement("wks_a")], "HealthApp"))).toBe(true);
     expect(
       isFactorySidebarProject(
-        project("app", [placement("app", "/Users/k/work/Software-Factory-Core")], "openKals"),
+        project("app", [placement("app", "/Users/k/work/KalFactory-core")], "openKals"),
       ),
     ).toBe(false);
   });
@@ -767,13 +767,13 @@ describe("presentFactorySidebarProjects", () => {
   });
 
   it("leaves ordinary workspaces alone", () => {
-    const ordinary = placement("app", "/Users/k/work/Software-Factory-Core");
+    const ordinary = placement("app", "/Users/k/work/KalFactory-core");
     const projects = [project("app", [ordinary], "openKals")];
     const entries = new Map([
       [
         "srv:app",
         entry("app", {
-          workspaceDirectory: "/Users/k/work/Software-Factory-Core",
+          workspaceDirectory: "/Users/k/work/KalFactory-core",
           name: "openKals",
           title: null,
           projectViewKey: "project-app",

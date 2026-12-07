@@ -17,7 +17,7 @@ import { DaemonClient } from "../../client/src/daemon-client.ts";
 if (!process.argv.includes("--execute"))
   throw Error("Use --execute to authorize cheap live turns.");
 const core = fileURLToPath(new URL("../../../", import.meta.url));
-const plugin = path.resolve(core, "../Software-Factory-Plugins");
+const plugin = path.resolve(core, "../KalFactory-plugins");
 const root = await mkdtemp(path.join(tmpdir(), "factory-intake-live-"));
 const evidence = process.env.OPENKALS_PRE_DMG_EVIDENCE_DIR ?? path.join(root, "evidence");
 const home = path.join(root, "home");

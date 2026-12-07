@@ -41,7 +41,7 @@ function pairedFactoryPluginRoot(): string {
   }
   return path.join(
     path.dirname(hostRoot),
-    `Software-Factory-Plugins${hostName.slice("openKals".length)}`,
+    `KalFactory-plugins${hostName.slice("openKals".length)}`,
   );
 }
 

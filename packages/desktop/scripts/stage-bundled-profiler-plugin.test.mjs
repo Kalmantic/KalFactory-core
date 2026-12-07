@@ -11,7 +11,7 @@ describe("resolveAidaSource", () => {
 
   it("keeps the sibling checkout as the default", () => {
     expect(resolveAidaSource(repoRoot, {})).toBe(
-      path.resolve(repoRoot, "..", "Software-Factory-Inspector", "packages", "aidascore"),
+      path.resolve(repoRoot, "..", "KalFactory-inspector", "packages", "aidascore"),
     );
   });
 
@@ -32,7 +32,7 @@ describe("packaged Profiler runtime", () => {
 
   it("uses the sibling Profiler checkout unless a worktree override is provided", () => {
     expect(resolveProfilerSource(repoRoot, {})).toBe(
-      path.resolve(repoRoot, "..", "Software-Factory-Inspector"),
+      path.resolve(repoRoot, "..", "KalFactory-inspector"),
     );
     const source = path.resolve("/tmp", "worktree-ProfilerPlugin");
     expect(resolveProfilerSource(repoRoot, { OPENKALS_PROFILER_SOURCE: source })).toBe(source);

@@ -11,7 +11,7 @@ Factory Medic heals Factory and PR runs from outside the daemon. The requirement
 | Start, keep alive, show asks and heals, serve state                                                                   | `packages/desktop/src/medic/`                                 |
 | Settings → Factory → Medic                                                                                            | `packages/app/src/screens/settings/medic-section.tsx`         |
 | Rail and sidebar entry                                                                                                | `packages/app/src/components/sidebar/use-medic-navigation.ts` |
-| `factory.run.health`, `factory.run.medic.record`, `factory.run.medic.request`, the Floor's Heal button and Medic line | `Software-Factory-Plugins/src/medic/`                         |
+| `factory.run.health`, `factory.run.medic.record`, `factory.run.medic.request`, the Floor's Heal button and Medic line | `KalFactory-plugins/src/medic/`                               |
 
 Medic talks to the daemon only as a client, through those Factory RPCs and the public run commands. Add fields to them; never narrow or remove one, because Medic and the Factory can ship at different times.
 
@@ -31,7 +31,7 @@ With the daemon down the healer runs through `createDirectProviderRuntime` (`pac
 
 Add a row to `MEDIC_RULES`, specific rows before general ones, and a test in `medic.test.ts` that drives the check with fake ports. A row names its kind, its match over the health facts, how long the symptom must hold, the heals to try in order and the ask. Hold long enough for the Factory's own retry to go first.
 
-Then add a scenario to the heal simulation in the plugin (`Software-Factory-Plugins/src/medic/heal-simulation.test.ts`). Fake ports accept any command, so `medic.test.ts` cannot tell you the Factory takes the heal. The simulation runs this checkout's Medic against the real Factory runtime with scripted agents: a team of several stations on different models meets a failure, and the run must reach verified with no ask. Medic's clock is virtual, so a scenario takes seconds. Medic's core (`medic.ts` and what it imports) must stay free of package imports, because the plugin's tests load it straight from source.
+Then add a scenario to the heal simulation in the plugin (`KalFactory-plugins/src/medic/heal-simulation.test.ts`). Fake ports accept any command, so `medic.test.ts` cannot tell you the Factory takes the heal. The simulation runs this checkout's Medic against the real Factory runtime with scripted agents: a team of several stations on different models meets a failure, and the run must reach verified with no ask. Medic's clock is virtual, so a scenario takes seconds. Medic's core (`medic.ts` and what it imports) must stay free of package imports, because the plugin's tests load it straight from source.
 
 ## Refused heals
 

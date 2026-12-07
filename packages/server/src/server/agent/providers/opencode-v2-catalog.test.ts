@@ -9,10 +9,7 @@ import { mapOpenCodeV2Catalog } from "./opencode-agent.js";
  */
 function capturedCatalog(): { models: unknown[]; providers: unknown[]; agents: unknown[] } {
   const capture = JSON.parse(
-    readFileSync(
-      "/Users/kmac/work/Software-Factory-Core/.dev/opencode-v2-catalog-capture.json",
-      "utf8",
-    ),
+    readFileSync("/Users/kmac/work/KalFactory-core/.dev/opencode-v2-catalog-capture.json", "utf8"),
   ) as {
     models: { payload: { data: unknown[] } };
     providers: { payload: { data: unknown[] } };

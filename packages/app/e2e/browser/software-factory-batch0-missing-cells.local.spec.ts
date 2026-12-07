@@ -968,7 +968,7 @@ test.describe("Software Factory Batch 0 missing visual cells", () => {
 
   test("captures only the no-provider missing Batch 0 visual cells", async ({ page }, testInfo) => {
     const hostRoot = path.resolve(__dirname, "../../../..");
-    const pluginRoot = "/Users/k/work/Software-Factory-Plugins-0791-local-e2e";
+    const pluginRoot = "/Users/k/work/KalFactory-plugins-0791-local-e2e";
     const manifest: Manifest = {
       schemaVersion: 1,
       completed: false,

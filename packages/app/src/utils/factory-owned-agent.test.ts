@@ -26,7 +26,7 @@ describe("isFactoryWorkspacePath", () => {
   });
 
   it("rejects ordinary checkouts", () => {
-    expect(isFactoryWorkspacePath("/Users/k/work/Software-Factory-Core")).toBe(false);
+    expect(isFactoryWorkspacePath("/Users/k/work/KalFactory-core")).toBe(false);
     expect(isFactoryWorkspacePath("/Users/k/Factories/todo-app")).toBe(false);
     expect(isFactoryWorkspacePath(null)).toBe(false);
   });
@@ -214,7 +214,7 @@ describe("folders Factory made for itself", () => {
 
   it("are not the user's own projects, including ones Factory built", () => {
     expect(isFactoryInternalPath("/Users/k/Projects/AstroApp")).toBe(false);
-    expect(isFactoryInternalPath("/Users/k/work/Software-Factory-Core")).toBe(false);
+    expect(isFactoryInternalPath("/Users/k/work/KalFactory-core")).toBe(false);
     expect(isFactoryInternalPath("/Users/k/Projects/click-counter")).toBe(false);
     expect(isFactoryInternalPath(null)).toBe(false);
   });

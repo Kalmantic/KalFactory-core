@@ -14,9 +14,7 @@ test("Factory plugin keeps projects visible and opens the selected squad", async
   const calls: Array<{ method: string; input: unknown }> = [];
   try {
     await client.patchDaemonConfig({ pluginsEnabled: true });
-    await client.installDirectoryPlugin(
-      path.resolve(process.cwd(), "../../../Software-Factory-Plugins"),
-    );
+    await client.installDirectoryPlugin(path.resolve(process.cwd(), "../../../KalFactory-plugins"));
     const row = (factoryId: string, name: string) => ({
       factoryId,
       workspaceId: workspace.workspaceId,

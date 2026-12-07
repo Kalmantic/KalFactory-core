@@ -136,8 +136,8 @@ workspaces, not on an ordinary project checkout.
 Desktop-dev (`npm run dev:desktop` / `scripts/dev.sh`)
 seeds the sibling Factory plugin into `OPENKALS_HOME` (`.dev/openkals-home`
 in this repo). From a primary checkout named `openKals` that sibling is
-`Software-Factory-Plugins`. From a `main` worktree whose folder keeps a suffix
-(`openKals-0791-local-e2e`), prefer `Software-Factory-Plugins` plus the same
+`KalFactory-plugins`. From a `main` worktree whose folder keeps a suffix
+(`openKals-0791-local-e2e`), prefer `KalFactory-plugins` plus the same
 suffix. That suffix is the worktree name, not a product version. Skip a sibling whose git branch
 matches `local-dirty-overlay-*`. Override the path with
 `OPENKALS_FACTORY_PLUGIN_SOURCE`. It sets `pluginsEnabled`

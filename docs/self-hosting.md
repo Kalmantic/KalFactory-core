@@ -11,9 +11,9 @@ your daemon with its existing password configuration.
 
 ## Repositories
 
-- Software-Factory-Core: host, clients, relay and SDK.
-- Software-Factory-Plugins: Factory/PR workflows and AI CoWorkers.
-- Software-Factory-Inspector: Bottleneck Inspector and its local engine.
+- KalFactory-core: host, clients, relay and SDK.
+- KalFactory-plugins: Factory/PR workflows and AI CoWorkers.
+- KalFactory-inspector: Bottleneck Inspector and its local engine.
 
 Keep the repositories as sibling directories with those exact names. Configure
 the Factory plugin on the selected host; configure Inspector separately for dev.

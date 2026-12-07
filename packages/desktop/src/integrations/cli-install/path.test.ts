@@ -40,9 +40,9 @@ describe("cli-install-path", () => {
       resolveCliInstallSourcePath({
         platform: "linux",
         isPackaged: false,
-        executablePath: "/opt/Software-Factory-Core/openkals",
-        shimPath: "/opt/Software-Factory-Core/resources/bin/openkals",
+        executablePath: "/opt/KalFactory-core/openkals",
+        shimPath: "/opt/KalFactory-core/resources/bin/openkals",
       }),
-    ).toBe("/opt/Software-Factory-Core/resources/bin/openkals");
+    ).toBe("/opt/KalFactory-core/resources/bin/openkals");
   });
 });

@@ -67,65 +67,65 @@ const NATIVE_HISTORY = {
   originalEnd: 1365503048,
   bindings: [
     {
-      path: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/scripts/rea-native-build.cjs",
+      path: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/scripts/rea-native-build.cjs",
       realpath:
-        "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/scripts/rea-native-build.cjs",
+        "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/scripts/rea-native-build.cjs",
       bytes: 21203,
       sha256: "8e58351e788901ac46e1c5fc82683063b6e67dd9f2ce95ea1a50ce8d853ca138",
     },
     {
-      path: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/scripts/rea-native-build.test.cjs",
+      path: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/scripts/rea-native-build.test.cjs",
       realpath:
-        "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/scripts/rea-native-build.test.cjs",
+        "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/scripts/rea-native-build.test.cjs",
       bytes: 13240,
       sha256: "2c70de72bd29173efe2ff6c3392473bd81b8d197da4a3877deba2b08d96fad68",
     },
     {
-      path: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.c",
+      path: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.c",
       realpath:
-        "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.c",
+        "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.c",
       bytes: 4407,
       sha256: "a45fa50ad1183d62c7addc59575799a37d8b7bdd8712dbbaefe270de611170a9",
     },
     {
-      path: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.h",
+      path: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.h",
       realpath:
-        "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.h",
+        "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.h",
       bytes: 137,
       sha256: "89b3d2de6cede38e9156540d325956e50fc0ab5585fd55cc6d652a2861a1802a",
     },
     {
-      path: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessReader.swift",
+      path: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessReader.swift",
       realpath:
-        "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessReader.swift",
+        "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessReader.swift",
       bytes: 311,
       sha256: "54213e875276a6e9db512391b0e19cca485fae61c8cc6bddab5bfe569b16c554",
     },
     {
-      path: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/group-observer.c",
+      path: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/group-observer.c",
       realpath:
-        "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/group-observer.c",
+        "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/group-observer.c",
       bytes: 2303,
       sha256: "a17ed838057643b18298035e1ed777be42f0a198a328fd1ae6a356bbcb3c8520",
     },
     {
-      path: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/group-policy.c",
+      path: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/group-policy.c",
       realpath:
-        "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/group-policy.c",
+        "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/group-policy.c",
       bytes: 1618,
       sha256: "85909174aa4d9580851c8909b5eb5269ec98f1adcac14e10e1923bcf94ffeaeb",
     },
     {
-      path: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/group-policy.h",
+      path: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/group-policy.h",
       realpath:
-        "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/group-policy.h",
+        "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/group-policy.h",
       bytes: 515,
       sha256: "306dc4d82e70959c73701741bfb7ed76154c27368eb9d82bdd5aadefa4d4d72a",
     },
     {
-      path: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/entitlements.rea.native.plist",
+      path: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/entitlements.rea.native.plist",
       realpath:
-        "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/entitlements.rea.native.plist",
+        "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/entitlements.rea.native.plist",
       bytes: 181,
       sha256: "97704a8960b4facceef54397a08fb5d0a456247c3627359215aa2a27df22656c",
     },
@@ -208,58 +208,58 @@ const NATIVE_HISTORY = {
     schemaVersion: 1,
     sdkVersion: "26.5",
     compileOnly: true,
-    sourceRoot: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea",
+    sourceRoot: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea",
     buildRoot: "/test-only-reviewed-native-build",
     architecture: "arm64",
     minimumMacOS: "12.0",
     sdkQualification: "Selected headers and SDKSettings, not a complete SDK hash",
     bindings: [
       {
-        path: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.c",
+        path: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.c",
         realpath:
-          "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.c",
+          "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.c",
         bytes: 4407,
         sha256: "a45fa50ad1183d62c7addc59575799a37d8b7bdd8712dbbaefe270de611170a9",
       },
       {
-        path: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.h",
+        path: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.h",
         realpath:
-          "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.h",
+          "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.h",
         bytes: 137,
         sha256: "89b3d2de6cede38e9156540d325956e50fc0ab5585fd55cc6d652a2861a1802a",
       },
       {
-        path: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessReader.swift",
+        path: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessReader.swift",
         realpath:
-          "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessReader.swift",
+          "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessReader.swift",
         bytes: 311,
         sha256: "54213e875276a6e9db512391b0e19cca485fae61c8cc6bddab5bfe569b16c554",
       },
       {
-        path: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/group-observer.c",
+        path: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/group-observer.c",
         realpath:
-          "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/group-observer.c",
+          "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/group-observer.c",
         bytes: 2303,
         sha256: "a17ed838057643b18298035e1ed777be42f0a198a328fd1ae6a356bbcb3c8520",
       },
       {
-        path: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/group-policy.c",
+        path: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/group-policy.c",
         realpath:
-          "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/group-policy.c",
+          "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/group-policy.c",
         bytes: 1618,
         sha256: "85909174aa4d9580851c8909b5eb5269ec98f1adcac14e10e1923bcf94ffeaeb",
       },
       {
-        path: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/group-policy.h",
+        path: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/group-policy.h",
         realpath:
-          "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/group-policy.h",
+          "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/group-policy.h",
         bytes: 515,
         sha256: "306dc4d82e70959c73701741bfb7ed76154c27368eb9d82bdd5aadefa4d4d72a",
       },
       {
-        path: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/entitlements.rea.native.plist",
+        path: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/entitlements.rea.native.plist",
         realpath:
-          "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/entitlements.rea.native.plist",
+          "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/entitlements.rea.native.plist",
         bytes: 181,
         sha256: "97704a8960b4facceef54397a08fb5d0a456247c3627359215aa2a27df22656c",
       },
@@ -330,7 +330,7 @@ const NATIVE_HISTORY = {
           "-isysroot",
           "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
           "-c",
-          "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.c",
+          "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.c",
           "-o",
           "/test-only-reviewed-native-build/bridge.o",
         ],
@@ -358,9 +358,9 @@ const NATIVE_HISTORY = {
           "-module-cache-path",
           "/test-only-reviewed-native-build/module-cache",
           "-import-objc-header",
-          "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.h",
+          "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessBridge.h",
           "-parse-as-library",
-          "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessReader.swift",
+          "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/ExactOwnedProcessReader.swift",
           "/test-only-reviewed-native-build/bridge.o",
           "-lproc",
           "-o",
@@ -392,8 +392,8 @@ const NATIVE_HISTORY = {
           "-O2",
           "-isysroot",
           "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
-          "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/group-policy.c",
-          "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/native/rea/group-observer.c",
+          "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/group-policy.c",
+          "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/native/rea/group-observer.c",
           "-lproc",
           "-o",
           "/test-only-reviewed-native-build/group-observer",
@@ -781,7 +781,7 @@ const NATIVE_SOURCE_MANIFEST = {
     },
   ],
   hostModule: {
-    path: "/Users/k/work/Software-Factory-Core-0791-local-e2e/packages/desktop/scripts/rea-native-build.cjs",
+    path: "/Users/k/work/KalFactory-core-0791-local-e2e/packages/desktop/scripts/rea-native-build.cjs",
     sha256: "8e58351e788901ac46e1c5fc82683063b6e67dd9f2ce95ea1a50ce8d853ca138",
   },
   registryOrigin: {

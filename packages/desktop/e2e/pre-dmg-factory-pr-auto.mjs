@@ -6,7 +6,7 @@ import path from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 const core = fileURLToPath(new URL("../../../", import.meta.url));
-const plugin = path.resolve(core, "../Software-Factory-Plugins");
+const plugin = path.resolve(core, "../KalFactory-plugins");
 const root = await mkdtemp(path.join(tmpdir(), "software-factory-native-auto-"));
 const evidence =
   process.env.OPENKALS_PRE_DMG_EVIDENCE_DIR ??

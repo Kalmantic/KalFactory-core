@@ -193,7 +193,7 @@ test("owner approval, live viewer revocation and failed-save drafts work across 
     await owner.installDirectoryPlugin(directory);
     await owner.installDirectoryPlugin(
       process.env.OPENKALS_COWORKER_PLUGIN_SOURCE ??
-        path.resolve(__dirname, "../../../../../Software-Factory-Plugins"),
+        path.resolve(__dirname, "../../../../../KalFactory-plugins"),
     );
     const serverId = owner.getLastServerInfoMessage()!.serverId;
     for (const theme of ["light", "dark"]) {

@@ -36,9 +36,9 @@ PARENT_DIR="$(dirname "$REPO_ROOT")"
 
 OUT_DIR=""
 NOTARY_PROFILE="${APPLE_KEYCHAIN_PROFILE:-openfactory-notary}"
-AIDA_SOURCE="${OPENKALS_AIDASCORE_SOURCE:-$PARENT_DIR/Software-Factory-Inspector/packages/aidascore}"
-PROFILER_SOURCE="${OPENKALS_PROFILER_SOURCE:-$PARENT_DIR/Software-Factory-Inspector}"
-PLUGIN_SOURCE="${OPENKALS_FACTORY_PLUGIN_SOURCE:-$PARENT_DIR/Software-Factory-Plugins}"
+AIDA_SOURCE="${OPENKALS_AIDASCORE_SOURCE:-$PARENT_DIR/KalFactory-inspector/packages/aidascore}"
+PROFILER_SOURCE="${OPENKALS_PROFILER_SOURCE:-$PARENT_DIR/KalFactory-inspector}"
+PLUGIN_SOURCE="${OPENKALS_FACTORY_PLUGIN_SOURCE:-$PARENT_DIR/KalFactory-plugins}"
 EXECUTE=0
 LOCAL_ONLY=0
 
@@ -97,8 +97,8 @@ require_clean_pushed() {
   fi
 }
 
-require_clean_pushed "openKals (host)" "$REPO_ROOT"
-require_clean_pushed "Software-Factory-Plugins" "$PLUGIN_SOURCE"
+require_clean_pushed "KalFactory-core (host)" "$REPO_ROOT"
+require_clean_pushed "KalFactory-plugins" "$PLUGIN_SOURCE"
 
 check_clean_checkout() {
   label="$1"; flag="$2"; dir="$3"
