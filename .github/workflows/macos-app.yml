@@ -9,6 +9,10 @@ on:
   pull_request:
     branches: [main]
   push:
+    # Starts the installer on this branch before a pull request exists.
+    # Later pull requests into main are covered by pull_request above.
+    branches:
+      - cursor/daily-agy-setup-3698
     tags:
       - "v*"
       - "desktop-v*"
