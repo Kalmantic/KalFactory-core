@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# One command for a stock Apple Silicon Mac: install only what is missing,
-# build the unsigned app, and open it. Full Xcode is not required.
+# One command on an Apple Silicon Mac: install only what is missing, build the
+# unsigned arm64 DMG, and print its path. Full Xcode is not required.
+# GitHub Actions is not used. KalFactory-plugins and KalFactory-inspector are
+# not fetched: this pack does not bundle them.
 set -euo pipefail
 
 ROOT_NAME="openkals"
 CLONE_URL="https://github.com/Kalmantic/KalFactory-core.git"
 CLONE_DIR="${HOME}/KalFactory-core"
+mode="dmg"
 
 say() {
   printf '\n==> %s\n' "$1"
@@ -22,17 +25,26 @@ On an Apple Silicon Mac this script:
 - installs Homebrew only when it is missing
 - installs Node 22 only when it is missing or older than 22.20
 - installs the Xcode Command Line Tools only when git is missing
-- builds the unsigned arm64 app and opens it
+- builds the unsigned arm64 DMG and prints its path
 
-Full Xcode is not used. The download is the Mac app workflow artifact,
-KalFactory-mac-arm64, on
-https://github.com/Kalmantic/KalFactory-core/actions/workflows/macos-app.yml
+Run it with:
+  ./mac-setup.sh --dmg
+  npm run mac:dmg
+
+Full Xcode is not used. GitHub Actions is not used.
+The DMG is packages/desktop/release/github/KalFactory-mac-arm64.dmg
 EOF
   exit 0
 fi
 
+if [[ "${1:-}" == "--open" ]]; then
+  mode="open"
+elif [[ -n "${1:-}" && "${1:-}" != "--dmg" ]]; then
+  fail "unknown option ${1}. Run ./mac-setup.sh --dmg"
+fi
+
 if [[ "$(uname -s)" != "Darwin" || "$(uname -m)" != "arm64" ]]; then
-  fail "KalFactory for Mac is an Apple Silicon app. This machine is $(uname -s) $(uname -m). Download the KalFactory-mac-arm64 artifact from https://github.com/Kalmantic/KalFactory-core/actions/workflows/macos-app.yml"
+  fail "KalFactory for Mac is an Apple Silicon app. This machine is $(uname -s) $(uname -m). Run ./mac-setup.sh --dmg on an Apple Silicon Mac."
 fi
 
 if ! command -v git >/dev/null 2>&1; then
@@ -79,12 +91,16 @@ if ! node_ok; then
 fi
 
 if ! node_ok; then
-  fail "Node 22.20 or newer is still not on PATH. Open a new terminal and run ./mac-setup.sh again."
+  fail "Node 22.20 or newer is still not on PATH. Open a new terminal and run ./mac-setup.sh --dmg again."
 fi
 
 say "Node $(node -v) is ready"
 say "Installing npm dependencies. This takes a few minutes."
 npm ci
 
-say "Building and opening KalFactory"
-node scripts/mac-app.mjs --open
+say "Building the unsigned arm64 DMG"
+if [[ "$mode" == "open" ]]; then
+  node scripts/mac-app.mjs --open
+else
+  node scripts/mac-app.mjs
+fi

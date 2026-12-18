@@ -1,36 +1,33 @@
 ## Run it on your Mac
 
-GitHub builds the Apple Silicon app. Actions is turned off for this repository right now, so this branch cannot show a green run yet. After Actions is enabled, open the Mac app check on this branch and download the artifact **KalFactory-mac-arm64**. It contains:
+On an Apple Silicon Mac, from this checkout:
 
-- `KalFactory-mac-arm64.dmg`
-- `KalFactory-mac-arm64.zip` (the `.app`)
+```sh
+./mac-setup.sh --dmg
+```
 
-Workflow file: https://github.com/Kalmantic/KalFactory-core/blob/cursor/daily-agy-setup-3698/.github/workflows/macos-app.yml
+The same command is `npm run mac:dmg`. It installs Homebrew and Node 22 only when they are missing, builds the unsigned arm64 app, and prints the DMG path. Full Xcode is not required. GitHub Actions is not used.
+
+The file is `packages/desktop/release/github/KalFactory-mac-arm64.dmg`.
+
+1. Open the disk image and drag **KalFactory** to **Applications**.
+2. The app is unsigned. If macOS says it cannot be opened, right-click **KalFactory**, choose **Open**, then **Open**. Or run `xattr -dr com.apple.quarantine /Applications/KalFactory.app`.
 
 Compare view, to open the pull request: https://github.com/Kalmantic/KalFactory-core/compare/main...cursor/daily-agy-setup-3698?expand=1
 
-1. Open the disk image and drag **KalFactory** to **Applications**. From the zip, move `KalFactory.app` to Applications.
-2. The app is unsigned. If macOS says it cannot be opened, right-click **KalFactory**, choose **Open**, then **Open**. Or run `xattr -dr com.apple.quarantine /Applications/KalFactory.app`.
+### Sibling repositories
 
-A `v*`, `desktop-v*`, or `desktop-macos-v*` tag attaches the same two files to that GitHub Release. The runner is `macos-14` (Apple Silicon). This pack does not use an Apple certificate.
+This command does not clone KalFactory-plugins or KalFactory-inspector.
 
-### Build it yourself
+They are not git submodules (there is no `.gitmodules`) and they are not npm workspaces. The unsigned config, `packages/desktop/electron-builder.mac-easy.yml`, bundles the Linear plugin that already lives in this repo. It does not list Factory or Inspector under `extraResources`.
 
-Fallback, on a stock Apple Silicon Mac. It installs Homebrew and Node 22 only when they are missing. Full Xcode is not required.
+At run time a packaged app looks for those plugins under `Resources/plugins`. When the folders are missing, seeding is a no-op and the app still starts. The clone line, agent chat, voice, and terminal tasks do not need them.
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/Kalmantic/KalFactory-core/main/mac-setup.sh | bash
-```
-
-From this checkout, before that file is on `main`:
-
-```sh
-./mac-setup.sh
-```
+Source Factory mode (`npm run dev:desktop`) and the signed pack (`scripts/release-candidate.sh`) still expect the sibling checkouts. That signed pack is a different command.
 
 ### Why this pack
 
-The signed desktop release needs an Apple certificate and sibling checkouts, and it fails closed without them. This workflow uses the same Electron app and electron-builder, with signing turned off and only the resources this repo can stage. `macos-14` is already arm64, so the pack does not pass `--x64`.
+The signed desktop release needs an Apple certificate and those sibling checkouts, and it fails closed without them. This command uses the same Electron app and electron-builder, with signing turned off and only the resources this repo can stage. It builds arm64 only.
 
 ## Clone factory
 
@@ -91,7 +88,7 @@ None.
 
 ## Reasoning
 
-The product is the factory loop, and the first loop he can watch is a local clone of a site. GitHub is the way the Mac app gets built. The source script remains the fallback.
+The product is the factory loop, and the first loop he can watch is a local clone of a site. The Mac app is built on his Mac with `./mac-setup.sh --dmg`. GitHub Actions is not used for that pack.
 
 ## Goals
 
@@ -102,6 +99,7 @@ The product is the factory loop, and the first loop he can watch is a local clon
 
 ## Non-goals
 
+- A GitHub Actions build of the Mac app.
 - Notarization.
 - Fetching Notion, Gmail, Drive, Granola, Jira, or Sentry.
 - Publishing brand assets from the cloned site.
@@ -113,11 +111,11 @@ Verified here, on Linux:
 - `packages/desktop/src/clone/run.test.ts`: a captcha pauses the line, Continue after sign-in reaches the design checkpoint, and approving the change builds a local project that passes `/health` plus the heading and design-change checks.
 - Dictation keeps a spoken terminal task as the goal when the composer is on the factory line.
 - i18n keys match across locales.
-- `bash mac-setup.sh --check` prints the fallback plan.
+- `bash mac-setup.sh --check` prints the local DMG plan. There is no Mac app GitHub Actions workflow.
 - The web app at `/new` was walked on this machine: the URL field, the sign-in pause, the one design change with the four prompts, and the original-versus-clone pair. The desktop app is what opens a real site and writes the project.
 
 Needs his Mac:
 
 - The first open of the unsigned app, the microphone prompt, and Gatekeeper.
 - A real site in the desktop browser window, including a human pause.
-- A green Mac app workflow run, after Actions is enabled for the repository.
+- Run `./mac-setup.sh --dmg` and open the DMG.

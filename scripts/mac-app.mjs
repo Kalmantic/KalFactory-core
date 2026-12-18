@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Builds the unsigned Apple Silicon desktop app. Signing and notarization stay
-// on the release workflow; this pack is the one a stock Mac can finish.
+// Builds the unsigned Apple Silicon desktop app on the Mac that runs it.
+// Signing and notarization stay on the release-candidate script. GitHub Actions
+// does not build this pack, and it does not fetch KalFactory-plugins or
+// KalFactory-inspector. Those siblings are not bundled by electron-builder.mac-easy.yml.
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
@@ -16,7 +18,7 @@ const steps = [
   "npm ci",
   "Build the daemon, the desktop UI, and the Electron main process",
   "Pack an unsigned arm64 .dmg and .zip with electron-builder",
-  "Open KalFactory.app",
+  "Print the DMG path",
 ];
 
 function say(message) {
@@ -90,7 +92,7 @@ if (checkOnly) {
 
 if (process.platform !== "darwin" || process.arch !== "arm64") {
   fail(
-    `this pack is built on Apple Silicon. This machine is ${process.platform} ${process.arch}. Download the KalFactory-mac-arm64 artifact from the Mac app GitHub Actions run, or run mac-setup.sh on an Apple Silicon Mac.`,
+    `this pack is built on Apple Silicon. This machine is ${process.platform} ${process.arch}. Run ./mac-setup.sh --dmg on an Apple Silicon Mac.`,
   );
 }
 
@@ -134,11 +136,11 @@ copyFileSync(packed.dmg, dmg);
 copyFileSync(packed.zip, zip);
 const appPath = findApp(releaseDir);
 
-process.stdout.write(`\nDMG: ${dmg}\nZIP: ${zip}\n`);
 process.stdout.write(
-  "The app is not notarized. The first time macOS blocks it, right-click KalFactory, choose Open, then Open.\n",
+  "\nThe app is not notarized. The first time macOS blocks it, right-click KalFactory, choose Open, then Open.\n",
 );
 process.stdout.write("Or run: xattr -dr com.apple.quarantine /Applications/KalFactory.app\n");
+process.stdout.write(`\nDMG: ${dmg}\nZIP: ${zip}\n`);
 
 if (shouldOpen) {
   if (!appPath) fail("the .app was not found in the release folder.");

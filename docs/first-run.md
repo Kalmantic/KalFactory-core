@@ -1,6 +1,7 @@
 # First run
 
-The Mac app download and the one-command build are the first section of the
+The Mac app is built on an Apple Silicon Mac with `./mac-setup.sh --dmg`.
+That command is the first section of the
 [README](../README.md#run-it-on-your-mac). This page is the source checkout
 after that.
 

@@ -1,6 +1,7 @@
 # Unsigned Apple Silicon pack. The signed release stays on electron-builder.yml.
 # This file skips notarization and the signed OpenWiki/REA gates so a stock
-# Mac, or a GitHub macos-14 runner, can produce a dmg without a certificate.
+# Mac can produce a dmg without a certificate. It does not bundle the sibling
+# Factory or Inspector checkouts.
 npmRebuild: false
 appId: app.openfactory.desktop
 productName: KalFactory

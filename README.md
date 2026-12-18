@@ -2,36 +2,21 @@
 
 ## Run it on your Mac
 
-GitHub builds the Apple Silicon app. You download it. The app is unsigned, so the first open needs one Gatekeeper click. Full Xcode is not required.
+On an Apple Silicon Mac, from this checkout, one command builds the unsigned arm64 app and prints the DMG path. It installs Homebrew and Node 22 only when they are missing. Full Xcode is not required. GitHub Actions is not used.
 
-### Download
+```sh
+./mac-setup.sh --dmg
+```
 
-1. Open the [Mac app workflow](https://github.com/Kalmantic/KalFactory-core/actions/workflows/macos-app.yml). On a pull request, open that check and download the **KalFactory-mac-arm64** artifact. It contains `KalFactory-mac-arm64.dmg` and `KalFactory-mac-arm64.zip` (the `.app`).
-2. When a `v*`, `desktop-v*`, or `desktop-macos-v*` tag is pushed, the same two files are attached to that GitHub Release.
-3. Open the disk image and drag **KalFactory** to **Applications**. From the zip, move `KalFactory.app` to Applications.
-4. If macOS says the app cannot be opened, right-click **KalFactory**, choose **Open**, then **Open**. Or, in Terminal:
+The same command is `npm run mac:dmg`.
+
+The DMG is `packages/desktop/release/github/KalFactory-mac-arm64.dmg`. Open it and drag **KalFactory** to **Applications**. The app is unsigned. If macOS says it cannot be opened, right-click **KalFactory**, choose **Open**, then **Open**. Or, in Terminal:
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/KalFactory.app
 ```
 
-The runner is `macos-14` (Apple Silicon). The pack does not use an Apple certificate. The signed, notarized release stays a separate workflow.
-
-### Build it yourself
-
-Fallback, if you want to pack it on the Mac instead of downloading the artifact. One command installs Homebrew and Node 22 only when they are missing, clones this repo if you are not already in it, builds the same unsigned app, and opens it:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/Kalmantic/KalFactory-core/main/mac-setup.sh | bash
-```
-
-From a checkout you already have:
-
-```sh
-./mac-setup.sh
-```
-
-Command Line Tools are installed only when `git` is missing. The script does not install the full Xcode app.
+This command does not clone [KalFactory-plugins](https://github.com/Kalmantic/KalFactory-plugins) or [KalFactory-inspector](https://github.com/Kalmantic/KalFactory-inspector). They are not submodules and they are not workspace packages. The unsigned pack bundles the Linear plugin that already lives in this repo. A packaged app looks for Factory and Inspector inside its resources and keeps going when those folders are absent, so the clone line, agent chat, voice, and terminal tasks start without them. Source Factory mode (`npm run dev:desktop`) and the signed release candidate still use the sibling checkouts.
 
 **KalFactory — by Open Factory AI**
 
