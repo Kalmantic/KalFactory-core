@@ -15,7 +15,7 @@ say() {
 }
 
 fail() {
-  printf '\nKalFactory stopped: %s\n' "$1" >&2
+  printf '\nKalFactory R Edition stopped: %s\n' "$1" >&2
   exit 1
 }
 
@@ -32,7 +32,7 @@ Run it with:
   npm run mac:dmg
 
 Full Xcode is not used. GitHub Actions is not used.
-The DMG is packages/desktop/release/github/KalFactory-mac-arm64.dmg
+The DMG is packages/desktop/release/github/KalFactory-R-Edition-mac-arm64.dmg
 EOF
   exit 0
 fi
@@ -44,7 +44,7 @@ elif [[ -n "${1:-}" && "${1:-}" != "--dmg" ]]; then
 fi
 
 if [[ "$(uname -s)" != "Darwin" || "$(uname -m)" != "arm64" ]]; then
-  fail "KalFactory for Mac is an Apple Silicon app. This machine is $(uname -s) $(uname -m). Run ./mac-setup.sh --dmg on an Apple Silicon Mac."
+  fail "KalFactory R Edition for Mac is an Apple Silicon app. This machine is $(uname -s) $(uname -m). Run ./mac-setup.sh --dmg on an Apple Silicon Mac."
 fi
 
 if ! command -v git >/dev/null 2>&1; then
@@ -62,7 +62,7 @@ fi
 
 if [[ ! -f package.json ]] || ! grep -q "\"name\": \"${ROOT_NAME}\"" package.json; then
   if [[ ! -d "${CLONE_DIR}/.git" ]]; then
-    say "Cloning KalFactory into ${CLONE_DIR}"
+    say "Cloning KalFactory R Edition into ${CLONE_DIR}"
     git clone "${CLONE_URL}" "${CLONE_DIR}"
   else
     say "Using the checkout at ${CLONE_DIR}"
@@ -98,7 +98,7 @@ say "Node $(node -v) is ready"
 say "Installing npm dependencies. This takes a few minutes."
 npm ci
 
-say "Building the unsigned arm64 DMG"
+say "Building the unsigned KalFactory R Edition arm64 DMG"
 if [[ "$mode" == "open" ]]; then
   node scripts/mac-app.mjs --open
 else

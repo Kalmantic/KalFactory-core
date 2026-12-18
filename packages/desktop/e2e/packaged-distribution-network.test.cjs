@@ -11,7 +11,11 @@ const {
   resolveAppAsarPath,
 } = require("./packaged-distribution-network.cjs");
 
-function packagedExpoFixture({ name = "KalFactory", version = "1.2.36", id = "self-hosted" } = {}) {
+function packagedExpoFixture({
+  name = "KalFactory R Edition",
+  version = "1.2.36",
+  id = "self-hosted",
+} = {}) {
   const distribution = {
     id,
     productName: name,
@@ -20,7 +24,7 @@ function packagedExpoFixture({ name = "KalFactory", version = "1.2.36", id = "se
   };
   const manifest = { name, version, extra: { distribution } };
   return {
-    distribution: { id, productName: "KalFactory" },
+    distribution: { id, productName: "KalFactory R Edition" },
     extractFileImpl: () => Buffer.from(JSON.stringify({ version: "1.2.36" })),
     readFileSyncImpl: (fileName) =>
       fileName.endsWith("index.html")
@@ -39,11 +43,11 @@ test("requires the packaged Expo manifest to match desktop version and distribut
     }),
     {
       bundle: "/_expo/static/js/web/index-fixture.js",
-      name: "KalFactory",
+      name: "KalFactory R Edition",
       version: "1.2.36",
       distribution: {
         id: "self-hosted",
-        productName: "KalFactory",
+        productName: "KalFactory R Edition",
         officialAccount: false,
         officialUpdater: false,
       },
@@ -121,21 +125,21 @@ test("reads official and self-hosted markers without changing the technical app 
       platform: "darwin",
       extractFileImpl: fixture("official"),
     }),
-    { id: "official", productName: "KalFactory" },
+    { id: "official", productName: "KalFactory R Edition" },
   );
   assert.deepEqual(
     readPackagedDistribution("/tmp/openKals.app", {
       platform: "darwin",
       extractFileImpl: fixture("self-hosted"),
     }),
-    { id: "self-hosted", productName: "KalFactory" },
+    { id: "self-hosted", productName: "KalFactory R Edition" },
   );
   assert.deepEqual(
     readPackagedDistribution("/tmp/legacy.app", {
       platform: "darwin",
       extractFileImpl: fixture(undefined),
     }),
-    { id: "self-hosted", productName: "KalFactory" },
+    { id: "self-hosted", productName: "KalFactory R Edition" },
   );
   assert.equal(
     resolveAppAsarPath("/tmp/openKals.app", "darwin"),

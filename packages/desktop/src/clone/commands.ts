@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { DesktopCommandHandler } from "../settings/desktop-settings-commands.js";
 import { fileConfiguredLinearBug } from "../intake/bugs.js";
 import { intakeDepsFor } from "../intake/commands.js";
+import { launchChromeSite } from "./chrome-browser.js";
 import { launchElectronSite } from "./electron-browser.js";
 import {
   continueCloneRun,
@@ -34,6 +35,7 @@ function runtimeFor(home: string): CloneRuntime {
     root,
     headless: process.platform !== "darwin",
     launch: launchElectronSite,
+    launchChrome: (sessionId) => launchChromeSite(sessionId, root),
     serve: serveCloneProject,
     fileBug: (title, description) =>
       fileConfiguredLinearBug(home, title, description, intakeDepsFor(home)),

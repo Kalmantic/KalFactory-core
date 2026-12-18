@@ -7,14 +7,14 @@ import type {
 export type PackagedRuntimeLocation = Readonly<PluginPackagedRuntimeLocation>;
 
 export const PACKAGED_REA_POLICY = Object.freeze({
-  productName: "KalFactory",
+  productName: "KalFactory R Edition",
   bundleIdentifier: "app.openfactory.desktop",
   teamId: "W9YFTLP24W",
   requirement:
     'anchor apple generic and certificate leaf[subject.OU] = "W9YFTLP24W" and identifier "app.openfactory.desktop"',
 });
 const HELPER_SUFFIX =
-  "/KalFactory.app/Contents/Frameworks/KalFactory Helper.app/Contents/MacOS/KalFactory Helper";
+  "/KalFactory R Edition.app/Contents/Frameworks/KalFactory R Edition Helper.app/Contents/MacOS/KalFactory R Edition Helper";
 function canonicalAbsolute(value: unknown): value is string {
   return (
     typeof value === "string" &&
@@ -37,7 +37,7 @@ export function derivePackagedRuntime(
   const prefix = execPath.slice(0, -HELPER_SUFFIX.length);
   if (prefix.endsWith("/")) return null;
   return Object.freeze({
-    resourcesPath: `${prefix}/KalFactory.app/Contents/Resources`,
+    resourcesPath: `${prefix}/KalFactory R Edition.app/Contents/Resources`,
     nodeExecPath: execPath,
   });
 }

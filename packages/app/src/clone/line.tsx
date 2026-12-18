@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 
+import { APP_BRAND_NAME } from "@/constants/distribution";
 import { Button } from "@/components/ui/button";
 import { EditingTextInput } from "@/components/ui/text-input";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
@@ -89,7 +90,7 @@ export function CloneLine({
 
   return (
     <View style={styles.wrap} testID="clone-line">
-      <Text style={styles.kicker}>{t("line.kicker")}</Text>
+      <Text style={styles.kicker}>{APP_BRAND_NAME}</Text>
       <Text style={styles.title}>{t("line.title")}</Text>
       <Text style={styles.note}>{t("line.localNote")}</Text>
       {run ? null : (

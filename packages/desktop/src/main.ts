@@ -162,6 +162,9 @@ if (forcedUserDataDir) {
   app.setPath("userData", resolveDefaultDesktopUserDataPath(app.getPath("appData")));
 }
 app.setName(APP_NAME);
+// The About panel and the macOS app menu read this name. userData was pinned
+// above to the open-Factory directory, so the visible rename does not move it.
+app.setAboutPanelOptions({ applicationName: APP_NAME });
 
 interface AttachedBrowserInput {
   browserId: string;

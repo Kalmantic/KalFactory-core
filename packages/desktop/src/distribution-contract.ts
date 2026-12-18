@@ -2,8 +2,8 @@ export type DesktopDistributionId = "official" | "self-hosted";
 
 export interface DesktopDistribution {
   id: DesktopDistributionId;
-  productName: "KalFactory";
-  windowTitle: "KalFactory";
+  productName: "KalFactory R Edition";
+  windowTitle: "KalFactory R Edition";
   officialAccount: boolean;
   officialUpdater: boolean;
   officialOAuthProtocol: boolean;
@@ -17,16 +17,16 @@ export interface DesktopDisplayNames {
 const DISTRIBUTIONS: Record<DesktopDistributionId, DesktopDistribution> = {
   official: {
     id: "official",
-    productName: "KalFactory",
-    windowTitle: "KalFactory",
+    productName: "KalFactory R Edition",
+    windowTitle: "KalFactory R Edition",
     officialAccount: false,
     officialUpdater: false,
     officialOAuthProtocol: false,
   },
   "self-hosted": {
     id: "self-hosted",
-    productName: "KalFactory",
-    windowTitle: "KalFactory",
+    productName: "KalFactory R Edition",
+    windowTitle: "KalFactory R Edition",
     officialAccount: false,
     officialUpdater: false,
     officialOAuthProtocol: false,

@@ -2,12 +2,12 @@ export type AppDistributionId = "official" | "self-hosted";
 
 export interface AppDistribution {
   id: AppDistributionId;
-  productName: "KalFactory";
+  productName: "KalFactory R Edition";
   /**
    * The product name shown by the brand lockup. Display only:
    * the product name above stays the baked, packaged identity.
    */
-  brandName: "KalFactory";
+  brandName: "KalFactory R Edition";
   officialAccount: boolean;
   officialUpdater: boolean;
 }
@@ -15,15 +15,15 @@ export interface AppDistribution {
 const DISTRIBUTIONS: Record<AppDistributionId, AppDistribution> = {
   official: {
     id: "official",
-    productName: "KalFactory",
-    brandName: "KalFactory",
+    productName: "KalFactory R Edition",
+    brandName: "KalFactory R Edition",
     officialAccount: false,
     officialUpdater: false,
   },
   "self-hosted": {
     id: "self-hosted",
-    productName: "KalFactory",
-    brandName: "KalFactory",
+    productName: "KalFactory R Edition",
+    brandName: "KalFactory R Edition",
     officialAccount: false,
     officialUpdater: false,
   },

@@ -19,6 +19,7 @@ function page(overrides: Partial<ObservedPage>): ObservedPage {
     loggedIn: false,
     hasPassword: true,
     humanReason: null,
+    status: null,
     screenshot: null,
     ...overrides,
   };
@@ -41,6 +42,7 @@ function runtime(home: string, browser: SiteBrowser): CloneRuntime {
     root: home,
     headless: true,
     launch: () => Promise.resolve(browser),
+    launchChrome: () => Promise.resolve(null),
     serve: serveCloneProject,
     fileBug: () => Promise.resolve(null),
   };

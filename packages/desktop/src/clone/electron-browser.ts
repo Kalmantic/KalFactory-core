@@ -1,6 +1,16 @@
-import { BrowserWindow } from "electron";
+import { writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { BrowserWindow, session, screen } from "electron";
 
+import { getDesktopDistribution } from "../distribution.js";
 import { humanReasonFrom, looksLoggedIn } from "./human.js";
+import {
+  CHROME_SEC_CH_UA,
+  CHROME_SEC_CH_UA_PLATFORM,
+  CHROME_USER_AGENT,
+  CLONE_PRELOAD_SOURCE,
+} from "./identity.js";
 import type { ObservedPage, SignupIdentity, SiteBrowser } from "./model.js";
 
 interface DomSnapshot {
@@ -12,24 +22,33 @@ interface DomSnapshot {
   links: string[];
 }
 
+const PARTITION = "persist:kalfactory-clone";
+const prepared = new Set<string>();
+const mainStatus = new Map<string, number | null>();
+
+function preloadPath(): string {
+  const file = path.join(tmpdir(), "kalfactory-clone-preload.cjs");
+  writeFileSync(file, CLONE_PRELOAD_SOURCE);
+  return file;
+}
+
+function strings(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string");
+}
+
 function readDom(value: unknown): DomSnapshot | null {
   if (!value || typeof value !== "object") return null;
   if (!("title" in value) || typeof value.title !== "string") return null;
   if (!("text" in value) || typeof value.text !== "string") return null;
   if (!("hasPassword" in value) || typeof value.hasPassword !== "boolean") return null;
-  if (!("headings" in value) || !Array.isArray(value.headings)) return null;
-  if (!("buttons" in value) || !Array.isArray(value.buttons)) return null;
-  if (!("links" in value) || !Array.isArray(value.links)) return null;
-  const headings = value.headings.filter((item): item is string => typeof item === "string");
-  const buttons = value.buttons.filter((item): item is string => typeof item === "string");
-  const links = value.links.filter((item): item is string => typeof item === "string");
   return {
     title: value.title,
     text: value.text,
     hasPassword: value.hasPassword,
-    headings,
-    buttons,
-    links,
+    headings: strings("headings" in value ? value.headings : []),
+    buttons: strings("buttons" in value ? value.buttons : []),
+    links: strings("links" in value ? value.links : []),
   };
 }
 
@@ -48,7 +67,27 @@ const READ_DOM = `(() => {
   };
 })()`;
 
-async function observe(win: BrowserWindow, url: string): Promise<ObservedPage> {
+function prepareSession(partition: string): void {
+  if (prepared.has(partition)) return;
+  prepared.add(partition);
+  const ses = session.fromPartition(partition);
+  ses.setUserAgent(CHROME_USER_AGENT);
+  ses.webRequest.onBeforeSendHeaders({ urls: ["<all_urls>"] }, (details, callback) => {
+    const headers: Record<string, string> = {
+      ...details.requestHeaders,
+      "User-Agent": CHROME_USER_AGENT,
+    };
+    headers["Sec-CH-UA"] = CHROME_SEC_CH_UA;
+    headers["Sec-CH-UA-Mobile"] = "?0";
+    headers["Sec-CH-UA-Platform"] = CHROME_SEC_CH_UA_PLATFORM;
+    callback({ requestHeaders: headers });
+  });
+  ses.webRequest.onCompleted({ urls: ["<all_urls>"] }, (details) => {
+    if (details.resourceType === "mainFrame") mainStatus.set(partition, details.statusCode);
+  });
+}
+
+async function observe(win: BrowserWindow, url: string, partition: string): Promise<ObservedPage> {
   const raw: unknown = await win.webContents.executeJavaScript(READ_DOM);
   const dom = readDom(raw) ?? {
     title: "",
@@ -59,40 +98,67 @@ async function observe(win: BrowserWindow, url: string): Promise<ObservedPage> {
     links: [],
   };
   const image = await win.webContents.capturePage();
-  const loggedIn = looksLoggedIn(dom.text, dom.hasPassword);
   return {
     url,
     title: dom.title,
     headings: dom.headings,
     buttons: dom.buttons,
     text: dom.text,
-    loggedIn,
+    loggedIn: looksLoggedIn(dom.text, dom.hasPassword),
     hasPassword: dom.hasPassword,
     humanReason: humanReasonFrom(dom.text),
+    status: mainStatus.get(partition) ?? null,
     screenshot: image.toPNG(),
   };
 }
 
+function placeWindow(): { x: number; y: number; width: number; height: number } {
+  const area = screen.getPrimaryDisplay().workArea;
+  const width = Math.min(1100, Math.max(800, area.width - 80));
+  const height = Math.min(820, Math.max(640, area.height - 80));
+  return {
+    width,
+    height,
+    x: area.x + Math.max(24, area.width - width - 24),
+    y: area.y + 36,
+  };
+}
+
 /**
- * The window stays up while a person finishes a captcha or a code.
- * The partition keeps that login when the line continues.
+ * One persistent profile for every clone, so a check the person finishes
+ * is still there on the next continue. The window title stays the product name.
  */
 export async function launchElectronSite(
-  sessionId: string,
+  _sessionId: string,
   headless: boolean,
 ): Promise<SiteBrowser> {
+  prepareSession(PARTITION);
+  const title = `${getDesktopDistribution().productName} browser`;
   const win = new BrowserWindow({
+    title,
     show: !headless,
-    width: 1100,
-    height: 800,
-    webPreferences: { partition: `persist:clone-${sessionId}` },
+    ...placeWindow(),
+    autoHideMenuBar: true,
+    webPreferences: {
+      partition: PARTITION,
+      preload: preloadPath(),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      backgroundThrottling: false,
+    },
   });
-  let last: ObservedPage | null = null;
+  win.on("page-title-updated", (event) => {
+    event.preventDefault();
+  });
+  win.setTitle(title);
 
   async function visit(url: string): Promise<ObservedPage> {
+    mainStatus.set(PARTITION, null);
     await win.loadURL(url);
-    last = await observe(win, url);
-    return last;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    win.setTitle(title);
+    return observe(win, win.webContents.getURL() || url, PARTITION);
   }
 
   return {
@@ -107,7 +173,7 @@ export async function launchElectronSite(
         if (!link.startsWith(origin) || link === from.url) continue;
         extra.push(await visit(link));
       }
-      if (last) await visit(from.url);
+      await visit(from.url);
       return extra;
     },
     async trySignup(identity: SignupIdentity) {
@@ -122,7 +188,7 @@ export async function launchElectronSite(
       })()`;
       await win.webContents.executeJavaScript(script);
       await new Promise((resolve) => setTimeout(resolve, 400));
-      return observe(win, win.webContents.getURL());
+      return observe(win, win.webContents.getURL(), PARTITION);
     },
     async screenshot(url) {
       const page = await visit(url);

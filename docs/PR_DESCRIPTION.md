@@ -8,10 +8,10 @@ On an Apple Silicon Mac, from this checkout:
 
 The same command is `npm run mac:dmg`. It installs Homebrew and Node 22 only when they are missing, builds the unsigned arm64 app, and prints the DMG path. Full Xcode is not required. GitHub Actions is not used.
 
-The file is `packages/desktop/release/github/KalFactory-mac-arm64.dmg`.
+The file is `packages/desktop/release/github/KalFactory-R-Edition-mac-arm64.dmg`. The app is **KalFactory R Edition**.
 
-1. Open the disk image and drag **KalFactory** to **Applications**.
-2. The app is unsigned. If macOS says it cannot be opened, right-click **KalFactory**, choose **Open**, then **Open**. Or run `xattr -dr com.apple.quarantine /Applications/KalFactory.app`.
+1. Open the disk image and drag **KalFactory R Edition** to **Applications**.
+2. The app is unsigned. If macOS says it cannot be opened, right-click **KalFactory R Edition**, choose **Open**, then **Open**. Or run `xattr -dr com.apple.quarantine "/Applications/KalFactory R Edition.app"`.
 
 Compare view, to open the pull request: https://github.com/Kalmantic/KalFactory-core/compare/main...cursor/daily-agy-setup-3698?expand=1
 

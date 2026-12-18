@@ -10,10 +10,10 @@ On an Apple Silicon Mac, from this checkout, one command builds the unsigned arm
 
 The same command is `npm run mac:dmg`.
 
-The DMG is `packages/desktop/release/github/KalFactory-mac-arm64.dmg`. Open it and drag **KalFactory** to **Applications**. The app is unsigned. If macOS says it cannot be opened, right-click **KalFactory**, choose **Open**, then **Open**. Or, in Terminal:
+The DMG is `packages/desktop/release/github/KalFactory-R-Edition-mac-arm64.dmg`. Open it and drag **KalFactory R Edition** to **Applications**. The app is unsigned. If macOS says it cannot be opened, right-click **KalFactory R Edition**, choose **Open**, then **Open**. Or, in Terminal:
 
 ```sh
-xattr -dr com.apple.quarantine /Applications/KalFactory.app
+xattr -dr com.apple.quarantine "/Applications/KalFactory R Edition.app"
 ```
 
 This command does not clone [KalFactory-plugins](https://github.com/Kalmantic/KalFactory-plugins) or [KalFactory-inspector](https://github.com/Kalmantic/KalFactory-inspector). They are not submodules and they are not workspace packages. The unsigned pack bundles the Linear plugin that already lives in this repo. A packaged app looks for Factory and Inspector inside its resources and keeps going when those folders are absent, so the clone line, agent chat, voice, and terminal tasks start without them. Source Factory mode (`npm run dev:desktop`) and the signed release candidate still use the sibling checkouts.

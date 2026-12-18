@@ -37,7 +37,7 @@ export interface CloneRun {
   url: string;
   stage: CloneStage;
   status: "running" | "paused" | "passed" | "failed";
-  checkpoint: "login" | "design" | "verify" | null;
+  checkpoint: "login" | "design" | "verify" | "blocked" | null;
   pause: string | null;
   pages: CapturedPage[];
   design: DesignChange | null;
@@ -60,6 +60,7 @@ export interface ObservedPage {
   loggedIn: boolean;
   hasPassword: boolean;
   humanReason: string | null;
+  status: number | null;
   screenshot: Buffer | null;
 }
 

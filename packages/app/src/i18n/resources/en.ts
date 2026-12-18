@@ -1776,7 +1776,7 @@ export const en = {
     },
   },
   onboarding: {
-    title: "Welcome to KalFactory",
+    title: "Welcome to KalFactory R Edition",
     subtitle: "Connect your computer to get started",
     actions: {
       settings: "Settings",

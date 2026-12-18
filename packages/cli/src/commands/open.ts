@@ -7,6 +7,8 @@ import { buildAgentDeepLink, type AgentDeepLinkTarget } from "@openkals/protocol
 function findDesktopApp(): string | null {
   if (process.platform === "darwin") {
     const candidates = [
+      "/Applications/KalFactory R Edition.app",
+      path.join(homedir(), "Applications", "KalFactory R Edition.app"),
       "/Applications/KalFactory.app",
       path.join(homedir(), "Applications", "KalFactory.app"),
       "/Applications/open-Factory.app",
@@ -26,6 +28,9 @@ function findDesktopApp(): string | null {
 
   if (process.platform === "linux") {
     const candidates = [
+      "/usr/bin/KalFactory R Edition",
+      "/opt/KalFactory R Edition/KalFactory R Edition",
+      path.join(homedir(), "Applications", "KalFactory-R-Edition.AppImage"),
       "/usr/bin/KalFactory",
       "/opt/KalFactory/KalFactory",
       path.join(homedir(), "Applications", "KalFactory.AppImage"),

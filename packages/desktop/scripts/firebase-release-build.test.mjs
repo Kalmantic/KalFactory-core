@@ -89,7 +89,7 @@ describe("macOS Firebase release preparation", () => {
       "packaged-smoke-native-architecture",
       "prepare-verified-artifacts",
     ]);
-    expect(steps.at(-2).args.at(-1)).toBe("/tmp/new-release/mac-arm64/KalFactory.app");
+    expect(steps.at(-2).args.at(-1)).toBe("/tmp/new-release/mac-arm64/KalFactory R Edition.app");
     expect(() => createReleaseBuildSteps({ ...input, arch: "x64" })).toThrow("arm64 macOS host");
     expect(() => createReleaseBuildSteps({ ...input, platform: "linux" })).toThrow("macOS host");
   });

@@ -130,8 +130,8 @@ const releaseDir = path.join(desktop, "release");
 const packed = collectPack(releaseDir);
 const uploadDir = path.join(releaseDir, "github");
 mkdirSync(uploadDir, { recursive: true });
-const dmg = path.join(uploadDir, "KalFactory-mac-arm64.dmg");
-const zip = path.join(uploadDir, "KalFactory-mac-arm64.zip");
+const dmg = path.join(uploadDir, "KalFactory-R-Edition-mac-arm64.dmg");
+const zip = path.join(uploadDir, "KalFactory-R-Edition-mac-arm64.zip");
 copyFileSync(packed.dmg, dmg);
 copyFileSync(packed.zip, zip);
 const appPath = findApp(releaseDir);
@@ -139,7 +139,9 @@ const appPath = findApp(releaseDir);
 process.stdout.write(
   "\nThe app is not notarized. The first time macOS blocks it, right-click KalFactory, choose Open, then Open.\n",
 );
-process.stdout.write("Or run: xattr -dr com.apple.quarantine /Applications/KalFactory.app\n");
+process.stdout.write(
+  'Or run: xattr -dr com.apple.quarantine "/Applications/KalFactory R Edition.app"\n',
+);
 process.stdout.write(`\nDMG: ${dmg}\nZIP: ${zip}\n`);
 
 if (shouldOpen) {

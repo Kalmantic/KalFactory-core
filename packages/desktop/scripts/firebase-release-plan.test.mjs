@@ -34,11 +34,11 @@ function artifact(arch, kind, overrides = {}) {
       bundleExecutable: "KalFactory",
       expectedArch: arch,
       distribution: "official",
-      productName: "KalFactory",
+      productName: "KalFactory R Edition",
       rendererDistribution: {
         schemaVersion: 1,
         id: "official",
-        productName: "KalFactory",
+        productName: "KalFactory R Edition",
         officialAccount: true,
         officialUpdater: true,
       },

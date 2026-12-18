@@ -4,10 +4,10 @@
 # Factory or Inspector checkouts.
 npmRebuild: false
 appId: app.openfactory.desktop
-productName: KalFactory
+productName: KalFactory R Edition
 executableName: KalFactory
 protocols:
-  - name: KalFactory agent link
+  - name: KalFactory R Edition agent link
     schemes:
       - openkals
 directories:
@@ -46,10 +46,12 @@ mac:
   gatekeeperAssess: false
   category: public.app-category.developer-tools
   icon: assets/icon.icns
-  artifactName: KalFactory-mac-arm64.${ext}
+  artifactName: KalFactory-R-Edition-mac-arm64.${ext}
   extendInfo:
-    NSMicrophoneUsageDescription: KalFactory uses the microphone when you say what you want done.
-    NSScreenCaptureUsageDescription: KalFactory uses screen recording so a browser check can see the page it is driving.
+    NSMicrophoneUsageDescription: KalFactory R Edition uses the microphone when you say what you want done.
+    NSScreenCaptureUsageDescription: KalFactory R Edition uses screen recording so a browser check can see the page it is driving.
+    CFBundleDisplayName: KalFactory R Edition
+    CFBundleName: KalFactory R Edition
   target:
     - target: dmg
       arch:
@@ -58,6 +60,6 @@ mac:
       arch:
         - arm64
 dmg:
-  title: KalFactory
+  title: KalFactory R Edition
   icon: assets/icon.icns
   sign: false

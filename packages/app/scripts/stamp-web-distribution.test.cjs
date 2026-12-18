@@ -25,8 +25,8 @@ function withExportedWebApp(run) {
 }
 
 for (const [selector, productName] of [
-  ["self-hosted", "KalFactory"],
-  ["official", "KalFactory"],
+  ["self-hosted", "KalFactory R Edition"],
+  ["official", "KalFactory R Edition"],
 ]) {
   test(`stamps the ${selector} rendered web identity`, () => {
     withExportedWebApp((distDir) => {

@@ -2,12 +2,14 @@ import { randomBytes } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+import { classifyBlock } from "./block.js";
 import { chooseDesignChange } from "./design.js";
 import { humanReasonFrom, looksLoggedIn } from "./human.js";
 import type { CapturedPage, CloneRun, ObservedPage, SiteBrowser } from "./model.js";
 import {
   buildProject,
   createIdentity,
+  readIdentity,
   repairProject,
   setupProject,
   writeIdentity,
@@ -24,6 +26,7 @@ export interface CloneRuntime {
   root: string;
   headless: boolean;
   launch: (sessionId: string, headless: boolean) => Promise<SiteBrowser>;
+  launchChrome: (sessionId: string) => Promise<SiteBrowser | null>;
   serve: (projectPath: string) => Promise<CloneServer>;
   fileBug: (title: string, description: string) => Promise<string | null>;
 }
@@ -134,38 +137,88 @@ function requireRun(runtime: CloneRuntime): CloneRun {
   return run;
 }
 
+function blockMessage(page: ObservedPage): string | null {
+  return (
+    classifyBlock({
+      title: page.title,
+      text: page.text,
+      url: page.url,
+      status: page.status,
+      headings: page.headings,
+    })?.message ?? null
+  );
+}
+
+const SIGN_IN = "Finish sign-in in the KalFactory R Edition browser, then continue.";
+
+/** A block is not saved. A captcha after a real page stays a sign-in pause. */
+async function ingest(
+  runtime: CloneRuntime,
+  run: CloneRun,
+  browser: SiteBrowser,
+  opened: ObservedPage,
+): Promise<CloneRun> {
+  const blocked = blockMessage(opened);
+  const haveSite = run.pages.length > 0;
+  if (blocked && (!haveSite || !blocked.startsWith("This is a captcha"))) {
+    run.stage = "setup";
+    return pause(runtime, run, "blocked", blocked);
+  }
+  if (!haveSite) await collect(runtime, run, browser, opened, false);
+  if (opened.loggedIn || looksLoggedIn(opened.text, opened.hasPassword)) {
+    await collect(runtime, run, browser, opened, true);
+    return propose(runtime, run);
+  }
+  if (opened.humanReason || blocked) {
+    return pause(runtime, run, "login", opened.humanReason ?? blocked ?? SIGN_IN);
+  }
+  const identity = readIdentity(run.projectPath) ?? createIdentity();
+  writeIdentity(run.projectPath, identity);
+  const signed = await browser.trySignup(identity);
+  const signedBlock = blockMessage(signed);
+  if (signedBlock && !signedBlock.startsWith("This is a captcha")) {
+    return pause(runtime, run, "blocked", signedBlock);
+  }
+  const reason = signed.humanReason ?? humanReasonFrom(signed.text) ?? signedBlock;
+  if (reason || !looksLoggedIn(signed.text, signed.hasPassword)) {
+    return pause(runtime, run, "login", reason ?? SIGN_IN);
+  }
+  await collect(runtime, run, browser, signed, true);
+  return propose(runtime, run);
+}
+
 export async function startCloneRun(url: string, runtime: CloneRuntime): Promise<CloneRun> {
   const id = randomBytes(4).toString("hex");
   const projectPath = path.join(runtime.root, id, "project");
   const run = blank(id, url, projectPath);
   writeCloneRun(runtime.root, run);
   setupProject(projectPath, url);
-  const identity = createIdentity();
-  writeIdentity(projectPath, identity);
+  writeIdentity(projectPath, createIdentity());
   run.stage = "login";
   writeCloneRun(runtime.root, run);
   const browser = await browserFor(run, runtime);
-  const opened = await browser.open(url);
-  await collect(runtime, run, browser, opened, false);
-  if (opened.humanReason) return pause(runtime, run, "login", opened.humanReason);
-  const signed = await browser.trySignup(identity);
-  const reason = signed.humanReason ?? humanReasonFrom(signed.text);
-  if (reason || !looksLoggedIn(signed.text, signed.hasPassword)) {
-    return pause(runtime, run, "login", reason ?? "Finish sign-in in the browser, then continue.");
-  }
-  await collect(runtime, run, browser, signed, true);
-  return propose(runtime, run);
+  return ingest(runtime, run, browser, await browser.open(url));
 }
 
 async function resumeLogin(runtime: CloneRuntime, run: CloneRun): Promise<CloneRun> {
   const browser = await browserFor(run, runtime);
-  const opened = await browser.open(run.url);
-  const reason = opened.humanReason ?? humanReasonFrom(opened.text);
-  if (reason || !looksLoggedIn(opened.text, opened.hasPassword)) {
-    return pause(runtime, run, "login", reason ?? "Finish sign-in in the browser, then continue.");
+  return ingest(runtime, run, browser, await browser.open(run.url));
+}
+
+export async function openCloneInChrome(runtime: CloneRuntime): Promise<CloneRun> {
+  const run = requireRun(runtime);
+  await closeBrowser(run.id);
+  const chrome = await runtime.launchChrome(run.id);
+  if (!chrome) {
+    return pause(
+      runtime,
+      run,
+      "blocked",
+      "Google Chrome is not installed. Finish the check in the KalFactory R Edition browser, then continue.",
+    );
   }
-  await collect(runtime, run, browser, opened, true);
-  return propose(runtime, run);
+  browsers.set(run.id, chrome);
+  return ingest(runtime, run, chrome, await chrome.open(run.url));
 }
 
 async function buildAndVerify(runtime: CloneRuntime, run: CloneRun): Promise<CloneRun> {
@@ -218,7 +271,9 @@ async function buildAndVerify(runtime: CloneRuntime, run: CloneRun): Promise<Clo
 
 export async function continueCloneRun(runtime: CloneRuntime): Promise<CloneRun> {
   const run = requireRun(runtime);
-  if (run.checkpoint === "login") return resumeLogin(runtime, run);
+  if (run.checkpoint === "login" || run.checkpoint === "blocked") {
+    return resumeLogin(runtime, run);
+  }
   if (run.checkpoint === "design" || run.checkpoint === "verify")
     return buildAndVerify(runtime, run);
   return run;

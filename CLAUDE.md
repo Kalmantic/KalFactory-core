@@ -124,7 +124,7 @@ See [docs/development.md](docs/development.md) for full setup, build sync requir
 ## Builds
 
 - Do not use GitHub Actions to build the macOS app (it is expensive). Do not add or re-enable workflows that build the desktop app on GitHub-hosted runners.
-- Build the DMG locally on a Mac with `./mac-setup.sh --dmg` (same as `npm run mac:dmg`); output is `packages/desktop/release/github/KalFactory-mac-arm64.dmg`.
+- Build the DMG locally on a Mac with `./mac-setup.sh --dmg` (same as `npm run mac:dmg`); output is `packages/desktop/release/github/KalFactory-R-Edition-mac-arm64.dmg`. The app name is KalFactory R Edition. The bundle id and the `open-Factory` userData directory stay as they are.
 - KalFactory-plugins and KalFactory-inspector are not required for the unsigned local DMG.
 
 ## Release candidate
