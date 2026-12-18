@@ -64,12 +64,28 @@ repositories for the complete development setup below.
   machine that will run the daemon.
 - The development tools required by the project your agents will build.
 
-The supported provider integrations include **Claude Code, Codex, GitHub Copilot,
-OpenCode and Pi**, with additional ACP/custom-provider integrations. Configure
-your chosen provider through its own CLI before using it here. Software Factory
-account sign-in and coding-provider sign-in are separate.
+The default provider is **Antigravity** (`agy`). Claude is optional and is never
+required. Open models (Ollama, OpenRouter, vLLM, Together, Groq, and any other
+OpenAI-compatible endpoint) are a provider you turn on with a base URL. Codex,
+GitHub Copilot, OpenCode, and Pi stay available. Configure the provider you
+want before using it here. Software Factory account sign-in and coding-provider
+sign-in are separate.
 
 ### Get Core and Plugins
+
+From a fresh checkout, one command checks Node, writes a local config with
+Antigravity as the default, turns on local voice and browser tools, and prints
+what is still missing:
+
+```sh
+npm run setup
+```
+
+Pass `-- --install` to also run `npm ci` and the server/app builds. Pass
+`-- --base-url http://127.0.0.1:11434/v1` when you want an OpenAI-compatible
+model instead of, or in addition to, `agy`. Add `-- --check` to print the
+audit without writing config. The notes from a clean run are in
+[docs/first-run.md](docs/first-run.md).
 
 Keep the checkout directory names shown below: the existing development tooling
 uses sibling directories named `KalFactory-core` and `KalFactory-plugins`.
@@ -137,8 +153,8 @@ For mobile development, see [Android](docs/android.md) and
    or a shared conversation. Coworkers support pairing too.
 5. Inspect diffs, terminal output and the running product in the same workspace.
 
-For example, use Claude Code for one implementation task and Codex for an
-independent review, or run OpenCode/Pi with your configured models. Choose models
+For example, use Antigravity for the implementation and Codex or an open model
+for a second look. Claude remains available when you want it. Choose models
 from the host's live catalog and use lower-cost models for routine work.
 See [pairing agents and coworkers](docs/pair-split.md).
 

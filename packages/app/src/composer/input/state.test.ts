@@ -219,6 +219,22 @@ describe("dictation transcript behavior", () => {
       "submit:typed context spoken prompt",
     ]);
   });
+
+  it("turns a spoken terminal task into a confirmation instead of sending it", () => {
+    const actions: string[] = [];
+    applyDictationTranscript("run the tests", {
+      value: "",
+      defaultSendBehavior: "interrupt",
+      isAgentRunning: false,
+      onQueue: undefined,
+      replaceText: (text) => actions.push(`replace:${text}`),
+      onSubmit: (payload) => actions.push(`submit:${payload.text}`),
+      attachments: [],
+      cwd: "/repo",
+      autoSend: true,
+    });
+    expect(actions).toEqual(["replace:/go npm test"]);
+  });
 });
 
 describe("composer send behavior", () => {

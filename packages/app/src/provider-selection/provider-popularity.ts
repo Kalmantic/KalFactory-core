@@ -1,10 +1,14 @@
+/** Ready providers earlier in this list win a new chat before price or popularity. */
+export const PREFERRED_READY_PROVIDER_IDS = ["agy", "open-models"] as const;
+
 export const POPULAR_PROVIDER_IDS = [
-  "claude",
+  "agy",
+  "open-models",
   "codex",
   "copilot",
-  "agy",
   "opencode",
   "pi",
+  "claude",
 ] as const;
 
 export function compareProvidersByPopularity(left: string, right: string): number {

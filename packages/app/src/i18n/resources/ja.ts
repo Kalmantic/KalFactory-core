@@ -271,6 +271,10 @@ export const ja: TranslationResources = {
     clientCommands: {
       archiveAgent: "現在のエージェントをアーカイブ",
       freshDraft: "このエージェントをアーカイブして新しい下書きを開始",
+      terminalRun: "ターミナル作業を確認する",
+      terminalGo: "確認したコマンドを実行",
+      explainError: "直前のエラーを説明する",
+      rerunTask: "直前のターミナル作業を再実行",
     },
     github: {
       searching: "検索中...",

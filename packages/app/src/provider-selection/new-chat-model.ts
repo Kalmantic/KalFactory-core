@@ -1,6 +1,6 @@
 import type { AgentModelDefinition, ProviderSnapshotEntry } from "@openkals/protocol/agent-types";
 import { findModelByReference } from "./model-catalog";
-import { compareProvidersByPopularity } from "./provider-popularity";
+import { compareProvidersByPopularity, PREFERRED_READY_PROVIDER_IDS } from "./provider-popularity";
 
 export interface NewChatModelChoice {
   providerId: string;
@@ -46,6 +46,19 @@ function piCatalogPricing(model: AgentModelDefinition): Record<string, unknown> 
     fields.tiers === undefined
     ? fields
     : null;
+}
+
+function preferredReadyChoice(
+  candidates: readonly Candidate[],
+  providerId: string,
+): NewChatModelChoice | null {
+  const matches = candidates.filter((candidate) => candidate.providerId === providerId);
+  const preferred =
+    matches.find((candidate) => candidate.model?.isDefault) ??
+    matches.find((candidate) => candidate.modelId.length === 0) ??
+    matches[0];
+  if (!preferred) return null;
+  return { providerId: preferred.providerId, modelId: preferred.modelId };
 }
 
 function compareIds(left: string, right: string): number {
@@ -129,6 +142,10 @@ export function resolveNewChatModel(input: {
         authenticated,
       });
     }
+  }
+  for (const providerId of PREFERRED_READY_PROVIDER_IDS) {
+    const preferred = preferredReadyChoice(candidates, providerId);
+    if (preferred) return preferred;
   }
   candidates.sort((left, right) => {
     if (left.authenticated !== right.authenticated) return left.authenticated ? -1 : 1;

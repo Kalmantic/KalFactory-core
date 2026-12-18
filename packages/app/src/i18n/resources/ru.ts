@@ -270,6 +270,10 @@ export const ru: TranslationResources = {
     clientCommands: {
       archiveAgent: "Архивировать текущего агента",
       freshDraft: "Архивировать этого агента и создать новый черновик",
+      terminalRun: "Предпросмотр задачи терминала",
+      terminalGo: "Выполнить подтверждённую команду",
+      explainError: "Объяснить последнюю ошибку",
+      rerunTask: "Повторить последнюю задачу терминала",
     },
     github: {
       searching: "Идет поиск...",

@@ -66,6 +66,7 @@ const BUILTIN_PROVIDER_IDS = [
   "factory-goose",
   "omp",
   "agy",
+  "open-models",
 ] as const;
 const PROVIDER_ID_PATTERN = /^[a-z][a-z0-9-]*$/;
 

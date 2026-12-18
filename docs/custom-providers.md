@@ -35,6 +35,7 @@ catalog probe. `OPENKALS_PROVIDER_REFRESH_TIMEOUT_MS` sets it when the config fi
 
 ## Table of Contents
 
+- [Open models](#open-models)
 - [Extending a built-in provider](#extending-a-built-in-provider)
 - [Z.AI (Zhipu) coding plan](#zai-zhipu-coding-plan)
 - [Alibaba Cloud (Qwen) coding plan](#alibaba-cloud-qwen-coding-plan)
@@ -47,9 +48,37 @@ catalog probe. `OPENKALS_PROVIDER_REFRESH_TIMEOUT_MS` sets it when the config fi
 
 ---
 
+## Open models
+
+`open-models` is a built-in provider for OpenAI-compatible endpoints. It is off
+until setup or `config.json` sets a base URL. Claude is not involved.
+
+```json
+{
+  "agents": {
+    "providers": {
+      "open-models": {
+        "enabled": true,
+        "label": "Open models",
+        "env": {
+          "OPENAI_BASE_URL": "http://127.0.0.1:11434/v1",
+          "OPENAI_API_KEY": "ollama",
+          "OPENAI_MODEL": "llama3.1"
+        }
+      }
+    }
+  }
+}
+```
+
+`npm run setup -- --base-url http://127.0.0.1:11434/v1 --model llama3.1` writes
+that block. Ask mode previews terminal commands. Auto mode runs commands that
+do not look destructive and still asks before `rm`, `sudo`, `git push`, and
+similar.
+
 ## Extending a built-in provider
 
-Use `extends` to create a new provider entry that inherits from a built-in provider (claude, codex, copilot, opencode, pi, omp, agy). The new provider gets its own entry in the provider list, with its own label, environment, and model definitions.
+Use `extends` to create a new provider entry that inherits from a built-in provider (claude, codex, copilot, opencode, pi, omp, agy, open-models). The new provider gets its own entry in the provider list, with its own label, environment, and model definitions.
 
 ```json
 {
@@ -747,7 +776,7 @@ Use `disallowedTools` to disable unsupported tools:
 
 ### Valid `extends` values
 
-Built-in providers: `claude`, `codex`, `copilot`, `opencode`, `pi`, `omp`, `agy`
+Built-in providers: `claude`, `codex`, `copilot`, `opencode`, `pi`, `omp`, `agy`, `open-models`
 
 Special value: `acp` — creates a generic ACP provider (requires `command`)
 

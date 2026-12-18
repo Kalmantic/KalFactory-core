@@ -270,6 +270,10 @@ export const ko: TranslationResources = {
     clientCommands: {
       archiveAgent: "현재 에이전트 보관",
       freshDraft: "이 에이전트를 보관하고 새 초안을 시작합니다",
+      terminalRun: "터미널 작업을 미리 보기",
+      terminalGo: "확인한 명령 실행",
+      explainError: "마지막 오류 설명",
+      rerunTask: "마지막 터미널 작업 다시 실행",
     },
     github: {
       searching: "검색 중...",

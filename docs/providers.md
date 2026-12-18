@@ -93,7 +93,9 @@ Implement the `AgentClient` and `AgentSession` interfaces from `agent-sdk-types.
 
 Existing direct providers: `claude` (in `providers/claude/agent.ts`), `codex` (`codex-app-server-agent.ts`), `opencode` (`opencode-agent.ts`), `pi` (`providers/pi/agent.ts`), `omp` (`providers/omp/agent.ts`), and `agy` (`providers/agy/agent.ts`). The dev-only `mock` provider (`mock-load-test-agent.ts`) is also direct.
 
-Antigravity (`agy`) has no native ACP. The adapter spawns `agy --print --output-format stream-json` per turn, resumes with `--conversation`, and passes `--dangerously-skip-permissions` so print mode does not hang on a TTY prompt. Hub unattended stays fail-closed: the adapter does not claim MCP or exact MCP preapproval. Availability is the `agy` binary on `$PATH`; models come from `agy models`.
+Antigravity (`agy`) is the default provider when the `agy` binary is installed and signed in. It has no native ACP. The adapter spawns `agy --print --output-format stream-json` per turn, resumes with `--conversation`, and passes `--dangerously-skip-permissions` so print mode does not hang on a TTY prompt. Because that flag skips Antigravity's own prompts, confirm a shell task in KalFactory with `/run` and `/go` before it reaches the agent. Hub unattended stays fail-closed: the adapter does not claim MCP or exact MCP preapproval. Availability is the `agy` binary on `$PATH`; models come from `agy models`.
+
+`open-models` talks to any OpenAI-compatible `/v1` endpoint (Ollama, OpenRouter, vLLM, Together, Groq). It stays off until `OPENAI_BASE_URL` is set. See [first-run.md](first-run.md).
 
 Claude first-party model metadata lives in `packages/server/src/server/agent/providers/claude/model-manifest.ts`. When adding or updating a Claude model, update that manifest only; the model picker thinking options and Claude-specific feature gates are derived from the manifest. Do not add model-specific Claude capability lists in feature code.
 

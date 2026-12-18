@@ -279,6 +279,10 @@ export const es: TranslationResources = {
     clientCommands: {
       archiveAgent: "Archivar el agente actual",
       freshDraft: "Archive este agente y comience un nuevo borrador",
+      terminalRun: "Previsualizar una tarea de terminal",
+      terminalGo: "Ejecutar el comando confirmado",
+      explainError: "Explicar el último error",
+      rerunTask: "Repetir la última tarea de terminal",
     },
     github: {
       searching: "Búsqueda...",

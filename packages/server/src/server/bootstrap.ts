@@ -569,7 +569,7 @@ function createInitialMutableDaemonConfig(config: openKalsDaemonConfig): Mutable
     ...(config.providerCatalogRefreshTimeoutMs !== undefined
       ? { catalogRefreshTimeoutMs: config.providerCatalogRefreshTimeoutMs }
       : {}),
-    browserTools: { enabled: config.browserToolsEnabled ?? false },
+    browserTools: { enabled: config.browserToolsEnabled ?? true },
     providers,
     metadataGeneration: {
       providers: config.metadataGeneration?.providers ?? [],

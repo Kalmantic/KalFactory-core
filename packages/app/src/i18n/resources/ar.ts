@@ -270,6 +270,10 @@ export const ar: TranslationResources = {
     clientCommands: {
       archiveAgent: "أرشفة الوكيل الحالي",
       freshDraft: "أرشفة هذا الوكيل وابدأ مسودة جديدة",
+      terminalRun: "معاينة مهمة الطرفية",
+      terminalGo: "تشغيل الأمر المؤكد",
+      explainError: "اشرح الخطأ الأخير",
+      rerunTask: "إعادة آخر مهمة طرفية",
     },
     github: {
       searching: "جارٍ البحث...",

@@ -1163,7 +1163,7 @@ const SHORTCUT_BINDINGS: readonly ShortcutBinding[] = [
     help: {
       id: "dictation-toggle",
       section: "agent-input",
-      label: "Start/stop dictation",
+      label: "Push to talk",
     },
   },
   {
@@ -1175,7 +1175,7 @@ const SHORTCUT_BINDINGS: readonly ShortcutBinding[] = [
     help: {
       id: "dictation-toggle",
       section: "agent-input",
-      label: "Start/stop dictation",
+      label: "Push to talk",
     },
   },
   {

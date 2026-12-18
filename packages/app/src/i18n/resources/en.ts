@@ -268,6 +268,10 @@ export const en = {
     clientCommands: {
       archiveAgent: "Archive the current agent",
       freshDraft: "Archive this agent and start a fresh draft",
+      terminalRun: "Preview a terminal task",
+      terminalGo: "Run the confirmed command",
+      explainError: "Explain the last error",
+      rerunTask: "Re-run the last terminal task",
     },
     github: {
       searching: "Searching...",
@@ -2596,7 +2600,7 @@ export const en = {
         focusMessageInput: "Focus message input",
         cycleAgentMode: "Cycle agent mode",
         toggleVoiceMode: "Toggle voice mode",
-        startStopDictation: "Start/stop dictation",
+        startStopDictation: "Push to talk",
         interruptAgent: "Interrupt agent",
         sendMessage: "Send message",
         queueMessage: "Queue message",
@@ -2877,7 +2881,8 @@ export const en = {
         browser: {
           title: "Browser",
           homePage: "Home page",
-          homePageHint: "New browser tabs open this page. Leave it empty for a blank page.",
+          homePageHint:
+            "New browser tabs open a blank page. Set a URL here if you want them to open somewhere else.",
           blank: "Blank page",
           default: "Default",
         },

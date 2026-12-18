@@ -6,7 +6,16 @@ import { getServerId } from "../support/helpers/server-id";
 import { buildHostWorkspaceRoute } from "@/utils/host-routes";
 import { connectNewWorkspaceDaemonClient } from "../support/helpers/new-workspace";
 
-const BUILTIN_PROVIDER_IDS = ["claude", "codex", "copilot", "opencode", "pi", "omp", "agy"];
+const BUILTIN_PROVIDER_IDS = [
+  "claude",
+  "codex",
+  "copilot",
+  "opencode",
+  "pi",
+  "omp",
+  "agy",
+  "open-models",
+];
 
 test.beforeEach(async () => {
   const client = await connectNewWorkspaceDaemonClient();

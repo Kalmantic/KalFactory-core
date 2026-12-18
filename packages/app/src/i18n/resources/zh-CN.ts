@@ -270,6 +270,10 @@ export const zhCN: TranslationResources = {
     clientCommands: {
       archiveAgent: "归档当前 Agent",
       freshDraft: "归档此 Agent 并开始新的草稿",
+      terminalRun: "预览终端任务",
+      terminalGo: "运行已确认的命令",
+      explainError: "解释上一个错误",
+      rerunTask: "重新运行上一个终端任务",
     },
     github: {
       searching: "正在搜索...",

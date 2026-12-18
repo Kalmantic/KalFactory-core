@@ -30,6 +30,7 @@
     "packages/cli"
   ],
   "scripts": {
+    "setup": "node scripts/setup.mjs",
     "dev": "npm run dev:server",
     "dev:win": "powershell ./scripts/dev.ps1",
     "dev:server": "cross-env OPENKALS_LISTEN=127.0.0.1:6768 ./scripts/dev-daemon.sh",
@@ -148,5 +149,8 @@
     "react-dom": "19.1.0",
     "react-native-reanimated": "4.3.1",
     "react-native-worklets": "0.8.3"
+  },
+  "engines": {
+    "node": ">=22.20.0"
   }
 }

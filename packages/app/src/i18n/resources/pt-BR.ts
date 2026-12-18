@@ -275,6 +275,10 @@ export const ptBR: TranslationResources = {
     clientCommands: {
       archiveAgent: "Arquivar o agente atual",
       freshDraft: "Arquivar este agente e iniciar um novo rascunho",
+      terminalRun: "Pré-visualizar uma tarefa de terminal",
+      terminalGo: "Executar o comando confirmado",
+      explainError: "Explicar o último erro",
+      rerunTask: "Repetir a última tarefa de terminal",
     },
     github: {
       searching: "Buscando...",
