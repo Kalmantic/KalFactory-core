@@ -1,0 +1,99 @@
+import type { LineDesign, LinePage, LineRole, LineRun } from "./preview";
+
+function text(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
+function pages(value: unknown): LinePage[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    if (!("name" in item) || typeof item.name !== "string") return [];
+    const title = "title" in item && typeof item.title === "string" ? item.title : item.name;
+    const loggedIn = "loggedIn" in item && item.loggedIn === true;
+    const screenshot =
+      "screenshot" in item && typeof item.screenshot === "string" ? item.screenshot : null;
+    return [{ name: item.name, title, loggedIn, screenshot }];
+  });
+}
+
+function design(value: unknown): LineDesign | null {
+  if (!value || typeof value !== "object") return null;
+  if (!("title" in value) || typeof value.title !== "string") return null;
+  if (!("reason" in value) || typeof value.reason !== "string") return null;
+  if (!("detail" in value) || typeof value.detail !== "string") return null;
+  return { title: value.title, reason: value.reason, detail: value.detail };
+}
+
+function team(value: unknown): LineRole[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    if (!("id" in item) || typeof item.id !== "string") return [];
+    if (
+      item.id !== "pm" &&
+      item.id !== "designer" &&
+      item.id !== "frontend" &&
+      item.id !== "backend"
+    ) {
+      return [];
+    }
+    if (!("name" in item) || typeof item.name !== "string") return [];
+    if (!("role" in item) || typeof item.role !== "string") return [];
+    if (!("prompt" in item) || typeof item.prompt !== "string") return [];
+    return [{ id: item.id, name: item.name, role: item.role, prompt: item.prompt }];
+  });
+}
+
+const STAGES = ["setup", "login", "capture", "design", "build", "verify", "done"] as const;
+const STATUSES = ["running", "paused", "passed", "failed"] as const;
+const CHECKPOINTS = ["login", "design", "verify"] as const;
+
+function compares(value: unknown) {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    if (!("name" in item) || typeof item.name !== "string") return [];
+    const original = "original" in item && typeof item.original === "string" ? item.original : "";
+    const clone = "clone" in item && typeof item.clone === "string" ? item.clone : "";
+    const delta = "delta" in item && typeof item.delta === "number" ? item.delta : null;
+    return [{ name: item.name, original, clone, delta }];
+  });
+}
+
+function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | null {
+  if (typeof value !== "string") return null;
+  return allowed.find((item) => item === value) ?? null;
+}
+
+function read(run: object, key: string): unknown {
+  if (!(key in run)) return undefined;
+  return Reflect.get(run, key);
+}
+
+/** IPC returns JSON. This keeps the screen on the fields it renders. */
+export function parseLineRun(value: unknown): LineRun | null {
+  if (!value || typeof value !== "object" || !("run" in value)) return null;
+  const run = value.run;
+  if (!run || typeof run !== "object") return null;
+  const id = text(read(run, "id"));
+  const url = text(read(run, "url"));
+  const stage = oneOf(read(run, "stage"), STAGES);
+  const status = oneOf(read(run, "status"), STATUSES);
+  if (!id || !url || !stage || !status) return null;
+  return {
+    id,
+    url,
+    stage,
+    status,
+    checkpoint: oneOf(read(run, "checkpoint"), CHECKPOINTS),
+    pause: text(read(run, "pause")),
+    pages: pages(read(run, "pages")),
+    design: design(read(run, "design")),
+    team: team(read(run, "team")),
+    compares: compares(read(run, "compares")),
+    report: text(read(run, "report")),
+    error: text(read(run, "error")),
+    bugUrl: text(read(run, "bugUrl")),
+  };
+}

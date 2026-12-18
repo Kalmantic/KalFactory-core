@@ -1,0 +1,89 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+
+import type { ObservedPage, SiteBrowser } from "./model.js";
+import { continueCloneRun, startCloneRun, type CloneRuntime } from "./run.js";
+import { serveCloneProject } from "./serve.js";
+
+const homes: string[] = [];
+
+function page(overrides: Partial<ObservedPage>): ObservedPage {
+  return {
+    url: "https://example.test/",
+    title: "Example",
+    headings: ["Welcome"],
+    buttons: ["Submit"],
+    text: "Welcome",
+    loggedIn: false,
+    hasPassword: true,
+    humanReason: null,
+    screenshot: null,
+    ...overrides,
+  };
+}
+
+function scripted(opens: ObservedPage[], signup: ObservedPage): SiteBrowser {
+  let cursor = 0;
+  return {
+    open: () => Promise.resolve(opens[Math.min(cursor++, opens.length - 1)] ?? opens[0]!),
+    captureLinked: (from) => Promise.resolve([from]),
+    trySignup: () => Promise.resolve(signup),
+    screenshot: () => Promise.resolve(null),
+    close: () => Promise.resolve(),
+  };
+}
+
+function runtime(home: string, browser: SiteBrowser): CloneRuntime {
+  homes.push(home);
+  return {
+    root: home,
+    headless: true,
+    launch: () => Promise.resolve(browser),
+    serve: serveCloneProject,
+    fileBug: () => Promise.resolve(null),
+  };
+}
+
+afterEach(() => {
+  for (const home of homes) rmSync(home, { recursive: true, force: true });
+  homes.length = 0;
+});
+
+describe("clone line", () => {
+  it("pauses on a captcha and continues once the session is signed in", async () => {
+    const home = mkdtempSync(path.join(tmpdir(), "clone-line-"));
+    const loggedOut = page({ text: "Create your account", hasPassword: true });
+    const captcha = page({
+      text: "Please complete the captcha",
+      humanReason: "The site is asking for a captcha.",
+    });
+    const signedIn = page({
+      text: "Sign out",
+      loggedIn: true,
+      hasPassword: false,
+      headings: ["Welcome", "Account"],
+    });
+    const browser = scripted([loggedOut, signedIn], captcha);
+    const started = await startCloneRun("https://example.test/", runtime(home, browser));
+    expect(started.checkpoint).toBe("login");
+    expect(started.pause).toContain("captcha");
+    const next = await continueCloneRun(runtime(home, browser));
+    expect(next.checkpoint).toBe("design");
+    expect(next.design?.title).toContain("Submit");
+    expect(next.team.map((role) => role.id)).toEqual(["pm", "designer", "frontend", "backend"]);
+  });
+
+  it("builds the local project and passes the check after the design change is approved", async () => {
+    const home = mkdtempSync(path.join(tmpdir(), "clone-line-"));
+    const signedIn = page({ text: "Sign out", loggedIn: true, hasPassword: false });
+    const browser = scripted([page({})], signedIn);
+    const started = await startCloneRun("https://example.test/", runtime(home, browser));
+    expect(started.checkpoint).toBe("design");
+    const done = await continueCloneRun(runtime(home, browser));
+    expect(done.status).toBe("passed");
+    expect(done.stage).toBe("done");
+    expect(done.report).toContain("one change");
+  });
+});

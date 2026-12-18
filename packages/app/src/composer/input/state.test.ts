@@ -235,6 +235,23 @@ describe("dictation transcript behavior", () => {
     });
     expect(actions).toEqual(["replace:/go npm test"]);
   });
+
+  it("keeps a spoken terminal task as the goal when the line asked for a goal", () => {
+    const actions: string[] = [];
+    applyDictationTranscript("run the tests", {
+      value: "",
+      defaultSendBehavior: "interrupt",
+      isAgentRunning: false,
+      onQueue: undefined,
+      replaceText: (text) => actions.push(`replace:${text}`),
+      onSubmit: (payload) => actions.push(`submit:${payload.text}`),
+      attachments: [],
+      cwd: "/repo",
+      autoSend: false,
+      keepAsGoal: true,
+    });
+    expect(actions).toEqual(["replace:run the tests"]);
+  });
 });
 
 describe("composer send behavior", () => {

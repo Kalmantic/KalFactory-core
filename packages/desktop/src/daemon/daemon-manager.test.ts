@@ -49,6 +49,13 @@ vi.mock("electron", () => ({
   },
   ipcMain: { handle: vi.fn() },
   powerMonitor: { getSystemIdleTime: vi.fn(() => 0) },
+  safeStorage: {
+    isEncryptionAvailable: vi.fn(() => false),
+    getSelectedStorageBackend: vi.fn(() => "unknown"),
+    encryptString: vi.fn(),
+    decryptString: vi.fn(),
+  },
+  BrowserWindow: vi.fn(),
 }));
 
 vi.mock("electron-log/main", () => ({

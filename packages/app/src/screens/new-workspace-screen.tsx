@@ -43,8 +43,7 @@ import {
   type LaunchTarget,
 } from "@/new-workspace-launch/target";
 import type { RunMode } from "@/plugins/run-mode/run-mode";
-import { RunModeEmptyState } from "@/plugins/run-mode/run-mode-empty-state";
-import { FactoryAccessNotice } from "@/plugins/run-mode/factory-access-notice";
+import { LineHost, placedStart } from "@/clone/start-surface";
 import { seedManualRunMode } from "@/plugins/run-mode/run-mode-store";
 import { createRunFolder } from "@/plugins/run-mode/run-folder";
 import { resolvePullRequestFolder } from "@/plugins/run-mode/pull-request-folder";
@@ -1781,6 +1780,7 @@ export function NewWorkspaceScreen({
   const supportsWorkspaceMultiplicity = useHostFeature(selectedServerId, "workspaceMultiplicity");
   const supportsForgeSearch = useHostFeature(selectedServerId, "forgeSearch");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [otherWork, setOtherWork] = useState(false);
   const [createdWorkspace, setCreatedWorkspace] = useState<ReturnType<
     typeof normalizeWorkspaceDescriptor
   > | null>(null);
@@ -1888,6 +1888,17 @@ export function NewWorkspaceScreen({
     }),
   });
   const composerState = chatDraft.composerState;
+  const toggleOtherWork = useCallback(() => {
+    setOtherWork((open) => !open);
+  }, []);
+  const acceptIntakeGoal = useCallback(
+    (goal: string) => {
+      seedManualRunMode(draftKey, "factory");
+      chatDraft.editText(goal);
+      setOtherWork(true);
+    },
+    [chatDraft, draftKey],
+  );
   const [pickerSelection, dispatchPickerSelection] = useReducer(
     reducePickerSelection,
     initialPickerSelectionState,
@@ -2513,74 +2524,81 @@ export function NewWorkspaceScreen({
       <ScreenHeader left={screenHeaderLeft} borderless />
       <View style={contentStyle}>
         <TitlebarDragRegion />
-        <View style={styles.emptyState}>
-          <RunModeEmptyState mode={runMode} />
-          <FactoryAccessNotice serverId={selectedServerId} />
-        </View>
+        <LineHost
+          otherWork={otherWork}
+          runMode={runMode}
+          serverId={selectedServerId}
+          onToggleOther={toggleOtherWork}
+          onAcceptGoal={acceptIntakeGoal}
+        />
         <ReanimatedAnimated.View style={centeredStyle}>
-          {isTerminalLaunch ? (
-            <Composer
-              externalKeyboardShift
-              inputMode="terminal"
-              readOnly={!terminalTakesPrompt}
-              placeholder={terminalPlaceholder}
-              submitLabel={terminalSubmitLabel}
-              agentId={draftKey}
-              serverId={selectedServerId}
-              isPaneFocused={true}
-              onSubmitMessage={handleSubmitTerminalLaunch}
-              allowEmptySubmit={true}
-              submitButtonAccessibilityLabel={t("newWorkspace.launch.submit")}
-              submitButtonTestID="new-workspace-launch-submit"
-              isSubmitLoading={isPending}
-              submitBehavior="preserve-and-lock"
-              blurOnSubmit={true}
-              value={terminalComposerValue}
-              onChangeText={setTerminalPromptText}
-              textReplacementKey={launchFocusKey}
-              attachments={NO_TERMINAL_ATTACHMENTS}
-              onChangeAttachments={noopChangeAttachments}
-              cwd={selectedSourceDirectory ?? ""}
-              clearDraft={noopClearDraft}
-              autoFocus={terminalTakesPrompt}
-              autoFocusKey={launchFocusKey}
-            />
-          ) : (
-            <Composer
-              externalKeyboardShift
-              agentId={draftKey}
-              serverId={selectedServerId}
-              runModes
-              runModesInAnyFolder
-              onRunModeChange={setRunMode}
-              resolveRunFolder={newProject.resolveRunFolder}
-              isPaneFocused={true}
-              onSubmitMessage={handleSubmitNewWorkspace}
-              allowEmptySubmit={true}
-              submitButtonAccessibilityLabel={t("newWorkspace.create")}
-              submitButtonTestID="workspace-create-submit"
-              submitIcon="return"
-              isSubmitLoading={isPending}
-              waitForGithubAutoAttachOnSubmit
-              submitBehavior="preserve-and-lock"
-              blurOnSubmit={true}
-              value={chatDraft.text}
-              onChangeText={chatDraft.editText}
-              textReplacementKey={chatDraft.textReplacementKey}
-              attachments={chatDraft.attachments}
-              attachmentScopeKeys={visibleDraftContextScopeKeys}
-              onChangeAttachments={chatDraft.setAttachments}
-              onGithubPrDetected={handleGithubPrDetected}
-              onGithubPrAutoAttach={handleGithubPrAutoAttach}
-              cwd={selectedSourceDirectory ?? ""}
-              clearDraft={handleClearDraft}
-              autoFocus
-              autoFocusKey={launchFocusKey}
-              commandDraftConfig={composerState?.commandDraftConfig}
-              agentControls={agentControlsWithDisabled}
-            />
-          )}
-          {formStack}
+          {
+            placedStart(
+              isTerminalLaunch,
+              otherWork,
+              <Composer
+                externalKeyboardShift
+                inputMode="terminal"
+                readOnly={!terminalTakesPrompt}
+                placeholder={terminalPlaceholder}
+                submitLabel={terminalSubmitLabel}
+                agentId={draftKey}
+                serverId={selectedServerId}
+                isPaneFocused={true}
+                onSubmitMessage={handleSubmitTerminalLaunch}
+                allowEmptySubmit={true}
+                submitButtonAccessibilityLabel={t("newWorkspace.launch.submit")}
+                submitButtonTestID="new-workspace-launch-submit"
+                isSubmitLoading={isPending}
+                submitBehavior="preserve-and-lock"
+                blurOnSubmit={true}
+                value={terminalComposerValue}
+                onChangeText={setTerminalPromptText}
+                textReplacementKey={launchFocusKey}
+                attachments={NO_TERMINAL_ATTACHMENTS}
+                onChangeAttachments={noopChangeAttachments}
+                cwd={selectedSourceDirectory ?? ""}
+                clearDraft={noopClearDraft}
+                autoFocus={terminalTakesPrompt}
+                autoFocusKey={launchFocusKey}
+              />,
+              <Composer
+                externalKeyboardShift
+                agentId={draftKey}
+                serverId={selectedServerId}
+                runModes
+                runModesInAnyFolder
+                onRunModeChange={setRunMode}
+                resolveRunFolder={newProject.resolveRunFolder}
+                isPaneFocused={true}
+                onSubmitMessage={handleSubmitNewWorkspace}
+                allowEmptySubmit={true}
+                submitButtonAccessibilityLabel={t("newWorkspace.create")}
+                submitButtonTestID="workspace-create-submit"
+                submitIcon="return"
+                isSubmitLoading={isPending}
+                waitForGithubAutoAttachOnSubmit
+                submitBehavior="preserve-and-lock"
+                blurOnSubmit={true}
+                value={chatDraft.text}
+                onChangeText={chatDraft.editText}
+                textReplacementKey={chatDraft.textReplacementKey}
+                attachments={chatDraft.attachments}
+                attachmentScopeKeys={visibleDraftContextScopeKeys}
+                onChangeAttachments={chatDraft.setAttachments}
+                onGithubPrDetected={handleGithubPrDetected}
+                onGithubPrAutoAttach={handleGithubPrAutoAttach}
+                cwd={selectedSourceDirectory ?? ""}
+                clearDraft={handleClearDraft}
+                autoFocus
+                autoFocusKey={launchFocusKey}
+                commandDraftConfig={composerState?.commandDraftConfig}
+                agentControls={agentControlsWithDisabled}
+              />,
+              formStack,
+            ).composer
+          }
+          {placedStart(isTerminalLaunch, otherWork, null, null, formStack).form}
           {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
         </ReanimatedAnimated.View>
       </View>

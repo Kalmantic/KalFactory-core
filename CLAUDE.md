@@ -51,6 +51,7 @@ At the start of non-trivial work, list `docs/` and skim anything relevant to the
 | [docs/factory-floor.md](docs/factory-floor.md)                               | Floor chrome — host composer, Factory name vs git branch, clone inherit                                                           |
 | [docs/factory-medic.md](docs/factory-medic.md)                               | Factory Medic: the healer process outside the daemon, its files, adding a heal rule                                               |
 | [docs/run-modes.md](docs/run-modes.md)                                       | Run modes — the conversation starts an agent chat, a Factory run or a pull request run                                            |
+| [docs/ux/brief.md](docs/ux/brief.md)                                         | Desktop start screen — ethos, the clone line, intake, and what was cut                                                            |
 | [docs/factory-operations.md](docs/factory-operations.md)                     | Factory sidebar, attention, impact, and New PR operations-view contracts                                                          |
 | [docs/ai-coworkers.md](docs/ai-coworkers.md)                                 | AI CoWorker configuration, named samples, run snapshots, checklist evidence, and document delivery                                |
 | [docs/factory-station-instructions.md](docs/factory-station-instructions.md) | Station Goal and Governor Goal; F10 Floor-visible Given/When/Then cases; bundled receipts — not a harness-wide station.goal field |

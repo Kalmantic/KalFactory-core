@@ -134,6 +134,8 @@ export interface MessageInputProps {
   client: DaemonClient | null;
   /** Dictation start gate from host runtime (socket connected + directory ready). */
   isReadyForDictation?: boolean;
+  /** Factory and pull-request speech stays the goal instead of becoming /go. */
+  dictationKeepsGoal?: boolean;
   placeholder?: string;
   autoFocus?: boolean;
   autoFocusKey?: string;
@@ -997,6 +999,7 @@ interface ResolvedMessageInputProps {
   onPasteImages: ((files: readonly NativePastedFile[]) => void) | undefined;
   client: DaemonClient | null;
   isReadyForDictation: boolean | undefined;
+  dictationKeepsGoal: boolean;
   placeholder: string | undefined;
   autoFocus: boolean;
   autoFocusKey: string | undefined;
@@ -1046,6 +1049,7 @@ function resolveMessageInputProps(props: MessageInputProps): ResolvedMessageInpu
     onPasteImages: props.onPasteImages,
     client: props.client,
     isReadyForDictation: props.isReadyForDictation,
+    dictationKeepsGoal: props.dictationKeepsGoal ?? false,
     placeholder: props.placeholder,
     autoFocus: props.autoFocus ?? false,
     autoFocusKey: props.autoFocusKey,
@@ -1103,6 +1107,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       onPasteImages,
       client,
       isReadyForDictation,
+      dictationKeepsGoal,
       placeholder,
       autoFocus,
       autoFocusKey,
@@ -1244,9 +1249,19 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
           attachments,
           cwd,
           autoSend,
+          keepAsGoal: dictationKeepsGoal,
         });
       },
-      [replaceText, onSubmit, onQueue, attachments, cwd, isAgentRunning, defaultSendBehavior],
+      [
+        replaceText,
+        onSubmit,
+        onQueue,
+        attachments,
+        cwd,
+        isAgentRunning,
+        defaultSendBehavior,
+        dictationKeepsGoal,
+      ],
     );
 
     const handleDictationTranscript = useCallback(
