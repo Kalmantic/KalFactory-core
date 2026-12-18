@@ -1,5 +1,9 @@
 # First run
 
+The Mac app download and the one-command build are the first section of the
+[README](../README.md#run-it-on-your-mac). This page is the source checkout
+after that.
+
 `npm run setup` is the path from a fresh checkout to a config that can start a
 session. It does not install Antigravity for you and it does not require an
 Anthropic key.

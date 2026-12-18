@@ -88,6 +88,7 @@
     "ios": "npm run ios --workspace=@openkals/app",
     "web": "npm run web --workspace=@openkals/app",
     "dev:desktop": "cross-env OPENKALS_LISTEN=127.0.0.1:6768 npm run dev --workspace=@openkals/desktop",
+    "mac": "bash mac-setup.sh",
     "dev:win:desktop": "npm run dev:win --workspace=@openkals/desktop",
     "build:desktop": "npm run build:app-deps:clean && cd packages/app && cross-env OPENKALS_WEB_PLATFORM=electron npx expo export --platform web --max-workers 1 --clear && cd ../.. && npm run stamp:web --workspace=@openkals/app && npm run build --workspace=@openkals/desktop --",
     "db:query": "npm run db:query --workspace=@openkals/server --",

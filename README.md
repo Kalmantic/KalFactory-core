@@ -1,5 +1,38 @@
 # Open Factory AI
 
+## Run it on your Mac
+
+GitHub builds the Apple Silicon app. You download it. The app is unsigned, so the first open needs one Gatekeeper click. Full Xcode is not required.
+
+### Download
+
+1. Open the [Mac app workflow](https://github.com/Kalmantic/KalFactory-core/actions/workflows/macos-app.yml). On a pull request, open that check and download the **KalFactory-mac-arm64** artifact. It contains `KalFactory-mac-arm64.dmg` and `KalFactory-mac-arm64.zip` (the `.app`).
+2. When a `v*`, `desktop-v*`, or `desktop-macos-v*` tag is pushed, the same two files are attached to that GitHub Release.
+3. Open the disk image and drag **KalFactory** to **Applications**. From the zip, move `KalFactory.app` to Applications.
+4. If macOS says the app cannot be opened, right-click **KalFactory**, choose **Open**, then **Open**. Or, in Terminal:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/KalFactory.app
+```
+
+The runner is `macos-14` (Apple Silicon). The pack does not use an Apple certificate. The signed, notarized release stays a separate workflow.
+
+### Build it yourself
+
+Fallback, if you want to pack it on the Mac instead of downloading the artifact. One command installs Homebrew and Node 22 only when they are missing, clones this repo if you are not already in it, builds the same unsigned app, and opens it:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Kalmantic/KalFactory-core/main/mac-setup.sh | bash
+```
+
+From a checkout you already have:
+
+```sh
+./mac-setup.sh
+```
+
+Command Line Tools are installed only when `git` is missing. The script does not install the full Xcode app.
+
 **KalFactory — by Open Factory AI**
 
 Learn more at [openfactoryai.co](https://openfactoryai.co).
