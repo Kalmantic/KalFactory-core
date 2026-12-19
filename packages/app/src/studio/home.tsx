@@ -1,9 +1,11 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 
 import { Button } from "@/components/ui/button";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import { usePanelStore } from "@/stores/panel-store";
 import { useCloneLine } from "@/clone/use-line";
 import { ActivityDrawer } from "./activity";
 import { StudioStage } from "./home-stage";
@@ -13,6 +15,23 @@ import { useStudio } from "./use-studio";
 
 function isUrl(value: string): boolean {
   return /^https?:\/\//.test(value.trim());
+}
+
+function stageFlags(input: {
+  app: { ready: boolean; stuck: boolean } | null;
+  composing: boolean;
+  busy: boolean;
+  cloneOpen: boolean;
+  setupReady: boolean;
+}): { working: boolean; stuck: boolean; showAsk: boolean } {
+  const fixing = Boolean(
+    input.app && !input.app.ready && !input.app.stuck && !input.composing && !input.busy,
+  );
+  const stuck = Boolean(input.app?.stuck && !input.composing && !input.busy);
+  const working = input.busy || fixing;
+  const showAsk =
+    input.setupReady && !input.cloneOpen && !working && !stuck && (!input.app || input.composing);
+  return { working, stuck, showAsk };
 }
 
 export function StudioHome({
@@ -34,6 +53,11 @@ export function StudioHome({
   const [device, setDevice] = useState<DeviceSize>("desktop");
   const [selecting, setSelecting] = useState(false);
   const app = studio.app;
+  const compact = useIsCompactFormFactor();
+  const openSidebar = usePanelStore((state) => state.openDesktopAgentList);
+  useEffect(() => {
+    if (!compact) openSidebar();
+  }, [compact, openSidebar]);
 
   const make = useCallback(() => {
     const text = prompt.trim();
@@ -77,20 +101,38 @@ export function StudioHome({
     setSelecting(false);
     setChange(label ? `Change this: ${label}` : "Change this");
   }, []);
-  const chooseDesign = useCallback((id: string) => void line.choose(id), [line]);
+  const chooseDesign = useCallback(
+    (id: string) => {
+      void line.choose(id).then(() => line.proceed());
+    },
+    [line],
+  );
   const continueClone = useCallback(() => void line.proceed(), [line]);
   const openChrome = useCallback(() => void line.chrome(), [line]);
   const differentUrl = useCallback(() => {
     void line.reset();
     setComposing(true);
   }, [line]);
-  const describe = useCallback((text: string) => void line.redirect(text), [line]);
+  const describe = useCallback(
+    (text: string) => {
+      void line.redirect(text).then(() => line.proceed());
+    },
+    [line],
+  );
   const startSelect = useCallback(() => setSelecting(true), []);
   const startNew = useCallback(() => setComposing(true), []);
 
   const cloneOpen = Boolean(line.run && line.run.stage !== "done");
-  const working = studio.busy;
-  const showAsk = setup.ready && !cloneOpen && !working && (!app || composing);
+  const flags = stageFlags({
+    app,
+    composing,
+    busy: studio.busy,
+    cloneOpen,
+    setupReady: setup.ready,
+  });
+  const working = flags.working;
+  const stuck = flags.stuck;
+  const showAsk = flags.showAsk;
 
   return (
     <ScrollView contentContainerStyle={styles.page} testID="studio-home">
@@ -106,14 +148,16 @@ export function StudioHome({
         signInUrl={setup.signInUrl}
         installError={setup.installError}
         spoken={spoken}
+        prompt={prompt}
         change={change}
         changeKey={String(changeTick)}
         device={device}
         selecting={selecting}
         busy={studio.busy}
         cloneBusy={line.busy}
-        bottleneck={line.bottleneck}
-        progress={studio.progress}
+        bottleneck={working ? studio.bottleneck : line.bottleneck}
+        progress={studio.progress ?? app?.bugNote ?? null}
+        stuck={stuck}
         onChoose={setup.choose}
         onOpenModel={setup.openModel}
         onPrompt={setPrompt}
@@ -141,6 +185,7 @@ export function StudioHome({
           error={line.error}
           bottleneck={line.bottleneck}
           stages={line.stages}
+          details={app?.details}
         />
       ) : null}
       <View style={styles.quiet}>
@@ -149,7 +194,7 @@ export function StudioHome({
             {t("studio.newApp")}
           </Button>
         ) : null}
-        {line.run || working ? (
+        {line.run || working || app ? (
           <Button variant="secondary" onPress={onToggleActivity} testID="studio-activity">
             {activity ? t("studio.hideActivity") : t("studio.activity")}
           </Button>
@@ -165,7 +210,8 @@ const styles = StyleSheet.create((theme) => ({
     width: "100%",
     gap: theme.spacing[4],
     paddingHorizontal: theme.spacing[6],
-    paddingVertical: theme.spacing[4],
+    paddingVertical: theme.spacing[6],
+    backgroundColor: theme.colors.factoryGround,
   },
   ask: {
     alignSelf: "center",

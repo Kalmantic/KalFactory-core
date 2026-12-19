@@ -76,7 +76,17 @@ describe("clone line", () => {
     expect(next.design?.selectedId).toBeNull();
     expect(next.design?.options).toHaveLength(3);
     expect(next.design?.options[0]?.title).toContain("Submit");
-    expect(next.team.map((role) => role.id)).toEqual(["pm", "designer", "frontend", "backend"]);
+    expect(next.team.map((role) => role.id)).toEqual([
+      "researcher",
+      "interviewer",
+      "pm",
+      "designer",
+      "architect",
+      "frontend",
+      "backend",
+      "tester",
+      "verifier",
+    ]);
   });
 
   it("builds the local project and passes the check after the design change is approved", async () => {

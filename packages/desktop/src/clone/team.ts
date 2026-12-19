@@ -11,6 +11,18 @@ export function teamFor(url: string, pages: CapturedPage[], design: DesignChange
   const shared = `Site: ${url}\nPages:\n${pagesText}\nOne design change: ${design.title}. ${design.detail}\nThis clone stays on the local machine. Do not publish the original brand assets.`;
   return [
     {
+      id: "researcher",
+      name: "April Dunford",
+      role: "Researcher",
+      prompt: `${shared}\nYou think like April Dunford. Research alternatives, unique value, and the market category. Write research.md and positioning.md.`,
+    },
+    {
+      id: "interviewer",
+      name: "Rob Fitzpatrick",
+      role: "Interviewer",
+      prompt: `${shared}\nYou think like Rob Fitzpatrick. Write a Mom Test guide and simulated interviews labeled simulated. Offer the guide for real interviews.`,
+    },
+    {
       id: "pm",
       name: "Jason Cohen",
       role: "PM",
@@ -23,16 +35,34 @@ export function teamFor(url: string, pages: CapturedPage[], design: DesignChange
       prompt: `${shared}\nYou own the screenshots and the one change above. Do not restyle the brand and do not add a second idea. Show the change at the checkpoint and wait. After it is approved, hand the screens and the sentence to Frontend and Backend.`,
     },
     {
+      id: "architect",
+      name: "Martin Fowler",
+      role: "Architect",
+      prompt: `${shared}\nYou think like Martin Fowler. Write a short architecture note before the pages are built.`,
+    },
+    {
       id: "frontend",
-      name: "Frontend",
+      name: "Boris Cherny",
       role: "Frontend",
       prompt: `${shared}\nBuild the local pages from the spec and the approved change. Use the captured words. Do not copy logos, colors, or image files from the original site. Hand the pages to the check.`,
     },
     {
       id: "backend",
-      name: "Backend",
+      name: "Boris Cherny",
       role: "Backend",
       prompt: `${shared}\nBuild the local server the pages call: /health and a session cookie. No accounts on the public site, no outbound publish. Hand the server to the check.`,
+    },
+    {
+      id: "tester",
+      name: "Kent Beck",
+      role: "Tester",
+      prompt: `${shared}\nYou think like Kent Beck. Check the pages and the one change. Watch the run logs.`,
+    },
+    {
+      id: "verifier",
+      name: "Margaret Hamilton",
+      role: "Verifier",
+      prompt: `${shared}\nYou think like Margaret Hamilton. Nothing is done without a pass and a clean log.`,
     },
   ];
 }

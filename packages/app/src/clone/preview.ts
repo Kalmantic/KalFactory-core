@@ -6,7 +6,16 @@ export interface LinePage {
 }
 
 export interface LineRole {
-  id: "pm" | "designer" | "frontend" | "backend";
+  id:
+    | "researcher"
+    | "interviewer"
+    | "pm"
+    | "designer"
+    | "architect"
+    | "frontend"
+    | "backend"
+    | "tester"
+    | "verifier";
   name: string;
   role: string;
   prompt: string;
@@ -17,6 +26,7 @@ export interface LineDesignOption {
   title: string;
   rationale: string;
   detail: string;
+  after: string | null;
 }
 
 export interface LineDesign {
@@ -59,6 +69,18 @@ function team(url: string, detail: string): LineRole[] {
   const shared = `Site: ${url}\nOne design change: ${detail}\nThis clone stays on the local machine. Do not publish the original brand assets.`;
   return [
     {
+      id: "researcher",
+      name: "April Dunford",
+      role: "Researcher",
+      prompt: `${shared}\nResearch the alternatives and the market category.`,
+    },
+    {
+      id: "interviewer",
+      name: "Rob Fitzpatrick",
+      role: "Interviewer",
+      prompt: `${shared}\nWrite a Mom Test guide. Label simulated interviews as simulated.`,
+    },
+    {
       id: "pm",
       name: "Jason Cohen",
       role: "PM",
@@ -71,16 +93,34 @@ function team(url: string, detail: string): LineRole[] {
       prompt: `${shared}\nOwn the screenshots and this one change. Do not add a second idea.`,
     },
     {
+      id: "architect",
+      name: "Martin Fowler",
+      role: "Architect",
+      prompt: `${shared}\nWrite a short architecture note.`,
+    },
+    {
       id: "frontend",
-      name: "Frontend",
+      name: "Boris Cherny",
       role: "Frontend",
       prompt: `${shared}\nBuild the local pages. Do not copy logos, colors, or image files.`,
     },
     {
       id: "backend",
-      name: "Backend",
+      name: "Boris Cherny",
       role: "Backend",
       prompt: `${shared}\nBuild /health and a session cookie. Do not publish the site.`,
+    },
+    {
+      id: "tester",
+      name: "Kent Beck",
+      role: "Tester",
+      prompt: `${shared}\nCheck the pages and watch the run logs.`,
+    },
+    {
+      id: "verifier",
+      name: "Margaret Hamilton",
+      role: "Verifier",
+      prompt: `${shared}\nPass only with evidence and a clean log.`,
     },
   ];
 }
@@ -98,18 +138,21 @@ const DESIGN: LineDesign = {
       rationale: "A vague label makes the customer guess the outcome.",
       detail:
         "On the home page, the action labeled “Submit” becomes “Create your account”. Nothing else on the page changes.",
+      after: null,
     },
     {
       id: "primary",
       title: "Keep one primary action",
       rationale: "Two filled actions ask for a choice before the product is clear.",
       detail: "Submit stays the only filled action. The other actions become quiet text links.",
+      after: null,
     },
     {
       id: "sentence",
       title: "State the outcome beside the action",
       rationale: "The page names the product and not what the customer has after they act.",
       detail: "Under Submit, add one sentence: “You can start as soon as the account exists.”",
+      after: null,
     },
   ],
 };

@@ -4,10 +4,14 @@ import path from "node:path";
 
 import { commitAll, initRepo, listVersions, revertTo } from "./git.js";
 import { askModel } from "./model.js";
+import { runStudioTeam } from "./pipeline.js";
 import { appsRoot, studioStatePath } from "./paths.js";
 import { scaffoldApp } from "./scaffold.js";
+import { readBugReport } from "./bugs.js";
+import { readLogVersion, setLogVersion } from "./logs.js";
 import { startApp, type RunningApp } from "./serve.js";
 import { captureThumb, readThumb } from "./thumb.js";
+import { scanAndHeal, startWatch } from "./watch.js";
 
 export interface StudioVersion {
   id: string;
@@ -25,6 +29,11 @@ export interface StudioApp {
   prompt: string;
   versions: StudioVersion[];
   progress: string;
+  bugs: number;
+  bugNote: string | null;
+  ready: boolean;
+  stuck: boolean;
+  details: string[];
 }
 
 const running = new Map<string, RunningApp>();
@@ -143,6 +152,9 @@ function snapshot(name: string, cwd: string, prompt: string, url: string | null)
     ? head.message.slice("Revert to ".length)
     : head?.id;
   const visible = versions.filter((version) => !version.message.startsWith("Revert to "));
+  const report = existsSync(cwd) ? readBugReport(cwd, currentId ?? readLogVersion(cwd)) : null;
+  const open = report?.open ?? 0;
+  const note = report?.note ?? null;
   return {
     name,
     title: readTitle(cwd, prompt),
@@ -156,7 +168,12 @@ function snapshot(name: string, cwd: string, prompt: string, url: string | null)
       at: version.at,
       current: version.id === currentId,
     })),
-    progress: url ? "The app is running." : "The app is saved.",
+    progress: note ?? (url ? "The app is running." : "The app is saved."),
+    bugs: open,
+    bugNote: note,
+    ready: open === 0,
+    stuck: report?.stuck ?? false,
+    details: report?.details ?? [],
   };
 }
 
@@ -169,11 +186,17 @@ export async function createStudioApp(prompt: string): Promise<StudioApp> {
   mkdirSync(path.dirname(titlePath(cwd)), { recursive: true });
   writeFileSync(titlePath(cwd), `${title}\n`);
   initRepo(cwd);
-  const page = await askModel(pagePrompt(prompt, null));
-  writePage(cwd, page);
+  await runStudioTeam(cwd, prompt);
+  if (!existsSync(path.join(cwd, "app", "page.tsx"))) {
+    const page = await askModel(pagePrompt(prompt, null));
+    writePage(cwd, page);
+  }
   const sha = commitAll(cwd, prompt.slice(0, 72));
   install(cwd);
-  const started = await startApp(name, cwd);
+  setLogVersion(cwd, sha);
+  const started = await startApp(name, cwd, sha);
+  startWatch(name, cwd);
+  await scanAndHeal(cwd);
   captureThumb(cwd, sha, started.url);
   running.set(name, started);
   const app = snapshot(name, cwd, prompt, started.url);
@@ -186,6 +209,9 @@ export async function iterateStudioApp(name: string, change: string): Promise<St
   const page = await askModel(pagePrompt(change, readPage(cwd)));
   writePage(cwd, page);
   const sha = commitAll(cwd, change.slice(0, 72));
+  setLogVersion(cwd, sha);
+  startWatch(name, cwd);
+  await scanAndHeal(cwd);
   const current = running.get(name);
   const url = current?.url ?? null;
   if (url) captureThumb(cwd, sha, url);
@@ -198,8 +224,10 @@ export async function iterateStudioApp(name: string, change: string): Promise<St
 export async function revertStudioApp(name: string, sha: string): Promise<StudioApp> {
   const cwd = path.join(appsRoot(), name);
   revertTo(cwd, sha);
-  const url = running.get(name)?.url ?? null;
   const head = listVersions(cwd)[0]?.id;
+  if (head) setLogVersion(cwd, head);
+  startWatch(name, cwd);
+  const url = running.get(name)?.url ?? null;
   if (url && head) captureThumb(cwd, head, url);
   const saved = readState().find((item) => item.name === name);
   const app = snapshot(name, cwd, saved?.prompt ?? `Revert to ${sha}`, url);
@@ -213,11 +241,28 @@ export function listStudioApps(): StudioApp[] {
   );
 }
 
+async function alreadyUp(url: string): Promise<boolean> {
+  try {
+    await fetch(url);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Restarts apps that were running, so they come back after login. */
 export async function restoreStudioApps(): Promise<void> {
   for (const item of readState()) {
     if (!item.url || running.has(item.name) || !existsSync(item.path)) continue;
-    const started = await startApp(item.name, item.path);
+    // A second desktop window must not start the same app again.
+    if (await alreadyUp(item.url)) {
+      startWatch(item.name, item.path);
+      running.set(item.name, { name: item.name, url: item.url, child: null });
+      continue;
+    }
+    const version = listVersions(item.path)[0]?.id ?? "live";
+    const started = await startApp(item.name, item.path, version);
+    startWatch(item.name, item.path);
     running.set(item.name, started);
     remember(snapshot(item.name, item.path, item.prompt, started.url));
   }

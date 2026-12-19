@@ -44,6 +44,7 @@ async function withImages(run: LineRun, invoke: Invoke): Promise<LineRun> {
     consider(compare.original);
     consider(compare.clone);
   }
+  for (const option of run.design?.options ?? []) consider(option.after);
   const mapped = new Map<string, string>();
   for (const file of files) {
     const raw = await invoke("clone_image", { file });
@@ -60,6 +61,15 @@ async function withImages(run: LineRun, invoke: Invoke): Promise<LineRun> {
       original: swap(item.original) ?? "",
       clone: swap(item.clone) ?? "",
     })),
+    design: run.design
+      ? {
+          ...run.design,
+          options: run.design.options.map((option) => ({
+            ...option,
+            after: swap(option.after),
+          })),
+        }
+      : null,
   };
 }
 

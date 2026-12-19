@@ -16,21 +16,21 @@ The factory does everything else.
 
 The test: if at any moment the person wonders what they are supposed to do now, the screen failed.
 
-**Ask.** The question sits in the center of the window. One question, "What should we build?", and one input. The first line says the recommended agent. The next line says the first step: "Ready. Step 1: tell us what to build, or paste a site to clone." A first run that is missing a signed-in agent installs Antigravity or asks for that one sign-in, then returns here.
+**Ask.** The question sits in the center of the window. One question, "What should we build?", and one large input. The placeholder says to describe an app, paste a site, or drop a screenshot. Mic and Build sit inside the input. Three example chips sit under it. The bottom line names the agent in use, for example "Using Antigravity · signed in", with Change beside it. A first run that is missing a signed-in agent installs Antigravity or asks for that one sign-in, then returns here.
 
-**Working.** A simple line: Understanding, Designing, Building, Checking. The app, or the site being read, appears live on the right. The line narrates outcomes in plain words, such as "Captured 12 pages" or "Built the pricing page". There is no next action while the factory is working.
+**Working.** The nine-person team is on the left: Researcher April Dunford, Interviewer Rob Fitzpatrick, PM Jason Cohen, Designer Julie Zhuo, Architect Martin Fowler, Frontend and Backend Boris Cherny, Tester Kent Beck, Verifier Margaret Hamilton. Each card says who they think like. Research and interviews run in the background. The line narrates outcomes in plain words, such as "Captured 12 pages" or "Found and fixed a crash on the signup page". There is no next action while the factory is working.
 
-**Your turn.** Interrupt only when the human is truly needed. One card, one sentence, one primary button. When the step needs the site, the live browser opens beside the card. Example: "analog.com wants to check you're human. Do it here, then we'll take it from there." When the check passes, the factory continues on its own.
+**Your turn.** Interrupt only when the human is truly needed. One card, one sentence, one primary button. When the step needs the site, the live browser opens beside the card. Example: "analog.com wants to check you're human. Do it here, then we'll take it from there." When the check passes, the factory continues on its own. A stuck bug also waits here.
 
-**Done.** The running app, its localhost link, short notes from the team, and one box to change something. A change returns to Working and makes a new version.
+**Done.** The running app, its localhost link, a quiet green check when the bug count is zero, a short research card the person can open, and one box to change something. Done stays closed while the last run still has an open error. Raw stack traces stay behind Details in Show activity. A change returns to Working and makes a new version.
 
 ## What stays off these states
 
-Model pickers, the agent chat composer, the terminal, sources, and Accept edits never appear in the four states. The recommended agent lives in Settings, under Factory. The sidebar lists Apps and Settings.
+Model pickers, the agent chat composer, the terminal, sources, and Accept edits never appear in the four states. The recommended agent lives in Settings, under Factory. The sidebar lists APPS, each with a status dot, the name, and the localhost port. Settings sits at the bottom.
 
 Show activity opens a read-only timeline of what the factory did. The preview toolbar holds the other actions as labeled buttons.
 
-Headlines are 28 to 32 pixels. Body text is 15 to 16 pixels, in the foreground color. Ask uses the center of the window. Working, Your turn, and Done split the window: steps on the left, the preview or the site on the right. Each screen has one normal-sized primary button.
+The factory ground is warm off-white. Indigo is the one primary button. Headlines are 28 to 32 pixels. Body text is 15 to 16 pixels. Ask uses the center of the window. Working, Your turn, and Done split the window: a column of about 400 pixels on the left, the preview or the site on the right. Each screen has one normal-sized primary button.
 
 Every screen has exactly one obvious next action, or none while the factory is working.
 
@@ -44,4 +44,4 @@ Open in Chrome opens the site in Chrome with a KalFactory profile. After the che
 
 ## What stays running
 
-Generated apps live in `~/KalFactory/apps/<name>`, with a git commit per version. The desktop process keeps the dev server up after the window closes. The menu bar lists each running app, with Open and Copy URL. Keep running after login restarts those apps at the next login.
+Generated apps live in `~/KalFactory/apps/<name>`, with a git commit per version. Each version keeps its run logs in `.factory/logs/`. The Tester and the Verifier watch those logs while the app runs. The desktop process keeps the dev server up after the window closes. The menu bar lists each running app, with Open and Copy URL. Keep running after login restarts those apps at the next login. Settings, under Factory, holds Your team. Each member's prompt is a file in `~/KalFactory/team`.

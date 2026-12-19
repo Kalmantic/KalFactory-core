@@ -5,6 +5,7 @@ import { StyleSheet } from "react-native-unistyles";
 
 import { Button } from "@/components/ui/button";
 import { studioInvoke } from "./client";
+import { TeamSettings } from "./team-settings";
 
 /** Factory settings. The old editor controls stay under Advanced. */
 export function FactorySettings() {
@@ -48,6 +49,7 @@ export function FactorySettings() {
       </View>
       <Text style={styles.label}>{t("studio.sources")}</Text>
       <Text style={styles.body}>{t("studio.sourcesHelp")}</Text>
+      <TeamSettings />
     </View>
   );
 }

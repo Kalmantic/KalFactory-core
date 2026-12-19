@@ -7,6 +7,8 @@ export interface DesignOption {
   title: string;
   rationale: string;
   detail: string;
+  /** Painted preview of this change. Missing on runs saved before the picture existed. */
+  after?: string | null;
 }
 
 export interface DesignChange {
@@ -18,7 +20,16 @@ export interface DesignChange {
 }
 
 export interface TeamRole {
-  id: "pm" | "designer" | "frontend" | "backend";
+  id:
+    | "researcher"
+    | "interviewer"
+    | "pm"
+    | "designer"
+    | "architect"
+    | "frontend"
+    | "backend"
+    | "tester"
+    | "verifier";
   name: string;
   role: string;
   prompt: string;

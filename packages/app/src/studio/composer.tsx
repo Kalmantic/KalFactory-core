@@ -13,6 +13,7 @@ export function FactoryComposer({
   action,
   busy,
   testID,
+  initial,
   onChange,
   onSend,
   onSpeak,
@@ -22,6 +23,7 @@ export function FactoryComposer({
   action: string;
   busy: boolean;
   testID: string;
+  initial?: string;
   onChange: (value: string) => void;
   onSend: () => void;
   onSpeak: (value: string) => void;
@@ -31,7 +33,7 @@ export function FactoryComposer({
     <View style={styles.dock} testID={`${testID}-dock`}>
       <EditingTextInput
         key={fieldKey}
-        initialValue=""
+        initialValue={initial ?? ""}
         onChangeText={onChange}
         placeholder={placeholder}
         autoCapitalize="none"
@@ -40,7 +42,14 @@ export function FactoryComposer({
         onSubmitEditing={onSend}
       />
       <HoldToTalk onText={onSpeak} />
-      <Button variant="default" onPress={onSend} disabled={busy} testID={`${testID}-send`}>
+      <Button
+        variant="default"
+        onPress={onSend}
+        disabled={busy}
+        testID={`${testID}-send`}
+        style={styles.primary}
+        textStyle={styles.primaryText}
+      >
         {action || t("studio.make")}
       </Button>
     </View>
@@ -54,8 +63,10 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
     padding: theme.spacing[3],
     borderRadius: theme.borderRadius.lg,
-    backgroundColor: theme.colors.surface1,
+    backgroundColor: theme.colors.factoryPanel,
   },
+  primary: { backgroundColor: theme.colors.factoryAccent },
+  primaryText: { color: theme.colors.factoryAccentForeground },
   field: {
     flex: 1,
     minWidth: 180,

@@ -14,6 +14,11 @@ export interface StudioApp {
   prompt: string;
   versions: StudioVersion[];
   progress: string;
+  bugs: number;
+  bugNote: string | null;
+  ready: boolean;
+  stuck: boolean;
+  details: string[];
 }
 
 export interface FoundAgent {

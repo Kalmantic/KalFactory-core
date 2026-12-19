@@ -35,7 +35,10 @@ function design(value: unknown): LineDesign | null {
       if (!("title" in item) || typeof item.title !== "string") return [];
       if (!("rationale" in item) || typeof item.rationale !== "string") return [];
       if (!("detail" in item) || typeof item.detail !== "string") return [];
-      return [{ id: item.id, title: item.title, rationale: item.rationale, detail: item.detail }];
+      const after = "after" in item && typeof item.after === "string" ? item.after : null;
+      return [
+        { id: item.id, title: item.title, rationale: item.rationale, detail: item.detail, after },
+      ];
     }),
     selectedId,
   };
@@ -47,10 +50,15 @@ function team(value: unknown): LineRole[] {
     if (!item || typeof item !== "object") return [];
     if (!("id" in item) || typeof item.id !== "string") return [];
     if (
+      item.id !== "researcher" &&
+      item.id !== "interviewer" &&
       item.id !== "pm" &&
       item.id !== "designer" &&
+      item.id !== "architect" &&
       item.id !== "frontend" &&
-      item.id !== "backend"
+      item.id !== "backend" &&
+      item.id !== "tester" &&
+      item.id !== "verifier"
     ) {
       return [];
     }

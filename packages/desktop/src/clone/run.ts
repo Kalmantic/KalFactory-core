@@ -4,6 +4,7 @@ import path from "node:path";
 
 import { classifyBlock } from "./block.js";
 import { chooseDesignChange } from "./design.js";
+import { paintDesignAfter } from "./design-shot.js";
 import { humanReasonFrom, looksLoggedIn } from "./human.js";
 import type { CapturedPage, CloneRun, ObservedPage, SiteBrowser } from "./model.js";
 import {
@@ -110,6 +111,12 @@ function pause(
 
 function propose(runtime: CloneRuntime, run: CloneRun): CloneRun {
   const design = chooseDesignChange(run.pages);
+  const before = run.pages[0]?.screenshot ?? null;
+  // Each pick gets its own After picture. The captured page stays the Before.
+  design.options = design.options.map((option) => ({
+    ...option,
+    after: paintDesignAfter(runtime.root, run.id, before, option.id, option.detail),
+  }));
   run.design = design;
   run.team = teamFor(run.url, run.pages, design);
   run.stage = "design";
@@ -123,12 +130,16 @@ async function collect(
   page: ObservedPage,
   loggedIn: boolean,
 ): Promise<void> {
+  run.stage = "capture";
+  writeCloneRun(runtime.root, run);
   const linked = await browser.captureLinked(page);
   const seen = [page, ...linked];
   const start = run.pages.length;
-  seen.forEach((item, index) => {
+  // Write each page as it lands so the working screen can show the thumbnails.
+  for (const [index, item] of seen.entries()) {
     run.pages.push(remember(runtime.root, run.id, item, loggedIn, start + index));
-  });
+    writeCloneRun(runtime.root, run);
+  }
 }
 
 function requireRun(runtime: CloneRuntime): CloneRun {
@@ -322,7 +333,15 @@ export function chooseCloneOption(id: string, runtime: CloneRuntime): CloneRun {
   const run = requireRun(runtime);
   const design = run.design;
   if (!design) return pause(runtime, run, "design", "There is no change to pick yet.");
-  const picked = design.options.find((item) => item.id === id);
+  const picked =
+    id === "keep"
+      ? {
+          id: "keep",
+          title: "Keep the original design",
+          rationale: "The captured pages already say what the site does.",
+          detail: "Build the pages as captured.",
+        }
+      : design.options.find((item) => item.id === id);
   if (!picked) return pause(runtime, run, "design", "That change is not one of the three.");
   run.design = {
     ...design,

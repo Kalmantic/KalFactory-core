@@ -8,7 +8,9 @@ import { SitePane } from "@/clone/site-pane";
 import { getDesktopHost } from "@/desktop/host";
 import type { LineRun } from "@/clone/preview";
 import { BlockedTurn, DesignTurn, FailedTurn } from "./clone-cards";
+import { BottleneckCard } from "./bottleneck-card";
 import { AssemblyLine } from "./line";
+import { TeamNotes } from "./team-notes";
 import { Thumb } from "./thumb";
 
 function hostOf(url: string): string {
@@ -95,6 +97,7 @@ export function CloneStep({
   const sendOwn = useCallback(() => {
     if (own.trim()) onDescribe(own.trim());
   }, [onDescribe, own]);
+  const keepOriginal = useCallback(() => onPick("keep"), [onPick]);
   const toggleDetails = useCallback(() => setDetails((open) => !open), []);
 
   const outcome =
@@ -113,9 +116,11 @@ export function CloneStep({
             t("studio.checking"),
           ]}
           active={lineIndex(run.stage)}
+          failed={cloneFailed(run)}
           outcome={outcome}
-          bottleneck={bottleneck}
         />
+        {bottleneck ? <BottleneckCard line={bottleneck} /> : null}
+        <TeamNotes team={run.team} note={outcome} thinksLike={t("studio.thinksLike")} />
         {checkpoint === "blocked" ? (
           <BlockedTurn
             host={hostOf(run.url)}
@@ -155,6 +160,7 @@ export function CloneStep({
           onOwn={setOwn}
           onPick={onPick}
           onSend={sendOwn}
+          onKeep={keepOriginal}
           onChrome={chrome}
         />
       </View>
@@ -169,6 +175,7 @@ function CloneRight({
   onOwn,
   onPick,
   onSend,
+  onKeep,
   onChrome,
 }: {
   run: LineRun;
@@ -177,6 +184,7 @@ function CloneRight({
   onOwn: (value: string) => void;
   onPick: (id: string) => void;
   onSend: () => void;
+  onKeep: () => void;
   onChrome: () => void;
 }) {
   const { t } = useTranslation();
@@ -202,12 +210,26 @@ function CloneRight({
         onOwn={onOwn}
         onPick={onPick}
         onSend={onSend}
+        onKeep={onKeep}
       />
     );
   }
+  const shots = run.pages.filter((page) => page.screenshot);
   return (
     <View style={styles.artifacts} testID="clone-artifacts">
-      {run.pages.map((page) =>
+      {run.status === "failed" && shots[0]?.screenshot ? (
+        <View style={styles.dim}>
+          <Thumb uri={shots[0].screenshot} wide />
+          <Text style={styles.body}>{t("studio.fixingBuild")}</Text>
+        </View>
+      ) : null}
+      {shots.length === 0 ? (
+        <Text style={styles.body}>
+          {run.status === "failed" ? t("studio.nothingCaptured") : t("studio.readingSite")}
+        </Text>
+      ) : null}
+      {run.status === "failed" ? <Text style={styles.body}>{run.url}</Text> : null}
+      {shots.map((page) =>
         page.screenshot ? <Thumb key={page.name} uri={page.screenshot} wide /> : null,
       )}
       {run.compares.map((item) => (
@@ -224,4 +246,6 @@ const styles = StyleSheet.create((theme) => ({
   turn: { gap: theme.spacing[3] },
   title: { color: theme.colors.foreground, fontSize: 28 },
   artifacts: { gap: theme.spacing[2] },
+  body: { color: theme.colors.foreground, fontSize: 16 },
+  dim: { opacity: 0.55, gap: theme.spacing[2] },
 }));

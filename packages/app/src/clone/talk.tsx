@@ -1,7 +1,9 @@
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { Mic } from "lucide-react-native";
+import type { Theme } from "@/styles/theme";
 
 import { isWeb } from "@/constants/platform";
 
@@ -20,6 +22,9 @@ interface SpeechSession {
 interface SpeechCtor {
   new (): SpeechSession;
 }
+
+const ThemedMic = withUnistyles(Mic);
+const micColor = (theme: Theme) => ({ color: theme.colors.foreground });
 
 function isSpeechCtor(value: unknown): value is SpeechCtor {
   return typeof value === "function";
@@ -77,8 +82,9 @@ export function HoldToTalk({ onText }: { onText: (text: string) => void }) {
         style={styles.hold}
         testID="clone-hold-to-talk"
         accessibilityRole="button"
+        accessibilityLabel={listening ? t("line.listening") : t("studio.mic")}
       >
-        <Text style={styles.holdText}>{listening ? t("line.listening") : t("studio.mic")}</Text>
+        <ThemedMic size={18} uniProps={micColor} />
       </Pressable>
       {hint ? <Text style={styles.hint}>{hint}</Text> : null}
     </>

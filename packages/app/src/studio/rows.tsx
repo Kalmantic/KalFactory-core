@@ -32,14 +32,14 @@ export function DesignPick({
         </View>
         <View style={styles.shot}>
           <Text style={styles.body}>{afterLabel}</Text>
-          {before ? <Thumb uri={before} wide /> : <View style={styles.blankWide} />}
+          {option.after ? <Thumb uri={option.after} wide /> : <View style={styles.blankWide} />}
           <Text style={styles.body}>{option.detail}</Text>
         </View>
       </View>
       <Text style={styles.title}>{option.title}</Text>
       <Text style={styles.body}>{option.rationale}</Text>
       <View style={styles.actions}>
-        <Button variant="default" onPress={press} testID={`studio-pick-${option.id}`}>
+        <Button variant="secondary" onPress={press} testID={`studio-pick-${option.id}`}>
           {pickLabel}
         </Button>
       </View>

@@ -1,6 +1,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+import { ensureWatchFiles } from "./watch-files.js";
+
 function write(root: string, relative: string, contents: string): void {
   const file = path.join(root, relative);
   mkdirSync(path.dirname(file), { recursive: true });
@@ -28,7 +30,7 @@ const PACKAGE = {
 /** A Next.js app with Tailwind and a shadcn-style button, ready for the first page. */
 export function scaffoldApp(root: string, title: string): void {
   write(root, "package.json", `${JSON.stringify(PACKAGE, null, 2)}\n`);
-  write(root, ".gitignore", "node_modules\n.next\n.kalfactory\n");
+  write(root, ".gitignore", "node_modules\n.next\n.kalfactory\n.factory\n");
   write(
     root,
     "tsconfig.json",
@@ -99,6 +101,7 @@ export function Button({ className = "", ...props }: ButtonHTMLAttributes<HTMLBu
     `import "./globals.css";
 import type { ReactNode } from "react";
 import { SelectBridge } from "../components/select-bridge";
+import { FactoryWatch } from "../components/factory-watch";
 
 export const metadata = { title: ${JSON.stringify(title)} };
 
@@ -108,6 +111,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         {children}
         <SelectBridge />
+        <FactoryWatch />
       </body>
     </html>
   );
@@ -156,4 +160,5 @@ export function SelectBridge() {
     "README.md",
     `# ${title}\n\nMade with KalFactory R Edition. This folder stays on this machine.\n`,
   );
+  ensureWatchFiles(root);
 }

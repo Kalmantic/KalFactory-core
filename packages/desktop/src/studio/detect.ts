@@ -118,8 +118,8 @@ async function serverReady(url: string): Promise<boolean> {
 function sentenceFor(agents: FoundAgent[], recommendedId: string | null): string {
   const picked = agents.find((agent) => agent.id === recommendedId);
   if (!picked) return "No signed-in agent or local model is ready yet.";
-  if (picked.kind === "server") return `We'll use ${picked.name}. Change`;
-  return `We'll use ${picked.name} (signed in). Change`;
+  if (picked.kind === "server") return `Using ${picked.name}`;
+  return `Using ${picked.name} · signed in`;
 }
 
 /** Prefer Antigravity when it is signed in. Claude is never the default. */

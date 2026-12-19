@@ -71,11 +71,19 @@ export function readBottleneck(
   };
 }
 
+let logHold: string | null = null;
+
+/** The log watch names the hold-up when a run error is still open. */
+export function setLogHold(line: string | null): void {
+  logHold = line;
+}
+
 function holdLine(
   input: { checkpoint: string | null; stage: string; error: string | null },
   elapsedMs: number,
 ): string {
   const elapsed = seconds(elapsedMs || 1000);
+  if (logHold) return logHold;
   if (input.checkpoint === "blocked") return `Waiting on you: captcha · ${elapsed}`;
   if (input.checkpoint === "login") return `Waiting on you: sign-in · ${elapsed}`;
   if (input.checkpoint === "design") return `Waiting on you: pick a direction · ${elapsed}`;
@@ -83,6 +91,6 @@ function holdLine(
   if (modelMs !== null && modelMs >= 20_000) {
     return `Slow: model responses averaging ${Math.round(modelMs / 1000)}s`;
   }
-  if (input.error) return "The site did not open. Try another URL.";
+  if (input.error) return `Stopped · ${elapsed}`;
   return `Working: ${input.stage} · ${elapsed}`;
 }

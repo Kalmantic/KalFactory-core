@@ -3,30 +3,55 @@ import { useCallback, useEffect, useState } from "react";
 import { sentence, studioInvoke } from "./client";
 import type { ReadinessGap, StudioApp } from "./types";
 
+function textField(value: object, key: "title" | "prompt" | "progress", fallback: string): string {
+  if (key === "title" && "title" in value && typeof value.title === "string") return value.title;
+  if (key === "prompt" && "prompt" in value && typeof value.prompt === "string")
+    return value.prompt;
+  if (key === "progress" && "progress" in value && typeof value.progress === "string") {
+    return value.progress;
+  }
+  return fallback;
+}
+
+function readVersions(value: object): StudioApp["versions"] {
+  if (!("versions" in value) || !Array.isArray(value.versions)) return [];
+  return value.versions.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    if (!("id" in item) || typeof item.id !== "string") return [];
+    if (!("message" in item) || typeof item.message !== "string") return [];
+    const thumbnail =
+      "thumbnail" in item && typeof item.thumbnail === "string" ? item.thumbnail : null;
+    const at = "at" in item && typeof item.at === "number" ? item.at : 0;
+    const current = "current" in item && item.current === true;
+    return [{ id: item.id, message: item.message, thumbnail, at, current }];
+  });
+}
+
+function readDetails(value: object): string[] {
+  if (!("details" in value) || !Array.isArray(value.details)) return [];
+  return value.details.filter((item): item is string => typeof item === "string");
+}
+
 function readApp(value: unknown): StudioApp | null {
   if (!value || typeof value !== "object" || !("app" in value)) return null;
   const app = value.app;
   if (!app || typeof app !== "object") return null;
   if (!("name" in app) || typeof app.name !== "string") return null;
   if (!("path" in app) || typeof app.path !== "string") return null;
-  const title = "title" in app && typeof app.title === "string" ? app.title : app.name;
-  const url = "url" in app && typeof app.url === "string" ? app.url : null;
-  const prompt = "prompt" in app && typeof app.prompt === "string" ? app.prompt : "";
-  const progress = "progress" in app && typeof app.progress === "string" ? app.progress : "";
-  const versions =
-    "versions" in app && Array.isArray(app.versions)
-      ? app.versions.flatMap((item) => {
-          if (!item || typeof item !== "object") return [];
-          if (!("id" in item) || typeof item.id !== "string") return [];
-          if (!("message" in item) || typeof item.message !== "string") return [];
-          const thumbnail =
-            "thumbnail" in item && typeof item.thumbnail === "string" ? item.thumbnail : null;
-          const at = "at" in item && typeof item.at === "number" ? item.at : 0;
-          const current = "current" in item && item.current === true;
-          return [{ id: item.id, message: item.message, thumbnail, at, current }];
-        })
-      : [];
-  return { name: app.name, title, path: app.path, url, prompt, progress, versions };
+  return {
+    name: app.name,
+    title: textField(app, "title", app.name),
+    path: app.path,
+    url: "url" in app && typeof app.url === "string" ? app.url : null,
+    prompt: textField(app, "prompt", ""),
+    progress: textField(app, "progress", ""),
+    versions: readVersions(app),
+    bugs: "bugs" in app && typeof app.bugs === "number" ? app.bugs : 0,
+    bugNote: "bugNote" in app && typeof app.bugNote === "string" ? app.bugNote : null,
+    ready: !("ready" in app) || app.ready === true,
+    stuck: "stuck" in app && app.stuck === true,
+    details: readDetails(app),
+  };
 }
 
 function readGap(value: unknown): ReadinessGap | null {
@@ -58,6 +83,7 @@ export function useStudio() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
+  const [bottleneck, setBottleneck] = useState<string | null>(null);
 
   const apply = useCallback((value: unknown) => {
     const failed = readError(value);
@@ -69,6 +95,20 @@ export function useStudio() {
     if (next) setApp(next);
     setGap(readGap(value));
   }, []);
+
+  useEffect(() => {
+    const show = (event: Event) => {
+      const name =
+        event instanceof CustomEvent && typeof event.detail === "string" ? event.detail : "";
+      if (!name) return;
+      void studioInvoke("studio_show", { name })
+        .then(apply)
+        .catch((reason: unknown) => setError(sentence(reason)));
+    };
+    if (typeof window === "undefined") return;
+    window.addEventListener("kalfactory-show", show);
+    return () => window.removeEventListener("kalfactory-show", show);
+  }, [apply]);
 
   useEffect(() => {
     void studioInvoke("studio_readiness")
@@ -91,6 +131,41 @@ export function useStudio() {
       .catch((reason: unknown) => setError(sentence(reason)));
   }, [apply]);
 
+  useEffect(() => {
+    if (!app?.name) return;
+    const tick = () => {
+      void studioInvoke("studio_show", { name: app.name })
+        .then(apply)
+        .catch(() => undefined);
+    };
+    const timer = setInterval(tick, 2000);
+    return () => clearInterval(timer);
+  }, [app?.name, apply]);
+
+  useEffect(() => {
+    if (!busy) {
+      setBottleneck(null);
+      return;
+    }
+    const tick = () => {
+      void studioInvoke("studio_bottleneck", {
+        id: "studio-generate",
+        stage: "build",
+        checkpoint: null,
+        error: null,
+      })
+        .then((value) => {
+          if (!value || typeof value !== "object" || !("line" in value)) return;
+          if (typeof value.line === "string") setBottleneck(value.line);
+          return null;
+        })
+        .catch(() => undefined);
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [busy]);
+
   const run = useCallback(
     async (command: string, args?: Record<string, unknown>, note?: string) => {
       setBusy(true);
@@ -108,5 +183,5 @@ export function useStudio() {
     [apply],
   );
 
-  return { app, gap, error, busy, progress, run };
+  return { app, gap, error, busy, progress, bottleneck, run };
 }

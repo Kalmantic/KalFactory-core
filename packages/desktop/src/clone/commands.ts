@@ -93,7 +93,7 @@ async function guarded(home: string, work: () => Promise<{ run: unknown }>): Pro
     run.checkpoint = null;
     run.status = "failed";
     writeCloneRun(cloneRoot(home), run);
-    return { run };
+    return snapshot(home);
   }
 }
 

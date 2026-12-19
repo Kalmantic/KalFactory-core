@@ -12,9 +12,14 @@ import {
   revertStudioApp,
 } from "./apps.js";
 import { appsRoot } from "./paths.js";
-import { writeLoginItem } from "./prefs.js";
+import { readLoginItem, writeLoginItem } from "./prefs.js";
 import { agyLoginUrl, startAgyLogin } from "./agy-login.js";
 import { readBottleneck } from "./bottleneck.js";
+import { readBugReport } from "./bugs.js";
+import { logHoldLine, scanAndHeal, startWatch } from "./watch.js";
+import { readStudioNotes, saveInterviewNotes } from "./notes.js";
+import { ensureTeam, savePersona, ROLE_IDS, type RoleId } from "./personas.js";
+import { readArtifact, readTeamStatus } from "./team-run.js";
 import { detectSetup } from "./detect.js";
 import { installAgy } from "./install-agy.js";
 import { readDefaultAgent, writeDefaultAgent } from "./prefs.js";
@@ -76,7 +81,56 @@ export function createStudioHandlers(): Record<string, DesktopCommandHandler> {
         .parse(args ?? {});
       return readBottleneck(parsed.id, parsed);
     },
-    studio_list: () => ({ apps: listStudioApps() }),
+    studio_list: () => {
+      const apps = listStudioApps();
+      // Opening the studio resumes the log watch for apps that are already running.
+      for (const app of apps) startWatch(app.name, app.path);
+      return { apps };
+    },
+    studio_team: () => ({ team: ensureTeam() }),
+    studio_team_status: () => readTeamStatus(),
+    studio_team_save: (args) => {
+      const parsed = z
+        .object({
+          id: z.enum(ROLE_IDS),
+          role: z.string().min(1),
+          persona: z.string().min(1),
+          principle: z.string().min(1),
+          model: z.string().min(1),
+          prompt: z.string().min(1),
+        })
+        .parse(args ?? {});
+      return { persona: savePersona(parsed) };
+    },
+    studio_artifact: (args) => {
+      const parsed = z
+        .object({ name: z.string().min(1), role: z.enum(ROLE_IDS) })
+        .parse(args ?? {});
+      return { text: readArtifact(path.join(appsRoot(), parsed.name), parsed.role as RoleId) };
+    },
+    studio_notes: (args) => {
+      const parsed = NameSchema.parse(args ?? {});
+      return readStudioNotes(path.join(appsRoot(), parsed.name));
+    },
+    studio_interview_notes: async (args) => {
+      const parsed = z
+        .object({ name: z.string().min(1), notes: z.string().min(1) })
+        .parse(args ?? {});
+      const text = await saveInterviewNotes(path.join(appsRoot(), parsed.name), parsed.notes);
+      return { text };
+    },
+    studio_show: (args) => {
+      const parsed = NameSchema.parse(args ?? {});
+      const app = listStudioApps().find((item) => item.name === parsed.name);
+      if (app) startWatch(app.name, app.path);
+      return app ? { app } : { error: "That app is not on this machine." };
+    },
+    studio_bugs: async (args) => {
+      const parsed = NameSchema.parse(args ?? {});
+      const cwd = path.join(appsRoot(), parsed.name);
+      await scanAndHeal(cwd);
+      return { report: readBugReport(cwd), hold: logHoldLine(cwd) };
+    },
     studio_create: async (args) => {
       const parsed = PromptSchema.parse(args ?? {});
       try {
@@ -145,6 +199,7 @@ export function createStudioHandlers(): Record<string, DesktopCommandHandler> {
         return { error: plain(error) };
       }
     },
+    studio_login_state: () => ({ openAtLogin: readLoginItem() }),
     studio_login_item: async (args) => {
       const parsed = LoginSchema.parse(args ?? {});
       writeLoginItem(parsed.enabled);

@@ -253,6 +253,9 @@ export const quietFactory = {
   ink: "#14120D",
   paper: "#FAFDF7",
   lemon: "#F5C518",
+  // Factory screens use a warm ground and one indigo action. Host chrome stays Lemon.
+  factoryIndigo: "#2C3A8C",
+  factoryIndigoDark: "#9AABF0",
   tangerine: "#FF5A1F",
   rust: "#C2410C",
   shop: "#2A2519",
@@ -320,6 +323,10 @@ const lightSemanticColors = {
   accent: quietFactory.lemon,
   accentBright: quietFactory.lemon,
   accentForeground: quietFactory.ink,
+  factoryGround: "#F6F1E8",
+  factoryPanel: "#EFE8DC",
+  factoryAccent: quietFactory.factoryIndigo,
+  factoryAccentForeground: "#F6F1E8",
 
   destructive: quietFactory.tangerine,
   destructiveForeground: quietFactory.ink,
@@ -382,6 +389,10 @@ interface DarkThemeConfig {
   accent: string;
   accentBright: string;
   accentForeground?: string;
+  factoryGround?: string;
+  factoryPanel?: string;
+  factoryAccent?: string;
+  factoryAccentForeground?: string;
   success?: string;
   successForeground?: string;
   destructive: string;
@@ -432,6 +443,10 @@ function buildDarkSemanticColors(tint: DarkThemeConfig) {
     accent: tint.accent,
     accentBright: tint.accentBright,
     accentForeground: tint.accentForeground ?? "#ffffff",
+    factoryGround: tint.surface0,
+    factoryPanel: tint.surface1,
+    factoryAccent: quietFactory.factoryIndigoDark,
+    factoryAccentForeground: "#14120D",
 
     destructive: tint.destructive,
     destructiveForeground: tint.destructiveForeground ?? "#ffffff",
@@ -481,6 +496,10 @@ const openkalsDarkColors = buildDarkSemanticColors({
   accent: quietFactory.lemon,
   accentBright: quietFactory.lemon,
   accentForeground: quietFactory.ink,
+  factoryGround: "#1C1914",
+  factoryPanel: "#2A251C",
+  factoryAccent: quietFactory.factoryIndigoDark,
+  factoryAccentForeground: "#14120D",
   success: brand.mint,
   successForeground: quietFactory.ink,
   destructive: quietFactory.tangerine,

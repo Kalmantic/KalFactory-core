@@ -62,11 +62,13 @@ export function SetupCard({
         </Button>
       ) : null}
       <Text style={styles.body} testID="studio-default-line">
-        {sentence}
+        {sentence.replace(/ Change$/, "")}
       </Text>
-      <Button variant="secondary" size="sm" onPress={toggle} testID="studio-change-default">
-        {t("studio.changeDefault")}
-      </Button>
+      <View style={styles.actions}>
+        <Button variant="secondary" size="sm" onPress={toggle} testID="studio-change-default">
+          {t("studio.changeDefault")}
+        </Button>
+      </View>
       {open
         ? agents.map((agent) => <AgentChoice key={agent.id} agent={agent} onChoose={onChoose} />)
         : null}
@@ -85,7 +87,8 @@ function AgentChoice({ agent, onChoose }: { agent: FoundAgent; onChoose: (id: st
 
 const styles = StyleSheet.create((theme) => ({
   split: { flexDirection: "row", gap: theme.spacing[4], minHeight: 480 },
-  card: { width: 400, gap: theme.spacing[2] },
+  card: { width: "100%", maxWidth: 400, gap: theme.spacing[2] },
+  actions: { alignItems: "flex-start" },
   title: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.xl,
