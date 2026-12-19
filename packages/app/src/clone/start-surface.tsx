@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 
-import { FactoryAccessNotice } from "@/plugins/run-mode/factory-access-notice";
 import type { RunMode } from "@/plugins/run-mode/run-mode";
-import { RunModeEmptyState } from "@/plugins/run-mode/run-mode-empty-state";
 import { StudioHome } from "@/studio/home";
 
 export interface StartSlot {
@@ -20,19 +18,24 @@ export function placedStart(
   chatComposer: ReactNode,
   formStack: ReactNode,
 ): StartSlot {
-  if (terminalLaunch && activity) return { composer: terminalComposer, form: null };
-  if (otherWork) return { composer: chatComposer, form: formStack };
+  // The factory flow never opens the agent composer or the terminal.
+  void terminalLaunch;
+  void activity;
+  void otherWork;
+  void terminalComposer;
+  void chatComposer;
+  void formStack;
   return { composer: null, form: null };
 }
 
 export function LineHost({
-  otherWork,
+  otherWork: _otherWork,
   activity,
-  runMode,
-  serverId,
-  onToggleOther,
+  runMode: _runMode,
+  serverId: _serverId,
+  onToggleOther: _onToggleOther,
   onToggleActivity,
-  onAcceptGoal,
+  onAcceptGoal: _onAcceptGoal,
 }: {
   otherWork: boolean;
   activity: boolean;
@@ -44,30 +47,14 @@ export function LineHost({
 }) {
   return (
     <View style={styles.host}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <StudioHome
-          otherWork={otherWork}
-          activity={activity}
-          onToggleOther={onToggleOther}
-          onToggleActivity={onToggleActivity}
-          onAcceptGoal={onAcceptGoal}
-        />
-        {otherWork ? <RunModeEmptyState mode={runMode} /> : null}
-        {otherWork ? <FactoryAccessNotice serverId={serverId} /> : null}
-      </ScrollView>
+      <StudioHome activity={activity} onToggleActivity={onToggleActivity} />
     </View>
   );
 }
 
-const styles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create(() => ({
   host: {
     flex: 1,
     width: "100%",
-  },
-  scroll: {
-    flex: 1,
-  },
-  content: {
-    paddingBottom: theme.spacing[6],
   },
 }));

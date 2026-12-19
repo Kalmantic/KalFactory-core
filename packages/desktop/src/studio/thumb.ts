@@ -28,7 +28,7 @@ export function captureThumb(cwd: string, sha: string, url: string): void {
         "--disable-gpu",
         "--no-sandbox",
         `--screenshot=${file}`,
-        "--window-size=640,400",
+        "--window-size=420,280",
         url,
       ],
       { timeout: 20_000, stdio: "ignore" },

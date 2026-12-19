@@ -36,11 +36,9 @@ export function PromptCard({
   const { t } = useTranslation();
   return (
     <View style={styles.prompt}>
-      <Text style={styles.title}>{t("studio.prompt")}</Text>
-      <Text style={styles.note}>{t("studio.local")}</Text>
       {gap ? (
         <View style={styles.gap} testID="studio-gap">
-          <Text style={styles.note}>{gap.message}</Text>
+          <Text style={styles.body}>{gap.message}</Text>
           {gap.action === "install-agy" ? (
             <Button variant="default" onPress={onInstallAgy} testID="studio-install-agy">
               {t("studio.installAgy")}
@@ -98,6 +96,7 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize["2xl"],
     color: theme.colors.foreground,
   },
+  body: { color: theme.colors.foreground, fontSize: theme.fontSize.base },
   note: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   link: {
     color: theme.colors.foreground,

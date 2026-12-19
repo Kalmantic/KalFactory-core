@@ -67,12 +67,31 @@ export function useCloneLine() {
   const [run, setRun] = useState<LineRun | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [bottleneck, setBottleneck] = useState<string | null>(null);
+  const [stages, setStages] = useState<{ stage: string; elapsedMs: number }[]>([]);
   const invoke = desktopInvoke();
 
   const apply = useCallback(
     async (value: unknown) => {
       const parsed = parseLineRun(value);
       if (!parsed) return;
+      if (value && typeof value === "object" && "bottleneck" in value) {
+        const hit = value.bottleneck;
+        if (hit && typeof hit === "object" && "line" in hit && typeof hit.line === "string") {
+          setBottleneck(hit.line);
+        }
+        if (hit && typeof hit === "object" && "stages" in hit && Array.isArray(hit.stages)) {
+          setStages(
+            hit.stages.flatMap((item) => {
+              if (!item || typeof item !== "object") return [];
+              if (!("stage" in item) || typeof item.stage !== "string") return [];
+              const elapsedMs =
+                "elapsedMs" in item && typeof item.elapsedMs === "number" ? item.elapsedMs : 0;
+              return [{ stage: item.stage, elapsedMs }];
+            }),
+          );
+        }
+      }
       setRun(invoke ? await withImages(parsed, invoke) : parsed);
     },
     [invoke],
@@ -80,9 +99,15 @@ export function useCloneLine() {
 
   useEffect(() => {
     if (!invoke) return;
-    void invoke("clone_snapshot")
-      .then(apply)
-      .catch((reason: unknown) => setError(message(reason)));
+    const load = () => {
+      void invoke("clone_snapshot")
+        .then(apply)
+        .catch((reason: unknown) => setError(message(reason)));
+    };
+    load();
+    // Keep the assembly line, artifacts, and elapsed time current while a run is open.
+    const timer = setInterval(load, 2000);
+    return () => clearInterval(timer);
   }, [apply, invoke]);
 
   const start = useCallback(
@@ -147,6 +172,30 @@ export function useCloneLine() {
     [apply, invoke],
   );
 
+  const chrome = useCallback(async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      if (!invoke) return;
+      await apply(await invoke("clone_chrome"));
+    } catch (reason) {
+      setError(message(reason));
+    } finally {
+      setBusy(false);
+    }
+  }, [apply, invoke]);
+
+  const reset = useCallback(async () => {
+    setError(null);
+    setRun(null);
+    if (!invoke) return;
+    try {
+      await invoke("clone_reset");
+    } catch (reason) {
+      setError(message(reason));
+    }
+  }, [invoke]);
+
   const savePrompt = useCallback(
     async (roleId: string, prompt: string) => {
       if (!invoke) {
@@ -162,5 +211,19 @@ export function useCloneLine() {
     [apply, invoke],
   );
 
-  return { run, error, busy, desktop: true, start, proceed, redirect, choose, savePrompt };
+  return {
+    run,
+    error,
+    busy,
+    bottleneck,
+    stages,
+    desktop: true,
+    start,
+    proceed,
+    redirect,
+    choose,
+    savePrompt,
+    chrome,
+    reset,
+  };
 }

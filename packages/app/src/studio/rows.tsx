@@ -1,44 +1,76 @@
 import { useCallback } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 
+import { Button } from "@/components/ui/button";
 import type { LineDesignOption } from "@/clone/preview";
 import { Thumb } from "./thumb";
 import type { DeviceSize, StudioVersion } from "./types";
 
 export function DesignPick({
   option,
+  before,
+  beforeLabel,
+  afterLabel,
+  pickLabel,
   onPick,
 }: {
   option: LineDesignOption;
+  before: string | null;
+  beforeLabel: string;
+  afterLabel: string;
+  pickLabel: string;
   onPick: (id: string) => void;
 }) {
   const press = useCallback(() => onPick(option.id), [onPick, option.id]);
   return (
-    <Pressable onPress={press} testID={`studio-design-${option.id}`}>
+    <View style={styles.card} testID={`studio-design-${option.id}`}>
+      <View style={styles.pair}>
+        <View style={styles.shot}>
+          <Text style={styles.body}>{beforeLabel}</Text>
+          {before ? <Thumb uri={before} wide /> : <View style={styles.blankWide} />}
+        </View>
+        <View style={styles.shot}>
+          <Text style={styles.body}>{afterLabel}</Text>
+          {before ? <Thumb uri={before} wide /> : <View style={styles.blankWide} />}
+          <Text style={styles.body}>{option.detail}</Text>
+        </View>
+      </View>
       <Text style={styles.title}>{option.title}</Text>
-      <Text style={styles.note}>{option.rationale}</Text>
-    </Pressable>
+      <Text style={styles.body}>{option.rationale}</Text>
+      <View style={styles.actions}>
+        <Button variant="default" onPress={press} testID={`studio-pick-${option.id}`}>
+          {pickLabel}
+        </Button>
+      </View>
+    </View>
   );
 }
 
 export function VersionRow({
   version,
+  label,
+  currentLabel,
   revertLabel,
   onRevert,
 }: {
   version: StudioVersion;
+  label: string;
+  currentLabel: string | null;
   revertLabel: string;
   onRevert: (sha: string) => void;
 }) {
   const press = useCallback(() => onRevert(version.id), [onRevert, version.id]);
   return (
     <View style={styles.version}>
-      {version.thumbnail ? <Thumb uri={version.thumbnail} /> : null}
-      <Text style={styles.note}>{version.message}</Text>
-      <Pressable onPress={press} testID={`studio-revert-${version.id}`}>
-        <Text style={styles.link}>{revertLabel}</Text>
-      </Pressable>
+      {version.thumbnail ? <Thumb uri={version.thumbnail} /> : <View style={styles.blank} />}
+      <View style={styles.copy}>
+        <Text style={styles.body}>{label}</Text>
+        {currentLabel ? <Text style={styles.body}>{currentLabel}</Text> : null}
+      </View>
+      <Button variant="ghost" size="sm" onPress={press} testID={`studio-revert-${version.id}`}>
+        {revertLabel}
+      </Button>
     </View>
   );
 }
@@ -46,31 +78,41 @@ export function VersionRow({
 export function DeviceButton({
   device,
   label,
+  selected,
   onChoose,
 }: {
   device: DeviceSize;
   label: string;
+  selected: boolean;
   onChoose: (device: DeviceSize) => void;
 }) {
   const press = useCallback(() => onChoose(device), [device, onChoose]);
   return (
-    <Pressable onPress={press} testID={`studio-device-${device}`}>
-      <Text style={styles.link}>{label}</Text>
-    </Pressable>
+    <Button
+      variant={selected ? "secondary" : "ghost"}
+      size="sm"
+      onPress={press}
+      testID={`studio-device-${device}`}
+    >
+      {label}
+    </Button>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  title: {
-    fontFamily: theme.fontFamily.display,
-    fontSize: theme.fontSize.lg,
-    color: theme.colors.foreground,
+  card: {
+    gap: theme.spacing[2],
+    padding: theme.spacing[3],
+    borderRadius: theme.borderRadius.lg,
+    backgroundColor: theme.colors.surface1,
   },
-  note: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  link: {
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.sm,
-    paddingVertical: theme.spacing[2],
-  },
+  title: { color: theme.colors.foreground, fontSize: 18 },
+  body: { color: theme.colors.foreground, fontSize: 16 },
   version: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  copy: { flex: 1, gap: theme.spacing[1] },
+  blank: { width: 148, height: 92, backgroundColor: theme.colors.surface2 },
+  blankWide: { width: "100%", height: 120, backgroundColor: theme.colors.surface2 },
+  pair: { flexDirection: "row", gap: theme.spacing[2] },
+  shot: { flex: 1, gap: theme.spacing[1] },
+  actions: { alignItems: "flex-start" },
 }));

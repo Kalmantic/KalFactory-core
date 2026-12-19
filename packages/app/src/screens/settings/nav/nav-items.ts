@@ -32,7 +32,7 @@ import { appDistribution } from "@/constants/distribution";
 export type SettingsNavRuntime = "electron" | "web" | "native";
 export type SettingsNavAvailability = "all" | "web" | "electron";
 
-export type AppNavGroupId = "desktop" | "support";
+export type AppNavGroupId = "desktop" | "support" | "advanced";
 export type HostNavGroupId = "setup" | "defaults" | "access";
 
 export interface SettingsNavItem<Id extends string = string, Group extends string = string> {
@@ -59,6 +59,7 @@ const keyword = (key: string) => `settings.searchKeywords.${key}`;
 export const APP_NAV_GROUPS = [
   { id: "desktop", labelKey: "settings.groups.desktop" },
   { id: "support", labelKey: "settings.groups.support" },
+  { id: "advanced", labelKey: "settings.groups.advanced" },
 ] as const satisfies readonly AppNavGroup[];
 
 export const HOST_NAV_GROUPS = [
@@ -69,22 +70,8 @@ export const HOST_NAV_GROUPS = [
 
 export const APP_NAV_ITEMS = [
   {
-    id: "account",
-    labelKey: "settings.sections.account",
-    keywords: [keyword("account")],
-    icon: User,
-    availability: "electron",
-  },
-  {
-    id: "integrations",
-    labelKey: "settings.sections.integrations",
-    keywords: [keyword("integrations")],
-    icon: Link,
-    availability: "electron",
-  },
-  {
     id: "general",
-    labelKey: "settings.sections.general",
+    labelKey: "settings.sections.factory",
     keywords: [keyword("general")],
     icon: SlidersHorizontal,
     availability: "all",
@@ -97,11 +84,35 @@ export const APP_NAV_ITEMS = [
     availability: "all",
   },
   {
+    id: "about",
+    labelKey: "settings.sections.about",
+    keywords: [keyword("about")],
+    icon: Info,
+    availability: "all",
+  },
+  {
+    id: "account",
+    labelKey: "settings.sections.account",
+    keywords: [keyword("account")],
+    icon: User,
+    availability: "electron",
+    group: "advanced",
+  },
+  {
+    id: "integrations",
+    labelKey: "settings.sections.integrations",
+    keywords: [keyword("integrations")],
+    icon: Link,
+    availability: "electron",
+    group: "advanced",
+  },
+  {
     id: "editor",
     labelKey: "settings.sections.editor",
     keywords: [keyword("editor")],
     icon: Code,
     availability: "web",
+    group: "advanced",
   },
   {
     id: "shortcuts",
@@ -109,6 +120,7 @@ export const APP_NAV_ITEMS = [
     keywords: [keyword("shortcuts")],
     icon: Keyboard,
     availability: "electron",
+    group: "advanced",
   },
   {
     id: "notifications",
@@ -116,7 +128,7 @@ export const APP_NAV_ITEMS = [
     keywords: [keyword("notifications")],
     icon: Bell,
     availability: "electron",
-    group: "desktop",
+    group: "advanced",
   },
   {
     id: "permissions",
@@ -124,7 +136,7 @@ export const APP_NAV_ITEMS = [
     keywords: [keyword("permissions")],
     icon: Lock,
     availability: "electron",
-    group: "desktop",
+    group: "advanced",
   },
   {
     id: "diagnostics",
@@ -132,15 +144,7 @@ export const APP_NAV_ITEMS = [
     keywords: [keyword("diagnostics")],
     icon: CircleHelp,
     availability: "all",
-    group: "support",
-  },
-  {
-    id: "about",
-    labelKey: "settings.sections.about",
-    keywords: [keyword("about")],
-    icon: Info,
-    availability: "all",
-    group: "support",
+    group: "advanced",
   },
 ] as const satisfies readonly AppNavItem[];
 

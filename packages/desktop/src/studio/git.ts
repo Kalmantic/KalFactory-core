@@ -24,13 +24,26 @@ export function revertTo(cwd: string, sha: string): void {
 export interface GitVersion {
   id: string;
   message: string;
+  at: number;
 }
 
 export function listVersions(cwd: string): GitVersion[] {
-  const log = git(cwd, ["log", "--pretty=%h%x09%s"]);
+  const log = git(cwd, ["log", "--pretty=%h%x09%ct%x09%s"]);
   if (!log) return [];
-  return log.split("\n").map((line) => {
-    const split = line.indexOf("\t");
-    return { id: line.slice(0, split), message: line.slice(split + 1) };
-  });
+  const seen = new Set<string>();
+  const versions: GitVersion[] = [];
+  for (const line of log.split("\n")) {
+    const first = line.indexOf("\t");
+    const second = line.indexOf("\t", first + 1);
+    const message = line.slice(second + 1);
+    // A revert writes the same prompt again. Keep the newest copy only.
+    if (seen.has(message)) continue;
+    seen.add(message);
+    versions.push({
+      id: line.slice(0, first),
+      at: Number(line.slice(first + 1, second)) * 1000,
+      message,
+    });
+  }
+  return versions;
 }

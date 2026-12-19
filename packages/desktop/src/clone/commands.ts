@@ -1,22 +1,24 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 
 import type { DesktopCommandHandler } from "../settings/desktop-settings-commands.js";
 import { fileConfiguredLinearBug } from "../intake/bugs.js";
 import { intakeDepsFor } from "../intake/commands.js";
+import { readBottleneck } from "../studio/bottleneck.js";
 import { launchChromeSite } from "./chrome-browser.js";
 import { launchElectronSite } from "./electron-browser.js";
 import {
   chooseCloneOption,
   continueCloneRun,
+  openCloneInChrome,
   redirectCloneRun,
   saveClonePrompt,
   startCloneRun,
   type CloneRuntime,
 } from "./run.js";
 import { serveCloneProject } from "./serve.js";
-import { readCloneRun, writeCloneRun } from "./store.js";
+import { clearCloneRun, readCloneRun, writeCloneRun } from "./store.js";
 
 const StartSchema = z.object({ url: z.string().url() });
 const RedirectSchema = z.object({ text: z.string().min(1) });
@@ -52,8 +54,26 @@ function runtimeFor(home: string): CloneRuntime {
   };
 }
 
+function savedAt(home: string): number | undefined {
+  try {
+    return statSync(path.join(cloneRoot(home), "current.json")).mtimeMs;
+  } catch {
+    return undefined;
+  }
+}
+
 function snapshot(home: string) {
-  return { run: readCloneRun(cloneRoot(home)) };
+  const run = readCloneRun(cloneRoot(home));
+  if (!run) return { run: null };
+  return {
+    run,
+    bottleneck: readBottleneck(run.id, {
+      checkpoint: run.checkpoint,
+      stage: run.stage,
+      error: run.error,
+      since: savedAt(home),
+    }),
+  };
 }
 
 function friendly(error: unknown): string {
@@ -68,9 +88,10 @@ async function guarded(home: string, work: () => Promise<{ run: unknown }>): Pro
   } catch (error) {
     const run = readCloneRun(cloneRoot(home));
     if (!run) return { error: friendly(error) };
-    run.pause = friendly(error);
-    run.checkpoint = run.checkpoint ?? "blocked";
-    run.status = "paused";
+    run.pause = "The site did not open. Try another URL.";
+    run.error = friendly(error);
+    run.checkpoint = null;
+    run.status = "failed";
     writeCloneRun(cloneRoot(home), run);
     return { run };
   }
@@ -82,10 +103,34 @@ export function createCloneHandlers(home: () => string): Record<string, DesktopC
     clone_start: (args) =>
       guarded(home(), async () => {
         const parsed = StartSchema.parse(args ?? {});
-        return { run: await startCloneRun(parsed.url, runtimeFor(home())) };
+        const run = await startCloneRun(parsed.url, runtimeFor(home()));
+        return {
+          run,
+          bottleneck: readBottleneck(run.id, {
+            checkpoint: run.checkpoint,
+            stage: run.stage,
+            error: run.error,
+          }),
+        };
       }),
     clone_continue: () =>
-      guarded(home(), async () => ({ run: await continueCloneRun(runtimeFor(home())) })),
+      guarded(home(), async () => {
+        const run = await continueCloneRun(runtimeFor(home()));
+        return {
+          run,
+          bottleneck: readBottleneck(run.id, {
+            checkpoint: run.checkpoint,
+            stage: run.stage,
+            error: run.error,
+          }),
+        };
+      }),
+    clone_chrome: () =>
+      guarded(home(), async () => ({ run: await openCloneInChrome(runtimeFor(home())) })),
+    clone_reset: () => {
+      clearCloneRun(cloneRoot(home()));
+      return { run: null };
+    },
     clone_choose: (args) => {
       const parsed = z.object({ id: z.string().min(1) }).parse(args ?? {});
       return { run: chooseCloneOption(parsed.id, runtimeFor(home())) };

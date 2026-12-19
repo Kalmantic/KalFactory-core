@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
-import { Alert, ScrollView, Text, View, type PressableStateCallbackType } from "react-native";
-import { EditingTextInput as TextInput } from "@/components/ui/text-input";
+import { Alert, ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useFocusEffect } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,16 +9,14 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Buffer } from "buffer";
 import { FolderGit2 } from "lucide-react-native";
-import { DropdownTrigger } from "@/components/ui/dropdown-trigger";
 import { ScreenTitle } from "@/components/headers/screen-title";
 import { HeaderIconBadge } from "@/components/headers/header-icon-badge";
 import { SettingsSection } from "@/screens/settings/settings-section";
-import { NewChatModelSetting } from "@/screens/settings/new-chat-model-setting";
 import { AppearanceSection } from "@/screens/settings/appearance/appearance-section";
+import { FactorySettings } from "@/studio/factory-settings";
 import {
   useAppSettings,
   useSettings,
-  parseTerminalScrollbackLines,
   type AppSettings,
   type SendBehavior,
   type ServiceUrlBehavior,
@@ -42,12 +39,9 @@ import { KeyboardShortcutsSection } from "@/screens/settings/keyboard-shortcuts-
 import { EditorSection } from "@/screens/settings/editor-section";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { supportsDesktopPaneSplits } from "@/constants/layout";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { DesktopPermissionsSection } from "@/desktop/components/desktop-permissions-section";
 import { DesktopNotificationsSection } from "@/desktop/components/desktop-notifications-section";
-import { BrowserDataSection } from "@/desktop/browser/settings/browser-data-section";
 import { IntegrationsSection } from "@/desktop/components/integrations-section";
 import { AccountSection } from "@/desktop/components/account-section";
 import { isElectronRuntime } from "@/desktop/host";
@@ -59,13 +53,7 @@ import { useAppDiagnosticStore } from "@/diagnostics/store";
 import { settingsStyles } from "@/styles/settings";
 import { THINKING_TONE_NATIVE_PCM_BASE64 } from "@/utils/thinking-tone.native-pcm";
 import { useVoiceAudioEngineOptional } from "@/contexts/voice-context";
-import {
-  LANGUAGE_OPTIONS,
-  formatLanguageOptionLabel,
-  parseAppLanguage,
-  type AppLanguage,
-  type SupportedLocale,
-} from "@/i18n/locales";
+import { type AppLanguage } from "@/i18n/locales";
 import {
   HostConnectionsPage,
   HostPairDevicePage,
@@ -150,283 +138,6 @@ function renderHostSettingsContent(
 // ---------------------------------------------------------------------------
 // Trigger + sidebar style helpers
 // ---------------------------------------------------------------------------
-
-function themeTriggerStyle({ pressed }: PressableStateCallbackType) {
-  return [styles.themeTrigger, pressed && { opacity: 0.85 }];
-}
-
-function getSendBehaviorOptions(t: TFunction) {
-  return [
-    { value: "interrupt" as const, label: t("settings.general.defaultSend.options.interrupt") },
-    { value: "steer" as const, label: t("settings.general.defaultSend.options.steer") },
-    { value: "queue" as const, label: t("settings.general.defaultSend.options.queue") },
-  ];
-}
-
-function getServiceUrlBehaviorLabel(t: TFunction, value: ServiceUrlBehavior): string {
-  const labels: Record<ServiceUrlBehavior, string> = {
-    ask: t("settings.general.serviceUrls.options.ask"),
-    "in-app": t("settings.general.serviceUrls.options.inApp"),
-    external: t("settings.general.serviceUrls.options.external"),
-  };
-  return labels[value];
-}
-
-function getActiveLocale(language: string | undefined): SupportedLocale {
-  const parsed = parseAppLanguage(language);
-  return parsed && parsed !== "system" ? parsed : "en";
-}
-
-const SERVICE_URL_BEHAVIOR_VALUES: ServiceUrlBehavior[] = ["ask", "in-app", "external"];
-
-// ---------------------------------------------------------------------------
-// Section components
-// ---------------------------------------------------------------------------
-
-interface GeneralSectionProps {
-  serverId: string | null;
-  settings: AppSettings;
-  isDesktopApp: boolean;
-  handleSendBehaviorChange: (behavior: SendBehavior) => void;
-  handleServiceUrlBehaviorChange: (behavior: ServiceUrlBehavior) => void;
-  handleLanguageChange: (language: AppLanguage) => void;
-  handleTerminalScrollbackLinesChange: (lines: number) => void;
-  handleSidePanelRoutingChange: (enabled: boolean) => void;
-}
-
-interface ServiceUrlBehaviorMenuItemProps {
-  value: ServiceUrlBehavior;
-  label: string;
-  selected: boolean;
-  onChange: (value: ServiceUrlBehavior) => void;
-}
-
-function ServiceUrlBehaviorMenuItem({
-  value,
-  label,
-  selected,
-  onChange,
-}: ServiceUrlBehaviorMenuItemProps) {
-  const handleSelect = useCallback(() => {
-    onChange(value);
-  }, [onChange, value]);
-  return (
-    <DropdownMenuItem selected={selected} onSelect={handleSelect}>
-      {label}
-    </DropdownMenuItem>
-  );
-}
-
-interface LanguageMenuItemProps {
-  value: AppLanguage;
-  activeLocale: SupportedLocale;
-  selected: boolean;
-  onChange: (value: AppLanguage) => void;
-}
-
-function LanguageMenuItem({ value, activeLocale, selected, onChange }: LanguageMenuItemProps) {
-  const { t } = useTranslation();
-  const handleSelect = useCallback(() => {
-    onChange(value);
-  }, [onChange, value]);
-  const option = LANGUAGE_OPTIONS.find((entry) => entry.value === value);
-  const label = option
-    ? formatLanguageOptionLabel(option, activeLocale, t(option.labelKey))
-    : value;
-
-  return (
-    <DropdownMenuItem selected={selected} onSelect={handleSelect}>
-      {label}
-    </DropdownMenuItem>
-  );
-}
-
-function GeneralSection({
-  serverId,
-  settings,
-  isDesktopApp,
-  handleSendBehaviorChange,
-  handleServiceUrlBehaviorChange,
-  handleLanguageChange,
-  handleTerminalScrollbackLinesChange,
-  handleSidePanelRoutingChange,
-}: GeneralSectionProps) {
-  const { t, i18n } = useTranslation();
-  const compact = useIsCompactFormFactor();
-  const activeLocale = getActiveLocale(i18n.language);
-  const sendBehaviorOptions = useMemo(() => getSendBehaviorOptions(t), [t]);
-  const sendBehaviorDescriptionKey = `settings.general.defaultSend.descriptions.${settings.sendBehavior}`;
-  const selectedLanguageOption = LANGUAGE_OPTIONS.find(
-    (option) => option.value === settings.language,
-  );
-  const selectedLanguageLabel = selectedLanguageOption
-    ? formatLanguageOptionLabel(
-        selectedLanguageOption,
-        activeLocale,
-        t(selectedLanguageOption.labelKey),
-      )
-    : settings.language;
-  const [terminalScrollbackValue, setTerminalScrollbackValue] = useState(
-    String(settings.terminalScrollbackLines),
-  );
-
-  const handleTerminalScrollbackChangeText = useCallback((value: string) => {
-    setTerminalScrollbackValue(value.replace(/[^\d]/g, ""));
-  }, []);
-
-  const commitTerminalScrollback = useCallback(() => {
-    const parsed = parseTerminalScrollbackLines(terminalScrollbackValue);
-    const nextValue = parsed ?? settings.terminalScrollbackLines;
-    setTerminalScrollbackValue(String(nextValue));
-    if (nextValue !== settings.terminalScrollbackLines) {
-      handleTerminalScrollbackLinesChange(nextValue);
-    }
-  }, [
-    handleTerminalScrollbackLinesChange,
-    settings.terminalScrollbackLines,
-    terminalScrollbackValue,
-  ]);
-
-  useEffect(() => {
-    setTerminalScrollbackValue(String(settings.terminalScrollbackLines));
-  }, [settings.terminalScrollbackLines]);
-
-  const showSidePanelRouting = supportsDesktopPaneSplits();
-  const showLinksCard = isDesktopApp || showSidePanelRouting;
-
-  return (
-    <>
-      <SettingsSection title={t("settings.general.app.title")}>
-        <View style={settingsStyles.card}>
-          <View style={[settingsStyles.row, compact && styles.sendBehaviorRowCompact]}>
-            <View style={[settingsStyles.rowContent, compact && styles.sendBehaviorContentCompact]}>
-              <Text style={settingsStyles.rowTitle}>{t("settings.general.defaultSend.label")}</Text>
-              <Text style={settingsStyles.rowHint}>{t(sendBehaviorDescriptionKey)}</Text>
-            </View>
-            <SegmentedControl
-              size="sm"
-              value={settings.sendBehavior}
-              onValueChange={handleSendBehaviorChange}
-              options={sendBehaviorOptions}
-              style={compact ? styles.sendBehaviorControlCompact : undefined}
-            />
-          </View>
-          <NewChatModelSetting serverId={serverId} />
-          <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-            <View style={settingsStyles.rowContent}>
-              <Text style={settingsStyles.rowTitle}>{t("settings.general.language.label")}</Text>
-              <Text style={settingsStyles.rowHint}>
-                {t("settings.general.language.description")}
-              </Text>
-            </View>
-            <DropdownMenu>
-              <DropdownTrigger
-                accessibilityRole="button"
-                accessibilityLabel={selectedLanguageLabel}
-                style={themeTriggerStyle}
-              >
-                <Text style={styles.themeTriggerText}>{selectedLanguageLabel}</Text>
-              </DropdownTrigger>
-              <DropdownMenuContent side="bottom" align="end" width={300}>
-                {LANGUAGE_OPTIONS.map((option) => (
-                  <LanguageMenuItem
-                    key={option.value}
-                    value={option.value}
-                    activeLocale={activeLocale}
-                    selected={settings.language === option.value}
-                    onChange={handleLanguageChange}
-                  />
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </View>
-        </View>
-      </SettingsSection>
-      {showLinksCard ? (
-        <SettingsSection title={t("settings.general.links.title")}>
-          <View style={settingsStyles.card}>
-            {isDesktopApp ? (
-              <View style={settingsStyles.row}>
-                <View style={settingsStyles.rowContent}>
-                  <Text style={settingsStyles.rowTitle}>
-                    {t("settings.general.serviceUrls.label")}
-                  </Text>
-                  <Text style={settingsStyles.rowHint}>
-                    {t("settings.general.serviceUrls.description")}
-                  </Text>
-                </View>
-                <DropdownMenu>
-                  <DropdownTrigger style={themeTriggerStyle}>
-                    <Text style={styles.themeTriggerText}>
-                      {getServiceUrlBehaviorLabel(t, settings.serviceUrlBehavior)}
-                    </Text>
-                  </DropdownTrigger>
-                  <DropdownMenuContent side="bottom" align="end" width={200}>
-                    {SERVICE_URL_BEHAVIOR_VALUES.map((value) => (
-                      <ServiceUrlBehaviorMenuItem
-                        key={value}
-                        value={value}
-                        label={getServiceUrlBehaviorLabel(t, value)}
-                        selected={settings.serviceUrlBehavior === value}
-                        onChange={handleServiceUrlBehaviorChange}
-                      />
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </View>
-            ) : null}
-            {showSidePanelRouting ? (
-              <View
-                style={
-                  isDesktopApp ? [settingsStyles.row, settingsStyles.rowBorder] : settingsStyles.row
-                }
-              >
-                <View style={settingsStyles.rowContent}>
-                  <Text style={settingsStyles.rowTitle}>
-                    {t("settings.general.sidePanelRouting.label")}
-                  </Text>
-                  <Text style={settingsStyles.rowHint}>
-                    {t("settings.general.sidePanelRouting.description")}
-                  </Text>
-                </View>
-                <Switch
-                  value={settings.openSupportingTabsInSidePanel}
-                  onValueChange={handleSidePanelRoutingChange}
-                  accessibilityLabel={t("settings.general.sidePanelRouting.label")}
-                />
-              </View>
-            ) : null}
-          </View>
-        </SettingsSection>
-      ) : null}
-      <SettingsSection title={t("settings.general.terminal.title")}>
-        <View style={settingsStyles.card}>
-          <View style={settingsStyles.row}>
-            <View style={settingsStyles.rowContent}>
-              <Text style={settingsStyles.rowTitle}>
-                {t("settings.general.terminalScrollback.label")}
-              </Text>
-              <Text style={settingsStyles.rowHint}>
-                {t("settings.general.terminalScrollback.description")}
-              </Text>
-            </View>
-            <TextInput
-              initialValue={terminalScrollbackValue}
-              onChangeText={handleTerminalScrollbackChangeText}
-              onBlur={commitTerminalScrollback}
-              onSubmitEditing={commitTerminalScrollback}
-              keyboardType="number-pad"
-              inputMode="numeric"
-              selectTextOnFocus
-              style={styles.terminalScrollbackInput}
-              accessibilityLabel={t("settings.general.terminalScrollback.accessibilityLabel")}
-            />
-          </View>
-        </View>
-      </SettingsSection>
-    </>
-  );
-}
 
 interface DiagnosticsSectionProps {
   useLegacyTerminalRenderer: boolean;
@@ -789,21 +500,7 @@ function renderAppSettingsSection(input: {
 }): ReactNode {
   switch (input.section) {
     case "general":
-      return (
-        <>
-          <GeneralSection
-            serverId={input.serverId}
-            settings={input.settings}
-            isDesktopApp={input.isDesktopApp}
-            handleSendBehaviorChange={input.handleSendBehaviorChange}
-            handleServiceUrlBehaviorChange={input.handleServiceUrlBehaviorChange}
-            handleLanguageChange={input.handleLanguageChange}
-            handleTerminalScrollbackLinesChange={input.handleTerminalScrollbackLinesChange}
-            handleSidePanelRoutingChange={input.handleSidePanelRoutingChange}
-          />
-          {input.isDesktopApp ? <BrowserDataSection /> : null}
-        </>
-      );
+      return <FactorySettings />;
     case "appearance":
       return <AppearanceSection />;
     case "editor":

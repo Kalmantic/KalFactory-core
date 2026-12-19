@@ -63,6 +63,23 @@ export function scaffoldApp(root: string, title: string): void {
   write(root, "app/globals.css", '@import "tailwindcss";\n');
   write(
     root,
+    "app/error.tsx",
+    `"use client";
+export default function Error() {
+  return <main className="p-8"><h1>The app hit an error.</h1><p>The team is fixing it.</p></main>;
+}
+`,
+  );
+  write(
+    root,
+    "app/not-found.tsx",
+    `export default function NotFound() {
+  return <main className="p-8"><h1>That page is not here.</h1></main>;
+}
+`,
+  );
+  write(
+    root,
     "components/ui/button.tsx",
     `import type { ButtonHTMLAttributes } from "react";
 

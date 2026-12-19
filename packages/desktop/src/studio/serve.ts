@@ -27,7 +27,11 @@ async function waitFor(url: string): Promise<void> {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     try {
       const response = await fetch(url);
-      if (response.ok) return;
+      if (!response.ok) continue;
+      const html = await response.text();
+      // Next shows this until error.tsx exists and the first compile finishes.
+      if (html.includes("missing required error components")) continue;
+      return;
     } catch {
       // Next is still starting.
     }

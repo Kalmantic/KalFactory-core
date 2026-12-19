@@ -1,15 +1,14 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, Text } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 
-import { APP_BRAND_NAME } from "@/constants/distribution";
-import { IntakeSources } from "@/clone/sources";
+import { Button } from "@/components/ui/button";
 import { useCloneLine } from "@/clone/use-line";
-import { CloneStep } from "./clone-step";
-import { PromptCard } from "./prompt-card";
-import { StudioSession } from "./session";
+import { ActivityDrawer } from "./activity";
+import { StudioStage } from "./home-stage";
 import type { DeviceSize } from "./types";
+import { useSetup } from "./use-setup";
 import { useStudio } from "./use-studio";
 
 function isUrl(value: string): boolean {
@@ -17,30 +16,23 @@ function isUrl(value: string): boolean {
 }
 
 export function StudioHome({
-  otherWork,
   activity,
-  onToggleOther,
   onToggleActivity,
-  onAcceptGoal,
 }: {
-  otherWork: boolean;
   activity: boolean;
-  onToggleOther: () => void;
   onToggleActivity: () => void;
-  onAcceptGoal: (goal: string) => void;
 }) {
   const { t } = useTranslation();
   const studio = useStudio();
   const line = useCloneLine();
+  const setup = useSetup();
   const [prompt, setPrompt] = useState("");
   const [spoken, setSpoken] = useState(0);
   const [change, setChange] = useState("");
   const [changeTick, setChangeTick] = useState(0);
   const [composing, setComposing] = useState(false);
-  const [modelUrl, setModelUrl] = useState("");
   const [device, setDevice] = useState<DeviceSize>("desktop");
   const [selecting, setSelecting] = useState(false);
-  const [compare, setCompare] = useState(false);
   const app = studio.app;
 
   const make = useCallback(() => {
@@ -57,14 +49,6 @@ export function StudioHome({
     setPrompt(text);
     setSpoken((value) => value + 1);
   }, []);
-  const drop = useCallback(
-    (note: string) => {
-      setPrompt(note);
-      setSpoken((value) => value + 1);
-      void studio.run("studio_create", { prompt: note }, t("studio.making"));
-    },
-    [studio, t],
-  );
   const iterate = useCallback(() => {
     if (!app || !change.trim()) return;
     void studio
@@ -82,112 +66,122 @@ export function StudioHome({
     },
     [app, studio],
   );
-  const saveModel = useCallback(() => {
-    if (!modelUrl.trim()) return;
-    void studio.run("studio_set_model", { url: modelUrl.trim() });
-  }, [modelUrl, studio]);
-  const installAgy = useCallback(() => {
-    void studio.run("studio_install_agy");
-  }, [studio]);
-  const recheck = useCallback(() => {
-    void studio.run("studio_readiness");
-  }, [studio]);
+  const rename = useCallback(
+    (title: string) => {
+      if (!app) return;
+      void studio.run("studio_rename", { name: app.name, title });
+    },
+    [app, studio],
+  );
   const pick = useCallback((label: string) => {
     setSelecting(false);
     setChange(label ? `Change this: ${label}` : "Change this");
   }, []);
-  const chooseDesign = useCallback(
-    (id: string) => {
-      void line.choose(id);
-    },
-    [line],
-  );
-  const continueClone = useCallback(() => {
-    void line.proceed();
+  const chooseDesign = useCallback((id: string) => void line.choose(id), [line]);
+  const continueClone = useCallback(() => void line.proceed(), [line]);
+  const openChrome = useCallback(() => void line.chrome(), [line]);
+  const differentUrl = useCallback(() => {
+    void line.reset();
+    setComposing(true);
   }, [line]);
-  const toggleCompare = useCallback(() => setCompare((open) => !open), []);
+  const describe = useCallback((text: string) => void line.redirect(text), [line]);
   const startSelect = useCallback(() => setSelecting(true), []);
   const startNew = useCallback(() => setComposing(true), []);
+
   const cloneOpen = Boolean(line.run && line.run.stage !== "done");
-  const showPrompt = !cloneOpen && (!app || composing);
+  const working = studio.busy;
+  const showAsk = setup.ready && !cloneOpen && !working && (!app || composing);
 
   return (
     <ScrollView contentContainerStyle={styles.page} testID="studio-home">
-      <Text style={styles.kicker}>{APP_BRAND_NAME}</Text>
-      {showPrompt ? (
-        <PromptCard
-          gap={studio.gap}
-          promptKey={String(spoken)}
-          busy={studio.busy}
-          onPrompt={setPrompt}
-          onMake={make}
-          onSpeak={speak}
-          onModel={setModelUrl}
-          onSaveModel={saveModel}
-          onInstallAgy={installAgy}
-          onRecheck={recheck}
-          onDrop={drop}
-        />
-      ) : null}
-      {studio.progress ? <Text style={styles.note}>{studio.progress}</Text> : null}
-      {cloneOpen && line.run ? (
-        <CloneStep
+      <StudioStage
+        ready={setup.ready}
+        showAsk={showAsk}
+        working={working}
+        cloneRun={line.run}
+        app={app}
+        composing={composing}
+        setupLine={setup.line}
+        agents={setup.agents}
+        signInUrl={setup.signInUrl}
+        installError={setup.installError}
+        spoken={spoken}
+        change={change}
+        changeKey={String(changeTick)}
+        device={device}
+        selecting={selecting}
+        busy={studio.busy}
+        cloneBusy={line.busy}
+        bottleneck={line.bottleneck}
+        progress={studio.progress}
+        onChoose={setup.choose}
+        onOpenModel={setup.openModel}
+        onPrompt={setPrompt}
+        onMake={make}
+        onSpeak={speak}
+        onContinue={continueClone}
+        onPickDesign={chooseDesign}
+        onChrome={openChrome}
+        onDifferentUrl={differentUrl}
+        onDescribe={describe}
+        onChange={setChange}
+        onIterate={iterate}
+        onRevert={revert}
+        onDevice={setDevice}
+        onSelect={startSelect}
+        onPicked={pick}
+        onRename={rename}
+      />
+      {studio.error ? <Text style={styles.body}>{studio.error}</Text> : null}
+      {line.error ? <Text style={styles.body}>{line.error}</Text> : null}
+      {activity ? (
+        <ActivityDrawer
           run={line.run}
-          busy={line.busy}
-          onContinue={continueClone}
-          onPick={chooseDesign}
+          progress={studio.progress}
+          error={line.error}
+          bottleneck={line.bottleneck}
+          stages={line.stages}
         />
       ) : null}
-      {app && !composing && !cloneOpen ? (
-        <StudioSession
-          app={app}
-          change={change}
-          changeKey={String(changeTick)}
-          device={device}
-          selecting={selecting}
-          compare={compare}
-          busy={studio.busy}
-          onChange={setChange}
-          onIterate={iterate}
-          onRevert={revert}
-          onDevice={setDevice}
-          onSelect={startSelect}
-          onPicked={pick}
-          onCompare={toggleCompare}
-        />
-      ) : null}
-      {studio.error ? <Text style={styles.error}>{studio.error}</Text> : null}
-      {line.error ? <Text style={styles.error}>{line.error}</Text> : null}
-      {app ? (
-        <Pressable onPress={startNew} testID="studio-new">
-          <Text style={styles.link}>{t("studio.newApp")}</Text>
-        </Pressable>
-      ) : null}
-      <Pressable onPress={onToggleActivity} testID="studio-activity">
-        <Text style={styles.link}>
-          {activity ? t("studio.hideActivity") : t("studio.activity")}
-        </Text>
-      </Pressable>
-      <Pressable onPress={onToggleOther} testID="studio-more">
-        <Text style={styles.link}>{otherWork ? t("studio.hideMore") : t("studio.more")}</Text>
-      </Pressable>
-      {otherWork ? <IntakeSources onAcceptGoal={onAcceptGoal} /> : null}
+      <View style={styles.quiet}>
+        {app && !showAsk ? (
+          <Button variant="secondary" onPress={startNew} testID="studio-new">
+            {t("studio.newApp")}
+          </Button>
+        ) : null}
+        {line.run || working ? (
+          <Button variant="secondary" onPress={onToggleActivity} testID="studio-activity">
+            {activity ? t("studio.hideActivity") : t("studio.activity")}
+          </Button>
+        ) : null}
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
   page: {
-    gap: theme.spacing[3],
+    flexGrow: 1,
+    width: "100%",
+    gap: theme.spacing[4],
     paddingHorizontal: theme.spacing[6],
     paddingVertical: theme.spacing[4],
   },
-  kicker: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  note: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  link: {
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.sm,
-    paddingVertical: theme.spacing[2],
+  ask: {
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: 640,
+    gap: theme.spacing[3],
+    paddingTop: theme.spacing[8],
   },
-  error: { color: theme.colors.sendbackText, fontSize: theme.fontSize.sm },
+  split: { flexDirection: "row", gap: theme.spacing[4], minHeight: 480, width: "100%" },
+  preview: {
+    flex: 1,
+    minHeight: 420,
+    backgroundColor: theme.colors.surface1,
+    padding: theme.spacing[4],
+  },
+  headline: { color: theme.colors.foreground, fontSize: 32 },
+  body: { color: theme.colors.foreground, fontSize: 16 },
+  quiet: { flexDirection: "row", gap: theme.spacing[2] },
 }));

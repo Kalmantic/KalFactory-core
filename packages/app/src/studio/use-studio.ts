@@ -9,6 +9,7 @@ function readApp(value: unknown): StudioApp | null {
   if (!app || typeof app !== "object") return null;
   if (!("name" in app) || typeof app.name !== "string") return null;
   if (!("path" in app) || typeof app.path !== "string") return null;
+  const title = "title" in app && typeof app.title === "string" ? app.title : app.name;
   const url = "url" in app && typeof app.url === "string" ? app.url : null;
   const prompt = "prompt" in app && typeof app.prompt === "string" ? app.prompt : "";
   const progress = "progress" in app && typeof app.progress === "string" ? app.progress : "";
@@ -20,10 +21,12 @@ function readApp(value: unknown): StudioApp | null {
           if (!("message" in item) || typeof item.message !== "string") return [];
           const thumbnail =
             "thumbnail" in item && typeof item.thumbnail === "string" ? item.thumbnail : null;
-          return [{ id: item.id, message: item.message, thumbnail }];
+          const at = "at" in item && typeof item.at === "number" ? item.at : 0;
+          const current = "current" in item && item.current === true;
+          return [{ id: item.id, message: item.message, thumbnail, at, current }];
         })
       : [];
-  return { name: app.name, path: app.path, url, prompt, progress, versions };
+  return { name: app.name, title, path: app.path, url, prompt, progress, versions };
 }
 
 function readGap(value: unknown): ReadinessGap | null {

@@ -106,9 +106,9 @@ describe("desktop sidebar layout", () => {
   });
 
   it("reserves a visible mini rail without violating the settings content minimum", () => {
-    expect(DESKTOP_MINI_SIDEBAR_WIDTH).toBe(56);
-    expect(canDesktopMiniSidebarShare({ contentMinimumWidth: 720, viewportWidth: 776 })).toBe(true);
-    expect(canDesktopMiniSidebarShare({ contentMinimumWidth: 720, viewportWidth: 775 })).toBe(
+    expect(DESKTOP_MINI_SIDEBAR_WIDTH).toBe(84);
+    expect(canDesktopMiniSidebarShare({ contentMinimumWidth: 720, viewportWidth: 804 })).toBe(true);
+    expect(canDesktopMiniSidebarShare({ contentMinimumWidth: 720, viewportWidth: 803 })).toBe(
       false,
     );
   });

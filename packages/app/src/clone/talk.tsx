@@ -78,7 +78,7 @@ export function HoldToTalk({ onText }: { onText: (text: string) => void }) {
         testID="clone-hold-to-talk"
         accessibilityRole="button"
       >
-        <Text style={styles.holdText}>{listening ? t("line.listening") : t("line.hold")}</Text>
+        <Text style={styles.holdText}>{listening ? t("line.listening") : t("studio.mic")}</Text>
       </Pressable>
       {hint ? <Text style={styles.hint}>{hint}</Text> : null}
     </>
@@ -87,16 +87,20 @@ export function HoldToTalk({ onText }: { onText: (text: string) => void }) {
 
 const styles = StyleSheet.create((theme) => ({
   hold: {
-    alignSelf: "flex-start",
+    alignSelf: "center",
+    minHeight: 40,
+    justifyContent: "center",
     paddingVertical: theme.spacing[2],
     paddingHorizontal: theme.spacing[3],
+    borderRadius: theme.borderRadius.lg,
+    backgroundColor: theme.colors.surface2,
   },
   holdText: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.sm,
+    color: theme.colors.foreground,
+    fontSize: 16,
   },
   hint: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.sm,
+    color: theme.colors.foreground,
+    fontSize: 15,
   },
 }));

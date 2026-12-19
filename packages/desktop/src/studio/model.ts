@@ -2,6 +2,8 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
 import { agyPath } from "./readiness.js";
+import { noteModelMs } from "./bottleneck.js";
+import { readDefaultAgent } from "./prefs.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -64,11 +66,28 @@ async function askAgy(prompt: string): Promise<string | null> {
   }
 }
 
-/** AGY first. An OpenAI-compatible address is the other path. */
+function applyLocalServer(id: string | null): void {
+  if (id === "ollama") process.env.OPENAI_BASE_URL = "http://127.0.0.1:11434/v1";
+  if (id === "lmstudio") process.env.OPENAI_BASE_URL = "http://127.0.0.1:1234/v1";
+}
+
+/** The chosen default first. Antigravity, then a local OpenAI-compatible server. */
 export async function askModel(prompt: string): Promise<string> {
+  const started = Date.now();
+  applyLocalServer(readDefaultAgent());
+  const preferServer = readDefaultAgent() === "ollama" || readDefaultAgent() === "lmstudio";
+  if (preferServer) {
+    const fromOpenAi = await askOpenAi(prompt);
+    noteModelMs(Date.now() - started);
+    if (fromOpenAi) return fromOpenAi;
+  }
   const fromAgy = await askAgy(prompt);
-  if (fromAgy) return fromAgy;
+  if (fromAgy) {
+    noteModelMs(Date.now() - started);
+    return fromAgy;
+  }
   const fromOpenAi = await askOpenAi(prompt);
+  noteModelMs(Date.now() - started);
   if (fromOpenAi) return fromOpenAi;
   throw new Error(
     "No model answered. Sign in to Antigravity, or set the model address, then try again.",

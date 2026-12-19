@@ -5,6 +5,8 @@ That command is the first section of the
 [README](../README.md#run-it-on-your-mac). This page is the source checkout
 after that.
 
+The desktop app checks for a signed-in agent on first launch. If none is ready, it installs Antigravity and opens the sign-in page beside the status card. The Ask screen then says which agent it will use.
+
 `npm run setup` is the path from a fresh checkout to a config that can start a
 session. It does not install Antigravity for you and it does not require an
 Anthropic key.

@@ -856,6 +856,16 @@ async function createWindow(
   setupDragDropPrevention(mainWindow);
   mainWindow.webContents.on("will-attach-webview", (event, webPreferences, params) => {
     if (!isopenKalsBrowserWebviewAttach(params)) {
+      // The clone pane used to attach a webview on persist:kalfactory-clone.
+      // This gate only allows the openKals browser profile, so that guest never
+      // appeared and the packaged app showed an empty box. The clone pane now
+      // uses a WebContentsView on the window instead.
+      if (params.partition === "persist:kalfactory-clone") {
+        log.warn(
+          "[clone-pane] rejected a clone webview; the site pane is a WebContentsView",
+          params.src,
+        );
+      }
       event.preventDefault();
       return;
     }

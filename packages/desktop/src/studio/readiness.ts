@@ -1,23 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import { homedir } from "node:os";
-import path from "node:path";
+
+import { binaryFor } from "./detect.js";
+import { readDefaultAgent } from "./prefs.js";
 
 export interface ReadinessGap {
   id: "node" | "model";
   message: string;
   action: "install-node" | "install-agy" | "sign-in-agy" | "set-model";
-}
-
-function agyBinary(): string | null {
-  const local = path.join(homedir(), ".local", "bin", "agy");
-  if (existsSync(local)) return local;
-  try {
-    const found = execFileSync("which", ["agy"], { encoding: "utf8" }).trim();
-    return found.length > 0 ? found : null;
-  } catch {
-    return null;
-  }
 }
 
 function nodeReady(): boolean {
@@ -35,6 +24,17 @@ function modelAddress(): string | null {
   return value && value.length > 0 ? value : null;
 }
 
+export function agySignedIn(): boolean {
+  const binary = binaryFor("agy");
+  if (!binary) return false;
+  try {
+    const out = execFileSync(binary, ["models"], { encoding: "utf8", timeout: 8000 });
+    return !out.toLowerCase().includes("sign in");
+  } catch {
+    return false;
+  }
+}
+
 /** One missing piece, in the order a first run should fix it. */
 export function readinessGap(): ReadinessGap | null {
   if (!nodeReady()) {
@@ -45,23 +45,23 @@ export function readinessGap(): ReadinessGap | null {
     };
   }
   if (modelAddress()) return null;
-  const agy = agyBinary();
-  if (!agy) {
+  const chosen = readDefaultAgent();
+  if (chosen === "ollama" || chosen === "lmstudio") return null;
+  if (agySignedIn()) return null;
+  if (!agyPath()) {
     return {
       id: "model",
-      message:
-        "KalFactory R Edition needs a model. Install Antigravity, or add an OpenAI-compatible address.",
+      message: "Antigravity is not installed yet.",
       action: "install-agy",
     };
   }
   return {
     id: "model",
-    message:
-      "Antigravity is installed and still needs a sign-in. Or add an OpenAI-compatible address.",
+    message: "Antigravity needs you to sign in.",
     action: "sign-in-agy",
   };
 }
 
 export function agyPath(): string | null {
-  return agyBinary();
+  return binaryFor("agy");
 }

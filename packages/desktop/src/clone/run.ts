@@ -137,19 +137,32 @@ function requireRun(runtime: CloneRuntime): CloneRun {
   return run;
 }
 
-function blockMessage(page: ObservedPage): string | null {
-  return (
-    classifyBlock({
-      title: page.title,
-      text: page.text,
-      url: page.url,
-      status: page.status,
-      headings: page.headings,
-    })?.message ?? null
-  );
+function blockHit(page: ObservedPage) {
+  return classifyBlock({
+    title: page.title,
+    text: page.text,
+    url: page.url,
+    status: page.status,
+    headings: page.headings,
+  });
 }
 
 const SIGN_IN = "Finish sign-in in the KalFactory R Edition browser, then continue.";
+
+/** An empty page is a failed open, not a check the person can finish. */
+function failEmpty(
+  runtime: CloneRuntime,
+  run: CloneRun,
+  kind: string | null,
+  haveSite: boolean,
+): CloneRun | null {
+  if (kind !== "empty" || haveSite) return null;
+  run.status = "failed";
+  run.error = "The site did not open. Try another URL.";
+  run.pause = run.error;
+  writeCloneRun(runtime.root, run);
+  return run;
+}
 
 /** A block is not saved. A captcha after a real page stays a sign-in pause. */
 async function ingest(
@@ -158,8 +171,11 @@ async function ingest(
   browser: SiteBrowser,
   opened: ObservedPage,
 ): Promise<CloneRun> {
-  const blocked = blockMessage(opened);
+  const hit = blockHit(opened);
+  const blocked = hit?.message ?? null;
   const haveSite = run.pages.length > 0;
+  const failedOpen = failEmpty(runtime, run, hit?.kind ?? null, haveSite);
+  if (failedOpen) return failedOpen;
   if (blocked && (!haveSite || !blocked.startsWith("This is a captcha"))) {
     run.stage = "setup";
     return pause(runtime, run, "blocked", blocked);
@@ -174,10 +190,18 @@ async function ingest(
   }
   // A public page with no password does not need a sign-in step.
   if (!opened.hasPassword) return propose(runtime, run);
+  return finishSignup(runtime, run, browser);
+}
+
+async function finishSignup(
+  runtime: CloneRuntime,
+  run: CloneRun,
+  browser: SiteBrowser,
+): Promise<CloneRun> {
   const identity = readIdentity(run.projectPath) ?? createIdentity();
   writeIdentity(run.projectPath, identity);
   const signed = await browser.trySignup(identity);
-  const signedBlock = blockMessage(signed);
+  const signedBlock = blockHit(signed)?.message ?? null;
   if (signedBlock && !signedBlock.startsWith("This is a captcha")) {
     return pause(runtime, run, "blocked", signedBlock);
   }
@@ -216,7 +240,7 @@ export async function openCloneInChrome(runtime: CloneRuntime): Promise<CloneRun
       runtime,
       run,
       "blocked",
-      "Google Chrome is not installed. Finish the check in the KalFactory R Edition browser, then continue.",
+      "Google Chrome is not installed. Finish the check in the browser beside this card, then continue.",
     );
   }
   browsers.set(run.id, chrome);

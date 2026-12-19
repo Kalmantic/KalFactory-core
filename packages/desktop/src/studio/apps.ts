@@ -13,10 +13,13 @@ export interface StudioVersion {
   id: string;
   message: string;
   thumbnail: string | null;
+  at: number;
+  current: boolean;
 }
 
 export interface StudioApp {
   name: string;
+  title: string;
   path: string;
   url: string | null;
   prompt: string;
@@ -25,6 +28,50 @@ export interface StudioApp {
 }
 
 const running = new Map<string, RunningApp>();
+
+/** A short name a person can read. "a habit tracker for runners" becomes "Habit Tracker". */
+export function humanTitle(prompt: string): string {
+  const skip = new Set(["a", "an", "the", "for", "to", "of", "and", "with"]);
+  const words = prompt
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/[^a-zA-Z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((word) => word.length > 0 && !skip.has(word.toLowerCase()))
+    .slice(0, 2);
+  if (words.length === 0) return "New app";
+  return words.map((word) => word[0]!.toUpperCase() + word.slice(1).toLowerCase()).join(" ");
+}
+
+function titlePath(cwd: string): string {
+  return path.join(cwd, ".kalfactory", "title.txt");
+}
+
+function readTitle(cwd: string, prompt: string): string {
+  if (existsSync(titlePath(cwd)))
+    return readFileSync(titlePath(cwd), "utf8").trim() || humanTitle(prompt);
+  // Older apps never saved a title. A revert message is not the app name.
+  const versions = listVersions(cwd);
+  let named: (typeof versions)[number] | undefined;
+  for (let index = versions.length - 1; index >= 0; index -= 1) {
+    const version = versions[index];
+    if (version && !version.message.startsWith("Revert to ")) {
+      named = version;
+      break;
+    }
+  }
+  const title = humanTitle(prompt.startsWith("Revert to ") ? (named?.message ?? prompt) : prompt);
+  mkdirSync(path.dirname(titlePath(cwd)), { recursive: true });
+  writeFileSync(titlePath(cwd), `${title}\n`);
+  return title;
+}
+
+export function renameStudioApp(name: string, title: string): StudioApp {
+  const cwd = path.join(appsRoot(), name);
+  mkdirSync(path.dirname(titlePath(cwd)), { recursive: true });
+  writeFileSync(titlePath(cwd), `${title.trim()}\n`);
+  const saved = readState().find((item) => item.name === name);
+  return snapshot(name, cwd, saved?.prompt ?? title, running.get(name)?.url ?? saved?.url ?? null);
+}
 
 function slug(prompt: string): string {
   const words = prompt
@@ -89,15 +136,25 @@ function readState(): SavedApp[] {
 }
 
 function snapshot(name: string, cwd: string, prompt: string, url: string | null): StudioApp {
+  const versions = listVersions(cwd);
+  const head = versions[0];
+  // A revert commit repeats an earlier version. Show that earlier version as current.
+  const currentId = head?.message.startsWith("Revert to ")
+    ? head.message.slice("Revert to ".length)
+    : head?.id;
+  const visible = versions.filter((version) => !version.message.startsWith("Revert to "));
   return {
     name,
+    title: readTitle(cwd, prompt),
     path: cwd,
     url,
     prompt,
-    versions: listVersions(cwd).map((version) => ({
+    versions: visible.map((version) => ({
       id: version.id,
       message: version.message,
       thumbnail: readThumb(cwd, version.id),
+      at: version.at,
+      current: version.id === currentId,
     })),
     progress: url ? "The app is running." : "The app is saved.",
   };
@@ -107,7 +164,10 @@ export async function createStudioApp(prompt: string): Promise<StudioApp> {
   const name = slug(prompt);
   const cwd = path.join(appsRoot(), name);
   mkdirSync(cwd, { recursive: true });
-  scaffoldApp(cwd, name);
+  const title = humanTitle(prompt);
+  scaffoldApp(cwd, title);
+  mkdirSync(path.dirname(titlePath(cwd)), { recursive: true });
+  writeFileSync(titlePath(cwd), `${title}\n`);
   initRepo(cwd);
   const page = await askModel(pagePrompt(prompt, null));
   writePage(cwd, page);
@@ -129,7 +189,8 @@ export async function iterateStudioApp(name: string, change: string): Promise<St
   const current = running.get(name);
   const url = current?.url ?? null;
   if (url) captureThumb(cwd, sha, url);
-  const app = snapshot(name, cwd, change, url);
+  const saved = readState().find((item) => item.name === name);
+  const app = snapshot(name, cwd, saved?.prompt ?? change, url);
   remember(app);
   return app;
 }
@@ -140,7 +201,8 @@ export async function revertStudioApp(name: string, sha: string): Promise<Studio
   const url = running.get(name)?.url ?? null;
   const head = listVersions(cwd)[0]?.id;
   if (url && head) captureThumb(cwd, head, url);
-  const app = snapshot(name, cwd, `Revert to ${sha}`, url);
+  const saved = readState().find((item) => item.name === name);
+  const app = snapshot(name, cwd, saved?.prompt ?? `Revert to ${sha}`, url);
   remember(app);
   return app;
 }

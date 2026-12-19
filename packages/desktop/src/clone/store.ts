@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, readFileSync, unlinkSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 
 import type { CloneRun } from "./model.js";
@@ -26,4 +26,10 @@ export function readCloneRun(root: string): CloneRun | null {
 export function writeCloneRun(root: string, run: CloneRun): void {
   mkdirSync(root, { recursive: true });
   writeFileSync(fileFor(root), `${JSON.stringify(run, null, 2)}\n`);
+}
+
+/** Drops the current run so the person can start from a different URL. */
+export function clearCloneRun(root: string): void {
+  const file = fileFor(root);
+  if (existsSync(file)) unlinkSync(file);
 }

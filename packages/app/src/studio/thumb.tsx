@@ -8,6 +8,6 @@ export function Thumb({ uri, wide }: { uri: string; wide?: boolean }) {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  thumb: { width: 72, height: 44, backgroundColor: theme.colors.surface1 },
-  wide: { width: "100%", height: 180, backgroundColor: theme.colors.surface1 },
+  thumb: { width: 148, height: 92, backgroundColor: theme.colors.surface1 },
+  wide: { width: "100%", height: 120, backgroundColor: theme.colors.surface1 },
 }));

@@ -13,8 +13,7 @@ export interface BlockHit {
   message: string;
 }
 
-const NEXT =
-  "Finish the check in the KalFactory R Edition browser, or open it in Chrome, then continue.";
+const NEXT = "This page is a check, not the site.";
 
 function haystackOf(page: BlockInput): string {
   return `${page.title}\n${page.text}\n${page.url}`.toLowerCase();
@@ -60,20 +59,19 @@ export function classifyBlock(page: BlockInput): BlockHit | null {
   if (akamai(haystack)) {
     return {
       kind: "akamai",
-      message: `Akamai blocked this browser. This page is not the site. ${NEXT}`,
+      message: `Akamai is checking this browser. ${NEXT}`,
     };
   }
   if (cloudflare(haystack)) {
     return {
       kind: "cloudflare",
-      message: `Cloudflare is checking this browser. This page is not the site yet. ${NEXT}`,
+      message: `Cloudflare is checking this browser. ${NEXT}`,
     };
   }
   if (captcha(haystack)) {
     return {
       kind: "captcha",
-      message:
-        "This is a captcha wall, not the site. Finish it in the KalFactory R Edition browser, then continue.",
+      message: "This is a captcha. Finish it here, then the factory continues.",
     };
   }
   if (
@@ -85,7 +83,7 @@ export function classifyBlock(page: BlockInput): BlockHit | null {
     const code = page.status === 429 || haystack.includes("too many requests") ? "429" : "403";
     return {
       kind: "status",
-      message: `The site answered ${code}. This is not a page to clone. ${NEXT}`,
+      message: `The site answered ${code}. ${NEXT}`,
     };
   }
   if (
@@ -95,7 +93,7 @@ export function classifyBlock(page: BlockInput): BlockHit | null {
   ) {
     return {
       kind: "empty",
-      message: `The page came back empty. This is not the site yet. ${NEXT}`,
+      message: `The page came back empty. ${NEXT}`,
     };
   }
   return null;
