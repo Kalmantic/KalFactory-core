@@ -5,9 +5,9 @@ import { persist } from "zustand/middleware";
 import { createValidatedPersistStorage } from "@/storage/validated-persist-storage";
 import { normalizeBrowserUrl } from "./store/state";
 
-/** What a new browser tab opens when nothing asked for a page. */
-export const DEFAULT_BROWSER_HOME_PAGE = "https://openfactoryai.co/";
+/** A new browser tab is a blank page with the URL bar ready. */
 export const BLANK_BROWSER_PAGE = "about:blank";
+export const DEFAULT_BROWSER_HOME_PAGE = BLANK_BROWSER_PAGE;
 
 interface BrowserHomePageState {
   /** null: the default page. "": a blank page. Anything else: that page. */

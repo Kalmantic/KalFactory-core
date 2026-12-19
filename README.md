@@ -1,5 +1,23 @@
 # Open Factory AI
 
+## Run it on your Mac
+
+On an Apple Silicon Mac, from this checkout, one command builds the unsigned arm64 app and prints the DMG path. It installs Homebrew and Node 22 only when they are missing. Full Xcode is not required. GitHub Actions is not used.
+
+```sh
+./mac-setup.sh --dmg
+```
+
+The same command is `npm run mac:dmg`.
+
+The DMG is `packages/desktop/release/github/KalFactory-R-Edition-mac-arm64.dmg`. Open it and drag **KalFactory R Edition** to **Applications**. The app is unsigned. If macOS says it cannot be opened, right-click **KalFactory R Edition**, choose **Open**, then **Open**. Or, in Terminal:
+
+```sh
+xattr -dr com.apple.quarantine "/Applications/KalFactory R Edition.app"
+```
+
+This command does not clone [KalFactory-plugins](https://github.com/Kalmantic/KalFactory-plugins) or [KalFactory-inspector](https://github.com/Kalmantic/KalFactory-inspector). They are not submodules and they are not workspace packages. The unsigned pack bundles the Linear plugin that already lives in this repo. A packaged app looks for Factory and Inspector inside its resources and keeps going when those folders are absent, so the clone line, agent chat, voice, and terminal tasks start without them. Source Factory mode (`npm run dev:desktop`) and the signed release candidate still use the sibling checkouts.
+
 **KalFactory — by Open Factory AI**
 
 Learn more at [openfactoryai.co](https://openfactoryai.co).
@@ -64,12 +82,28 @@ repositories for the complete development setup below.
   machine that will run the daemon.
 - The development tools required by the project your agents will build.
 
-The supported provider integrations include **Claude Code, Codex, GitHub Copilot,
-OpenCode and Pi**, with additional ACP/custom-provider integrations. Configure
-your chosen provider through its own CLI before using it here. Software Factory
-account sign-in and coding-provider sign-in are separate.
+The default provider is **Antigravity** (`agy`). Claude is optional and is never
+required. Open models (Ollama, OpenRouter, vLLM, Together, Groq, and any other
+OpenAI-compatible endpoint) are a provider you turn on with a base URL. Codex,
+GitHub Copilot, OpenCode, and Pi stay available. Configure the provider you
+want before using it here. Software Factory account sign-in and coding-provider
+sign-in are separate.
 
 ### Get Core and Plugins
+
+From a fresh checkout, one command checks Node, writes a local config with
+Antigravity as the default, turns on local voice and browser tools, and prints
+what is still missing:
+
+```sh
+npm run setup
+```
+
+Pass `-- --install` to also run `npm ci` and the server/app builds. Pass
+`-- --base-url http://127.0.0.1:11434/v1` when you want an OpenAI-compatible
+model instead of, or in addition to, `agy`. Add `-- --check` to print the
+audit without writing config. The notes from a clean run are in
+[docs/first-run.md](docs/first-run.md).
 
 Keep the checkout directory names shown below: the existing development tooling
 uses sibling directories named `KalFactory-core` and `KalFactory-plugins`.
@@ -137,8 +171,8 @@ For mobile development, see [Android](docs/android.md) and
    or a shared conversation. Coworkers support pairing too.
 5. Inspect diffs, terminal output and the running product in the same workspace.
 
-For example, use Claude Code for one implementation task and Codex for an
-independent review, or run OpenCode/Pi with your configured models. Choose models
+For example, use Antigravity for the implementation and Codex or an open model
+for a second look. Claude remains available when you want it. Choose models
 from the host's live catalog and use lower-cost models for routine work.
 See [pairing agents and coworkers](docs/pair-split.md).
 

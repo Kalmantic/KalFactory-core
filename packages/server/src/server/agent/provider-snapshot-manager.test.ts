@@ -814,6 +814,7 @@ describe("ProviderSnapshotManager public surface", () => {
         "copilot",
         "factory-goose",
         "omp",
+        "open-models",
         "opencode",
         "pi",
       ]);

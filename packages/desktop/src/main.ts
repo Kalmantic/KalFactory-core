@@ -162,6 +162,9 @@ if (forcedUserDataDir) {
   app.setPath("userData", resolveDefaultDesktopUserDataPath(app.getPath("appData")));
 }
 app.setName(APP_NAME);
+// The About panel and the macOS app menu read this name. userData was pinned
+// above to the open-Factory directory, so the visible rename does not move it.
+app.setAboutPanelOptions({ applicationName: APP_NAME });
 
 interface AttachedBrowserInput {
   browserId: string;
@@ -801,6 +804,8 @@ async function createWindow(
   const mainWindow = new BrowserWindow({
     title,
     ...resolveWindowBounds(restoredWindowState),
+    minWidth: 960,
+    minHeight: 640,
     show: false,
     backgroundColor: getWindowBackgroundColor(systemTheme),
     ...(iconPath ? { icon: iconPath } : {}),
@@ -851,6 +856,16 @@ async function createWindow(
   setupDragDropPrevention(mainWindow);
   mainWindow.webContents.on("will-attach-webview", (event, webPreferences, params) => {
     if (!isopenKalsBrowserWebviewAttach(params)) {
+      // The clone pane used to attach a webview on persist:kalfactory-clone.
+      // This gate only allows the openKals browser profile, so that guest never
+      // appeared and the packaged app showed an empty box. The clone pane now
+      // uses a WebContentsView on the window instead.
+      if (params.partition === "persist:kalfactory-clone") {
+        log.warn(
+          "[clone-pane] rejected a clone webview; the site pane is a WebContentsView",
+          params.src,
+        );
+      }
       event.preventDefault();
       return;
     }
@@ -1165,6 +1180,12 @@ async function bootstrap(): Promise<void> {
   });
   ensureNotificationCenterRegistration();
   registerDaemonManager();
+  const { restoreStudioApps } = await import("./studio/apps.js");
+  const { showStudioTray } = await import("./studio/tray.js");
+  void restoreStudioApps().catch((error) => log.warn("[studio] restore failed", error));
+  showStudioTray(await getEffectiveAppIconPath());
+  const { readLoginItem } = await import("./studio/prefs.js");
+  if (readLoginItem()) app.setLoginItemSettings({ openAtLogin: true });
   startDesktopDaemonWatchdog();
   void startDesktopMedic().catch((error) => log.warn("[medic] failed to start", error));
   await completeOrphanAuth();

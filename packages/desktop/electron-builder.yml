@@ -1,9 +1,9 @@
 npmRebuild: false
 appId: app.openfactory.desktop
-productName: KalFactory
+productName: KalFactory R Edition
 executableName: KalFactory
 protocols:
-  - name: KalFactory agent link
+  - name: KalFactory R Edition agent link
     schemes:
       - openkals
   - name: KalFactory Google sign-in
@@ -86,7 +86,7 @@ mac:
     - dmg
     - zip
 dmg:
-  title: "KalFactory ${version}"
+  title: "KalFactory R Edition ${version}"
   icon: assets/icon.icns
   sign: true
   # Bundled plugins contain many small files; automatic sizing underallocates
@@ -97,8 +97,8 @@ linux:
   category: Development
   icon: assets
   artifactName: "KalFactory-${version}-${arch}.${ext}"
-  maintainer: "KalFactory <266920839+openkals-ai[bot]@users.noreply.github.com>"
-  vendor: "KalFactory"
+  maintainer: "KalFactory R Edition <266920839+openkals-ai[bot]@users.noreply.github.com>"
+  vendor: "KalFactory R Edition"
   extraResources:
     - from: bin/openkals
       to: bin/openkals

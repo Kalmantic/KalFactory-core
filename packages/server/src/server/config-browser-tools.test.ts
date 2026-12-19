@@ -21,18 +21,27 @@ describe("daemon browser tools config", () => {
     await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
   });
 
-  test("defaults browser tools off when config is absent", async () => {
+  test("defaults browser tools on when config is absent", async () => {
     const home = await createopenKalsHome({ version: 1 });
 
-    expect(loadConfig(home, { env: {} }).browserToolsEnabled).toBe(false);
+    expect(loadConfig(home, { env: {} }).browserToolsEnabled).toBe(true);
   });
 
-  test("loads browser tools opt-in from persisted daemon config", async () => {
+  test("keeps an explicit browser tools flag from persisted daemon config", async () => {
     const home = await createopenKalsHome({
       version: 1,
       daemon: { browserTools: { enabled: true } },
     });
 
     expect(loadConfig(home, { env: {} }).browserToolsEnabled).toBe(true);
+  });
+
+  test("stays off when persisted config says so", async () => {
+    const home = await createopenKalsHome({
+      version: 1,
+      daemon: { browserTools: { enabled: false } },
+    });
+
+    expect(loadConfig(home, { env: {} }).browserToolsEnabled).toBe(false);
   });
 });

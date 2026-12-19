@@ -291,9 +291,40 @@ export const AGENT_PROVIDER_DEFINITIONS: AgentProviderDefinition[] = [
   {
     id: "agy",
     label: "Antigravity",
-    description: "Google Antigravity coding agent",
+    description: "Google Antigravity coding agent (agy). The default when it is installed.",
     defaultModeId: "accept-edits",
     modes: AGY_MODES,
+    voice: {
+      enabled: true,
+      defaultModeId: "accept-edits",
+    },
+  },
+  {
+    id: "open-models",
+    label: "Open models",
+    description: "OpenAI-compatible models via Ollama, OpenRouter, vLLM, Together, or Groq",
+    enabledByDefault: false,
+    defaultModeId: "ask",
+    modes: [
+      {
+        id: "ask",
+        label: "Ask first",
+        description: "Preview terminal commands before they run",
+        icon: "Shield",
+        colorTier: "safe",
+      },
+      {
+        id: "auto",
+        label: "Run safe commands",
+        description: "Run commands that do not look destructive, and ask before the rest",
+        icon: "ShieldCheck",
+        colorTier: "moderate",
+      },
+    ],
+    voice: {
+      enabled: true,
+      defaultModeId: "ask",
+    },
   },
 ];
 

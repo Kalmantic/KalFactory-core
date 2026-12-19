@@ -296,6 +296,30 @@ describe("provider readiness for new chats", () => {
     },
   );
 
+  it("prefers a ready Antigravity model over an authenticated Claude model", () => {
+    expect(
+      resolveNewChatModel({
+        entries: [
+          entry("claude", [model("claude", "sonnet", true)], "authenticated"),
+          entry("agy", [model("agy", "gemini", true)], "authenticated"),
+        ],
+        explicitDefault: null,
+      }),
+    ).toEqual({ providerId: "agy", modelId: "gemini" });
+  });
+
+  it("prefers open models over Claude when Antigravity is not ready", () => {
+    expect(
+      resolveNewChatModel({
+        entries: [
+          entry("claude", [model("claude", "sonnet", true)], "authenticated"),
+          entry("open-models", [model("open-models", "llama3.1", true)], "authenticated"),
+        ],
+        explicitDefault: null,
+      }),
+    ).toEqual({ providerId: "open-models", modelId: "llama3.1" });
+  });
+
   it("prioritizes Antigravity's actual provider ID over unknown providers", () => {
     const catalog = [
       entry("custom", [model("custom", "custom", true)], "authenticated"),

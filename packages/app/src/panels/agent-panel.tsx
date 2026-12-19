@@ -113,6 +113,7 @@ import { applyLegacyDaemonWorkspaceOwnership } from "@/workspace/legacy-daemon-w
 import type { WorkspaceFileOpenRequest } from "@/workspace/file-open";
 import { deriveSidebarStateBucket } from "@/utils/sidebar-agent-state";
 import { buildDraftAgentSetup, type ClientSlashCommand } from "@/client-slash-commands";
+import { handleTerminalSlashCommand } from "@/terminal-task/slash";
 
 interface ChatAgentStateShape {
   serverId: string | null;
@@ -1658,6 +1659,7 @@ function ActiveAgentComposer({
   const onSubmitResult = useAgentConversationSubmitResult();
   const { workspaceId, tabId, retargetCurrentTab } = paneContext;
   const { archiveAgent } = useArchiveAgent();
+  const openTab = useWorkspaceLayoutStore((state) => state.openTab);
   const closeWorkspaceTab = useWorkspaceLayoutStore((state) => state.closeTab);
   const hideWorkspaceAgent = useWorkspaceLayoutStore((state) => state.hideAgent);
   const unpinWorkspaceAgent = useWorkspaceLayoutStore((state) => state.unpinAgent);
@@ -1687,12 +1689,29 @@ function ActiveAgentComposer({
 
   const handleClientSlashCommand = useCallback(
     async (command: ClientSlashCommand) => {
+      const workspaceKey = buildWorkspaceTabPersistenceKey({ serverId, workspaceId });
+      const handled = await handleTerminalSlashCommand({
+        command,
+        cwd,
+        workspaceId: workspaceId || undefined,
+        client: useSessionStore.getState().sessions[serverId]?.client ?? null,
+        editText: agentInputDraft.editText,
+        openTerminal: (terminalId) => {
+          if (!workspaceKey) return;
+          openTab({
+            workspaceKey,
+            target: { kind: "terminal", terminalId },
+            intent: "new",
+          });
+        },
+      });
+      if (handled) return;
+
       const agent = resolveChatAgentFromSession(useSessionStore.getState(), serverId, agentId);
       if (!agent) {
         throw new Error("Agent not found");
       }
 
-      const workspaceKey = buildWorkspaceTabPersistenceKey({ serverId, workspaceId });
       if (workspaceKey) {
         unpinWorkspaceAgent(workspaceKey, agentId);
         hideWorkspaceAgent(workspaceKey, agentId);
@@ -1712,9 +1731,12 @@ function ActiveAgentComposer({
     },
     [
       agentId,
+      agentInputDraft.editText,
       archiveAgent,
+      cwd,
       closeWorkspaceTab,
       hideWorkspaceAgent,
+      openTab,
       retargetCurrentTab,
       serverId,
       tabId,

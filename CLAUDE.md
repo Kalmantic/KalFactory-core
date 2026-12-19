@@ -51,11 +51,14 @@ At the start of non-trivial work, list `docs/` and skim anything relevant to the
 | [docs/factory-floor.md](docs/factory-floor.md)                               | Floor chrome — host composer, Factory name vs git branch, clone inherit                                                           |
 | [docs/factory-medic.md](docs/factory-medic.md)                               | Factory Medic: the healer process outside the daemon, its files, adding a heal rule                                               |
 | [docs/run-modes.md](docs/run-modes.md)                                       | Run modes — the conversation starts an agent chat, a Factory run or a pull request run                                            |
+| [docs/ux/brief.md](docs/ux/brief.md)                                         | Desktop start screen — ethos, the clone line, intake, and what was cut                                                            |
 | [docs/factory-operations.md](docs/factory-operations.md)                     | Factory sidebar, attention, impact, and New PR operations-view contracts                                                          |
 | [docs/ai-coworkers.md](docs/ai-coworkers.md)                                 | AI CoWorker configuration, named samples, run snapshots, checklist evidence, and document delivery                                |
 | [docs/factory-station-instructions.md](docs/factory-station-instructions.md) | Station Goal and Governor Goal; F10 Floor-visible Given/When/Then cases; bundled receipts — not a harness-wide station.goal field |
 | [docs/service-proxy.md](docs/service-proxy.md)                               | Service proxy: exposing workspace scripts at public URLs, DNS setup, reverse proxy config                                         |
 | [docs/development.md](docs/development.md)                                   | Dev server, build sync gotchas, CLI reference, agent state, Playwright MCP                                                        |
+| [docs/first-run.md](docs/first-run.md)                                       | Clean install, Antigravity default, open models, and voice terminal tasks                                                         |
+| [docs/ux-shortcuts.md](docs/ux-shortcuts.md)                                 | Shortcuts that shipped, and the prioritized backlog                                                                               |
 | [docs/rpc-namespacing.md](docs/rpc-namespacing.md)                           | WebSocket RPC naming convention — dotted namespaces and `.request`/`.response` pairs                                              |
 | [docs/protocol-compatibility.md](docs/protocol-compatibility.md)             | Why app/daemon versions drift, protocol vs feature contract, capability gating, COMPAT tagging                                    |
 | [docs/protocol-validation.md](docs/protocol-validation.md)                   | zod-aot generated inbound WebSocket validation, patched compiler regressions, schema-purity rules                                 |
@@ -117,6 +120,12 @@ npm run format:check                 # Check formatting without writing
 Repo dev commands use checkout-local state by default. In this checkout, `OPENKALS_HOME` resolves to `.dev/openkals-home`, and `npm run cli -- ...` targets that same dev home automatically. The packaged desktop app and production-style daemon keep using `~/.openkals` on port `6767`.
 
 See [docs/development.md](docs/development.md) for full setup, build sync requirements, and debugging.
+
+## Builds
+
+- Do not use GitHub Actions to build the macOS app (it is expensive). Do not add or re-enable workflows that build the desktop app on GitHub-hosted runners.
+- Build the DMG locally on a Mac with `./mac-setup.sh --dmg` (same as `npm run mac:dmg`); output is `packages/desktop/release/github/KalFactory-R-Edition-mac-arm64.dmg`. The app name is KalFactory R Edition. The bundle id and the `open-Factory` userData directory stay as they are.
+- KalFactory-plugins and KalFactory-inspector are not required for the unsigned local DMG.
 
 ## Release candidate
 

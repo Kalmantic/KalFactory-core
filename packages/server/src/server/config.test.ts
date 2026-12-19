@@ -48,14 +48,14 @@ describe("server config", () => {
       path.join(openkalsHome, "config.json"),
       JSON.stringify({
         ...snapshot,
-        daemon: { ...snapshot.daemon, browserTools: { enabled: true } },
+        daemon: { ...snapshot.daemon, browserTools: { enabled: false } },
       }),
     );
 
     expect(
       resolveConfigFromPersisted(openkalsHome, snapshot, { env: {} }).browserToolsEnabled,
-    ).toBe(false);
-    expect(loadConfig(openkalsHome, { env: {} }).browserToolsEnabled).toBe(true);
+    ).toBe(true);
+    expect(loadConfig(openkalsHome, { env: {} }).browserToolsEnabled).toBe(false);
   });
 
   test("records mutable and startup launch overrides by persisted leaf", async () => {

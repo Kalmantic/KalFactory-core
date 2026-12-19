@@ -7,35 +7,39 @@ const { resolveElectronBuilderConfig } = require("./resolve-electron-builder-con
 test("self-hosted is the default resolved desktop package", () => {
   const config = resolveElectronBuilderConfig({});
   assert.equal(config.appId, "app.openfactory.desktop");
-  assert.equal(config.productName, "KalFactory");
+  assert.equal(config.productName, "KalFactory R Edition");
   assert.equal(config.executableName, "KalFactory");
   assert.equal(config.extraMetadata.openkalsDistribution, "self-hosted");
-  assert.deepEqual(config.protocols, [{ name: "KalFactory agent link", schemes: ["openkals"] }]);
+  assert.deepEqual(config.protocols, [
+    { name: "KalFactory R Edition agent link", schemes: ["openkals"] },
+  ]);
   assert.equal(config.publish, undefined);
   assert.equal(config.mac.publish, undefined);
   assert.equal(config.mac.artifactName, "KalFactory-${version}-${arch}.${ext}");
   assert.equal(config.linux.artifactName, "KalFactory-${version}-${arch}.${ext}");
   assert.equal(config.appImage.artifactName, "KalFactory-${arch}.${ext}");
   assert.equal(config.win.artifactName, "KalFactory-Setup-${version}-${arch}.${ext}");
-  assert.equal(config.linux.vendor, "KalFactory");
-  assert.match(config.linux.maintainer, /^KalFactory </);
+  assert.equal(config.linux.vendor, "KalFactory R Edition");
+  assert.match(config.linux.maintainer, /^KalFactory R Edition </);
 });
 
 test("official retains its marker without Firebase login or managed publishing", () => {
   const config = resolveElectronBuilderConfig({ OPENKALS_DISTRIBUTION: "official" });
   assert.equal(config.appId, "app.openfactory.desktop");
-  assert.equal(config.productName, "KalFactory");
+  assert.equal(config.productName, "KalFactory R Edition");
   assert.equal(config.executableName, "KalFactory");
   assert.equal(config.extraMetadata.openkalsDistribution, "official");
-  assert.deepEqual(config.protocols, [{ name: "KalFactory agent link", schemes: ["openkals"] }]);
+  assert.deepEqual(config.protocols, [
+    { name: "KalFactory R Edition agent link", schemes: ["openkals"] },
+  ]);
   assert.equal(config.publish, undefined);
   assert.equal(config.mac.publish, undefined);
   assert.equal(config.mac.artifactName, "KalFactory-${version}-${arch}.${ext}");
   assert.equal(config.linux.artifactName, "KalFactory-${version}-${arch}.${ext}");
   assert.equal(config.appImage.artifactName, "KalFactory-${arch}.${ext}");
   assert.equal(config.win.artifactName, "KalFactory-Setup-${version}-${arch}.${ext}");
-  assert.equal(config.linux.vendor, "KalFactory");
-  assert.match(config.linux.maintainer, /^KalFactory </);
+  assert.equal(config.linux.vendor, "KalFactory R Edition");
+  assert.match(config.linux.maintainer, /^KalFactory R Edition </);
 });
 
 test("bundled plugins have DMG copy headroom without retaining the temporary image size", () => {

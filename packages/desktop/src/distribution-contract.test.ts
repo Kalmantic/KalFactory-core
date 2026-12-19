@@ -9,7 +9,11 @@ describe("desktop distribution contract", () => {
         packagedMarker: "self-hosted",
         environment: { OPENKALS_DISTRIBUTION: "official" },
       }),
-    ).toMatchObject({ id: "self-hosted", productName: "KalFactory", officialUpdater: false });
+    ).toMatchObject({
+      id: "self-hosted",
+      productName: "KalFactory R Edition",
+      officialUpdater: false,
+    });
   });
 
   it("falls back to self-hosted for an older package with no marker", () => {
@@ -26,7 +30,7 @@ describe("desktop distribution contract", () => {
         isPackaged: false,
         environment: { OPENKALS_DISTRIBUTION: "official" },
       }).productName,
-    ).toBe("KalFactory");
+    ).toBe("KalFactory R Edition");
     expect(() =>
       resolveDesktopDistribution({
         isPackaged: false,
@@ -51,7 +55,7 @@ describe("desktop distribution contract", () => {
         isPackaged: true,
         testAppName: "KalFactory",
       }),
-    ).toEqual({ appName: "KalFactory", windowTitle: "KalFactory" });
+    ).toEqual({ appName: "KalFactory R Edition", windowTitle: "KalFactory R Edition" });
     expect(
       resolveDesktopDisplayNames({
         distribution,
