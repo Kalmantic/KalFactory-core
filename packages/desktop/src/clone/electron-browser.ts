@@ -130,13 +130,14 @@ function placeWindow(): { x: number; y: number; width: number; height: number } 
  */
 export async function launchElectronSite(
   _sessionId: string,
-  headless: boolean,
+  _headless: boolean,
 ): Promise<SiteBrowser> {
   prepareSession(PARTITION);
   const title = `${getDesktopDistribution().productName} browser`;
-  const win = new BrowserWindow({
+  // The person sees the in-app panel. This window only drives the same session.
+  let win = new BrowserWindow({
     title,
-    show: !headless,
+    show: false,
     ...placeWindow(),
     autoHideMenuBar: true,
     webPreferences: {
@@ -153,12 +154,38 @@ export async function launchElectronSite(
   });
   win.setTitle(title);
 
+  function live(): BrowserWindow {
+    if (!win.isDestroyed()) return win;
+    win = new BrowserWindow({
+      title,
+      show: false,
+      ...placeWindow(),
+      autoHideMenuBar: true,
+      webPreferences: {
+        partition: PARTITION,
+        preload: preloadPath(),
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: true,
+        backgroundThrottling: false,
+      },
+    });
+    return win;
+  }
+
   async function visit(url: string): Promise<ObservedPage> {
+    const current = live();
+    if (current.webContents.isDestroyed()) {
+      throw new Error("The browser closed. Reopen it, then continue.");
+    }
     mainStatus.set(PARTITION, null);
-    await win.loadURL(url);
+    await current.loadURL(url);
     await new Promise((resolve) => setTimeout(resolve, 500));
-    win.setTitle(title);
-    return observe(win, win.webContents.getURL() || url, PARTITION);
+    if (current.isDestroyed()) {
+      throw new Error("The browser closed. Reopen it, then continue.");
+    }
+    current.setTitle(title);
+    return observe(current, current.webContents.getURL() || url, PARTITION);
   }
 
   return {
@@ -166,7 +193,8 @@ export async function launchElectronSite(
     async captureLinked(from) {
       const origin = new URL(from.url).origin;
       const extra: ObservedPage[] = [];
-      const raw: unknown = await win.webContents.executeJavaScript(READ_DOM);
+      const current = live();
+      const raw: unknown = await current.webContents.executeJavaScript(READ_DOM);
       const dom = readDom(raw);
       for (const link of dom?.links ?? []) {
         if (extra.length >= 2) break;
@@ -186,9 +214,10 @@ export async function launchElectronSite(
         if (email && button) button.click();
         return Boolean(email);
       })()`;
-      await win.webContents.executeJavaScript(script);
+      const current = live();
+      await current.webContents.executeJavaScript(script);
       await new Promise((resolve) => setTimeout(resolve, 400));
-      return observe(win, win.webContents.getURL(), PARTITION);
+      return observe(current, current.webContents.getURL(), PARTITION);
     },
     async screenshot(url) {
       const page = await visit(url);

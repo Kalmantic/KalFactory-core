@@ -12,14 +12,26 @@ import {
 
 type Invoke = (command: string, args?: Record<string, unknown>) => Promise<unknown>;
 
-function desktopInvoke(): Invoke | null {
+const httpInvoke: Invoke = async (command, args) => {
+  const response = await fetch("http://127.0.0.1:7420/invoke", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ command, args }),
+  });
+  return response.json();
+};
+
+function desktopInvoke(): Invoke {
   const invoke = getDesktopHost()?.invoke;
-  return typeof invoke === "function" ? invoke : null;
+  return typeof invoke === "function" ? invoke : httpInvoke;
 }
 
 function message(error: unknown): string {
-  if (error instanceof Error) return error.message;
-  return "The line stopped.";
+  const raw = error instanceof Error ? error.message : "The line stopped.";
+  if (raw.includes("destroyed") || raw.includes("openkals:invoke")) {
+    return "The browser closed. Reopen it, then continue.";
+  }
+  return raw;
 }
 
 async function withImages(run: LineRun, invoke: Invoke): Promise<LineRun> {
@@ -123,6 +135,18 @@ export function useCloneLine() {
     [apply, invoke],
   );
 
+  const choose = useCallback(
+    async (id: string) => {
+      if (!invoke) return;
+      try {
+        await apply(await invoke("clone_choose", { id }));
+      } catch (reason) {
+        setError(message(reason));
+      }
+    },
+    [apply, invoke],
+  );
+
   const savePrompt = useCallback(
     async (roleId: string, prompt: string) => {
       if (!invoke) {
@@ -138,5 +162,5 @@ export function useCloneLine() {
     [apply, invoke],
   );
 
-  return { run, error, busy, desktop: invoke !== null, start, proceed, redirect, savePrompt };
+  return { run, error, busy, desktop: true, start, proceed, redirect, choose, savePrompt };
 }

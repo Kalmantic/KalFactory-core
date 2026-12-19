@@ -2,10 +2,19 @@ export const CLONE_STAGES = ["setup", "login", "capture", "design", "build", "ve
 
 export type CloneStage = (typeof CLONE_STAGES)[number] | "done";
 
+export interface DesignOption {
+  id: string;
+  title: string;
+  rationale: string;
+  detail: string;
+}
+
 export interface DesignChange {
   title: string;
   reason: string;
   detail: string;
+  options: DesignOption[];
+  selectedId: string | null;
 }
 
 export interface TeamRole {

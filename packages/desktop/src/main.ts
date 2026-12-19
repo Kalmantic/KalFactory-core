@@ -804,6 +804,8 @@ async function createWindow(
   const mainWindow = new BrowserWindow({
     title,
     ...resolveWindowBounds(restoredWindowState),
+    minWidth: 960,
+    minHeight: 640,
     show: false,
     backgroundColor: getWindowBackgroundColor(systemTheme),
     ...(iconPath ? { icon: iconPath } : {}),
@@ -1168,6 +1170,12 @@ async function bootstrap(): Promise<void> {
   });
   ensureNotificationCenterRegistration();
   registerDaemonManager();
+  const { restoreStudioApps } = await import("./studio/apps.js");
+  const { showStudioTray } = await import("./studio/tray.js");
+  void restoreStudioApps().catch((error) => log.warn("[studio] restore failed", error));
+  showStudioTray(await getEffectiveAppIconPath());
+  const { readLoginItem } = await import("./studio/prefs.js");
+  if (readLoginItem()) app.setLoginItemSettings({ openAtLogin: true });
   startDesktopDaemonWatchdog();
   void startDesktopMedic().catch((error) => log.warn("[medic] failed to start", error));
   await completeOrphanAuth();

@@ -29,23 +29,17 @@ Source Factory mode (`npm run dev:desktop`) and the signed pack (`scripts/releas
 
 The signed desktop release needs an Apple certificate and those sibling checkouts, and it fails closed without them. This command uses the same Electron app and electron-builder, with signing turned off and only the resources this repo can stage. It builds arm64 only.
 
-## Clone factory
+## Local studio
 
-The desktop start screen is the clone line. Paste or say a URL.
+The start screen is one prompt: describe an app, paste a URL to clone, or drop a screenshot.
 
-1. A local git project is created. The README says the folder stays on the machine.
-2. A browser window opens. A captcha, email check, second factor, or single sign-on pauses the line and keeps the session. Continue resumes in that same window.
-3. Key pages are stored signed out and signed in.
-4. The Designer proposes one change. Approve it, or rewrite the sentence.
-5. Frontend and backend files are written. Logos, colors, and remote images are not copied.
-6. The clone is served locally. The check looks for the headings and the change, records a visual delta, and repairs twice. Then it passes, or it pauses and files a Linear issue when a Linear team is connected.
-7. The original and the clone sit side by side.
+A generated app is Next.js, Tailwind, and a shadcn-style button. It lives in `~/KalFactory/apps/<name>` with a git commit per version. The preview is the running dev server. Each prompt makes a version with a thumbnail. Revert and Compare are on the version list. The app keeps serving after the window closes. The desktop menu bar lists running apps with Open and Copy URL. Keep running after login restarts them.
 
-One line on the screen: the clone stays on this machine and brand assets are not published.
+Antigravity is the default model. An OpenAI-compatible address is the other path. There is no Claude dependency.
 
-The team is generated per site and shown as editable prompts: Jason Cohen (PM), Julie Zhuo (Designer), Frontend, Backend. Files land in the project as `SPEC.md` and `team/*.md`.
+A pasted URL starts the clone. A public page goes to three design picks. A block or a sign-in pauses on that one step, with the site in the window. The team stays behind the screen. Show activity reveals the terminal. More holds sources and the other ways to start.
 
-On a browser that is not the desktop app, the same screen walks those stages so the line is visible. The desktop app is what opens the site and writes the project.
+If Node, Antigravity, or a model address is missing, the screen asks for that one thing.
 
 ## Ethos and cuts
 
@@ -88,14 +82,14 @@ None.
 
 ## Reasoning
 
-The product is the factory loop, and the first loop he can watch is a local clone of a site. The Mac app is built on his Mac with `./mac-setup.sh --dmg`. GitHub Actions is not used for that pack.
+The product is a local studio he can leave running. A prompt becomes a live preview, the next prompt makes a version, and the app stays up after the window closes. Cloning is one way in. The Mac app is built on his Mac with `./mac-setup.sh --dmg`. GitHub Actions is not used for that pack.
 
 ## Goals
 
-- The start screen is the clone line, with one design change and a side-by-side at the end.
-- The four prompts are generated, visible, and editable.
-- Intake has working folder, log, GitHub, and Linear adapters, and names the later sources.
-- The design brief states the ethos, the jobs, and the cuts.
+- The start screen is one prompt, with a live preview beside the versions.
+- Generated apps stay in `~/KalFactory/apps` and keep serving after the window closes.
+- First run asks for one missing piece: Node, Antigravity, or a model address.
+- A URL clone pauses on one step and offers three design picks.
 
 ## Non-goals
 
@@ -108,14 +102,12 @@ The product is the factory loop, and the first loop he can watch is a local clon
 
 Verified here, on Linux:
 
-- `packages/desktop/src/clone/run.test.ts`: a captcha pauses the line, Continue after sign-in reaches the design checkpoint, and approving the change builds a local project that passes `/health` plus the heading and design-change checks.
-- Dictation keeps a spoken terminal task as the goal when the composer is on the factory line.
+- `packages/desktop/src/clone/run.test.ts`: a captcha pauses the line, a public page reaches three design picks, and approving a change builds a local project that passes the check.
 - i18n keys match across locales.
-- `bash mac-setup.sh --check` prints the local DMG plan. There is no Mac app GitHub Actions workflow.
-- The web app at `/new` was walked on this machine: the URL field, the sign-in pause, the one design change with the four prompts, and the original-versus-clone pair. The desktop app is what opens a real site and writes the project.
+- The web start screen at `/new` was walked at 1280×800 in light and dark: the first-run model gap, the prompt, a generated app, two iterations, one revert, compare, the phone preview, and a clone of a local public page. After the window closed, the generated app still answered on its localhost URL.
 
 Needs his Mac:
 
-- The first open of the unsigned app, the microphone prompt, and Gatekeeper.
-- A real site in the desktop browser window, including a human pause.
+- The first open of the unsigned app, the menu bar item, and Gatekeeper.
+- Antigravity sign-in, or an OpenAI-compatible model address.
 - Run `./mac-setup.sh --dmg` and open the DMG.

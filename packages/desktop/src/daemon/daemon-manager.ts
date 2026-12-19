@@ -56,6 +56,7 @@ import {
   type DaemonRestartKind,
 } from "./daemon-watchdog.js";
 import { createCloneHandlers } from "../clone/commands.js";
+import { createStudioHandlers } from "../studio/commands.js";
 import { createIntakeHandlers } from "../intake/commands.js";
 import {
   createDesktopSettingsCommandHandlers,
@@ -958,6 +959,7 @@ export function createDaemonCommandHandlers(): Record<string, DesktopCommandHand
     delete_legacy_skill_selection: () => deleteLegacySkillSelection(),
     ...createIntakeHandlers(getopenKalsHome),
     ...createCloneHandlers(getopenKalsHome),
+    ...createStudioHandlers(),
   };
 }
 

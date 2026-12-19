@@ -113,7 +113,7 @@ function propose(runtime: CloneRuntime, run: CloneRun): CloneRun {
   run.design = design;
   run.team = teamFor(run.url, run.pages, design);
   run.stage = "design";
-  return pause(runtime, run, "design", design.detail);
+  return pause(runtime, run, "design", "Pick one change, edit it, or write your own.");
 }
 
 async function collect(
@@ -172,6 +172,8 @@ async function ingest(
   if (opened.humanReason || blocked) {
     return pause(runtime, run, "login", opened.humanReason ?? blocked ?? SIGN_IN);
   }
+  // A public page with no password does not need a sign-in step.
+  if (!opened.hasPassword) return propose(runtime, run);
   const identity = readIdentity(run.projectPath) ?? createIdentity();
   writeIdentity(run.projectPath, identity);
   const signed = await browser.trySignup(identity);
@@ -223,6 +225,9 @@ export async function openCloneInChrome(runtime: CloneRuntime): Promise<CloneRun
 
 async function buildAndVerify(runtime: CloneRuntime, run: CloneRun): Promise<CloneRun> {
   if (!run.design) return pause(runtime, run, "design", "The design change is missing.");
+  if (!run.design.selectedId) {
+    return pause(runtime, run, "design", "Pick one change, edit it, or write your own.");
+  }
   run.stage = "build";
   run.status = "running";
   run.checkpoint = null;
@@ -282,11 +287,28 @@ export async function continueCloneRun(runtime: CloneRuntime): Promise<CloneRun>
 export async function redirectCloneRun(text: string, runtime: CloneRuntime): Promise<CloneRun> {
   const run = requireRun(runtime);
   if (run.design && run.checkpoint === "design") {
-    run.design = { ...run.design, detail: text };
+    run.design = { ...run.design, detail: text, selectedId: "custom", title: "Your change" };
     run.team = teamFor(run.url, run.pages, run.design);
     return pause(runtime, run, "design", text);
   }
   return pause(runtime, run, run.checkpoint, text);
+}
+
+export function chooseCloneOption(id: string, runtime: CloneRuntime): CloneRun {
+  const run = requireRun(runtime);
+  const design = run.design;
+  if (!design) return pause(runtime, run, "design", "There is no change to pick yet.");
+  const picked = design.options.find((item) => item.id === id);
+  if (!picked) return pause(runtime, run, "design", "That change is not one of the three.");
+  run.design = {
+    ...design,
+    title: picked.title,
+    reason: picked.rationale,
+    detail: picked.detail,
+    selectedId: picked.id,
+  };
+  run.team = teamFor(run.url, run.pages, run.design);
+  return pause(runtime, run, "design", picked.detail);
 }
 
 export function saveClonePrompt(roleId: string, prompt: string, runtime: CloneRuntime): CloneRun {

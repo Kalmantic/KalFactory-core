@@ -5,7 +5,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { FactoryAccessNotice } from "@/plugins/run-mode/factory-access-notice";
 import type { RunMode } from "@/plugins/run-mode/run-mode";
 import { RunModeEmptyState } from "@/plugins/run-mode/run-mode-empty-state";
-import { CloneLine } from "./line";
+import { StudioHome } from "@/studio/home";
 
 export interface StartSlot {
   composer: ReactNode;
@@ -14,35 +14,42 @@ export interface StartSlot {
 
 export function placedStart(
   terminalLaunch: boolean,
+  activity: boolean,
   otherWork: boolean,
   terminalComposer: ReactNode,
   chatComposer: ReactNode,
   formStack: ReactNode,
 ): StartSlot {
-  if (terminalLaunch) return { composer: terminalComposer, form: formStack };
+  if (terminalLaunch && activity) return { composer: terminalComposer, form: null };
   if (otherWork) return { composer: chatComposer, form: formStack };
   return { composer: null, form: null };
 }
 
 export function LineHost({
   otherWork,
+  activity,
   runMode,
   serverId,
   onToggleOther,
+  onToggleActivity,
   onAcceptGoal,
 }: {
   otherWork: boolean;
+  activity: boolean;
   runMode: RunMode;
   serverId: string;
   onToggleOther: () => void;
+  onToggleActivity: () => void;
   onAcceptGoal: (goal: string) => void;
 }) {
   return (
     <View style={styles.host}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <CloneLine
+        <StudioHome
           otherWork={otherWork}
+          activity={activity}
           onToggleOther={onToggleOther}
+          onToggleActivity={onToggleActivity}
           onAcceptGoal={onAcceptGoal}
         />
         {otherWork ? <RunModeEmptyState mode={runMode} /> : null}

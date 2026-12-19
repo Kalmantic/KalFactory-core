@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { ObservedPage, SiteBrowser } from "./model.js";
-import { continueCloneRun, startCloneRun, type CloneRuntime } from "./run.js";
+import { chooseCloneOption, continueCloneRun, startCloneRun, type CloneRuntime } from "./run.js";
 import { serveCloneProject } from "./serve.js";
 
 const homes: string[] = [];
@@ -73,7 +73,9 @@ describe("clone line", () => {
     expect(started.pause).toContain("captcha");
     const next = await continueCloneRun(runtime(home, browser));
     expect(next.checkpoint).toBe("design");
-    expect(next.design?.title).toContain("Submit");
+    expect(next.design?.selectedId).toBeNull();
+    expect(next.design?.options).toHaveLength(3);
+    expect(next.design?.options[0]?.title).toContain("Submit");
     expect(next.team.map((role) => role.id)).toEqual(["pm", "designer", "frontend", "backend"]);
   });
 
@@ -83,9 +85,19 @@ describe("clone line", () => {
     const browser = scripted([page({})], signedIn);
     const started = await startCloneRun("https://example.test/", runtime(home, browser));
     expect(started.checkpoint).toBe("design");
+    chooseCloneOption("label", runtime(home, browser));
     const done = await continueCloneRun(runtime(home, browser));
     expect(done.status).toBe("passed");
     expect(done.stage).toBe("done");
     expect(done.report).toContain("one change");
+  });
+
+  it("proposes a change for a public page that has no sign-in", async () => {
+    const home = mkdtempSync(path.join(tmpdir(), "clone-line-"));
+    const open = page({ text: "Welcome", hasPassword: false, loggedIn: false });
+    const browser = scripted([open], open);
+    const started = await startCloneRun("https://example.test/", runtime(home, browser));
+    expect(started.checkpoint).toBe("design");
+    expect(started.design?.options).toHaveLength(3);
   });
 });

@@ -1781,6 +1781,7 @@ export function NewWorkspaceScreen({
   const supportsForgeSearch = useHostFeature(selectedServerId, "forgeSearch");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [otherWork, setOtherWork] = useState(false);
+  const [activity, setActivity] = useState(false);
   const [createdWorkspace, setCreatedWorkspace] = useState<ReturnType<
     typeof normalizeWorkspaceDescriptor
   > | null>(null);
@@ -1888,6 +1889,9 @@ export function NewWorkspaceScreen({
     }),
   });
   const composerState = chatDraft.composerState;
+  const toggleActivity = useCallback(() => {
+    setActivity((open) => !open);
+  }, []);
   const toggleOtherWork = useCallback(() => {
     setOtherWork((open) => !open);
   }, []);
@@ -2526,15 +2530,18 @@ export function NewWorkspaceScreen({
         <TitlebarDragRegion />
         <LineHost
           otherWork={otherWork}
+          activity={activity}
           runMode={runMode}
           serverId={selectedServerId}
           onToggleOther={toggleOtherWork}
+          onToggleActivity={toggleActivity}
           onAcceptGoal={acceptIntakeGoal}
         />
         <ReanimatedAnimated.View style={centeredStyle}>
           {
             placedStart(
               isTerminalLaunch,
+              activity,
               otherWork,
               <Composer
                 externalKeyboardShift
@@ -2598,7 +2605,7 @@ export function NewWorkspaceScreen({
               formStack,
             ).composer
           }
-          {placedStart(isTerminalLaunch, otherWork, null, null, formStack).form}
+          {placedStart(isTerminalLaunch, activity, otherWork, null, null, formStack).form}
           {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
         </ReanimatedAnimated.View>
       </View>

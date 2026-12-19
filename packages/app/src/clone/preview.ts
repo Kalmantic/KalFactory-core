@@ -12,10 +12,19 @@ export interface LineRole {
   prompt: string;
 }
 
+export interface LineDesignOption {
+  id: string;
+  title: string;
+  rationale: string;
+  detail: string;
+}
+
 export interface LineDesign {
   title: string;
   reason: string;
   detail: string;
+  options: LineDesignOption[];
+  selectedId: string | null;
 }
 
 export interface LineCompare {
@@ -30,7 +39,7 @@ export interface LineRun {
   url: string;
   stage: "setup" | "login" | "capture" | "design" | "build" | "verify" | "done";
   status: "running" | "paused" | "passed" | "failed";
-  checkpoint: "login" | "design" | "verify" | null;
+  checkpoint: "login" | "design" | "verify" | "blocked" | null;
   pause: string | null;
   pages: LinePage[];
   design: LineDesign | null;
@@ -81,6 +90,28 @@ const DESIGN: LineDesign = {
   reason: "A vague label makes the customer guess the outcome.",
   detail:
     "On the home page, the action labeled “Submit” becomes “Create your account”. Nothing else on the page changes.",
+  selectedId: null,
+  options: [
+    {
+      id: "label",
+      title: "Say what “Submit” does",
+      rationale: "A vague label makes the customer guess the outcome.",
+      detail:
+        "On the home page, the action labeled “Submit” becomes “Create your account”. Nothing else on the page changes.",
+    },
+    {
+      id: "primary",
+      title: "Keep one primary action",
+      rationale: "Two filled actions ask for a choice before the product is clear.",
+      detail: "Submit stays the only filled action. The other actions become quiet text links.",
+    },
+    {
+      id: "sentence",
+      title: "State the outcome beside the action",
+      rationale: "The page names the product and not what the customer has after they act.",
+      detail: "Under Submit, add one sentence: “You can start as soon as the account exists.”",
+    },
+  ],
 };
 
 /** The browser preview walks the same stages. The desktop app drives the real site. */

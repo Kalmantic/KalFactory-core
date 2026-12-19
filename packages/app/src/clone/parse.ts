@@ -22,7 +22,23 @@ function design(value: unknown): LineDesign | null {
   if (!("title" in value) || typeof value.title !== "string") return null;
   if (!("reason" in value) || typeof value.reason !== "string") return null;
   if (!("detail" in value) || typeof value.detail !== "string") return null;
-  return { title: value.title, reason: value.reason, detail: value.detail };
+  const options = "options" in value && Array.isArray(value.options) ? value.options : [];
+  const selectedId =
+    "selectedId" in value && typeof value.selectedId === "string" ? value.selectedId : null;
+  return {
+    title: value.title,
+    reason: value.reason,
+    detail: value.detail,
+    options: options.flatMap((item) => {
+      if (!item || typeof item !== "object") return [];
+      if (!("id" in item) || typeof item.id !== "string") return [];
+      if (!("title" in item) || typeof item.title !== "string") return [];
+      if (!("rationale" in item) || typeof item.rationale !== "string") return [];
+      if (!("detail" in item) || typeof item.detail !== "string") return [];
+      return [{ id: item.id, title: item.title, rationale: item.rationale, detail: item.detail }];
+    }),
+    selectedId,
+  };
 }
 
 function team(value: unknown): LineRole[] {
@@ -47,7 +63,7 @@ function team(value: unknown): LineRole[] {
 
 const STAGES = ["setup", "login", "capture", "design", "build", "verify", "done"] as const;
 const STATUSES = ["running", "paused", "passed", "failed"] as const;
-const CHECKPOINTS = ["login", "design", "verify"] as const;
+const CHECKPOINTS = ["login", "design", "verify", "blocked"] as const;
 
 function compares(value: unknown) {
   if (!Array.isArray(value)) return [];
