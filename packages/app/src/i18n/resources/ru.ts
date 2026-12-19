@@ -1807,6 +1807,16 @@ export const ru: TranslationResources = {
     researchReady: "Исследование и интервью готовы.",
     pasteNotes: "Вставьте настоящие заметки интервью",
     yourTeam: "Ваша команда",
+    teamHelp:
+      "Девять человек работают в этом порядке. Измените персону, чтобы поменять, как они думают.",
+    thinksLikeName: "думает как {{name}}",
+    editPersona: "Изменить персону",
+    resetDefault: "Вернуть по умолчанию",
+    savePersona: "Сохранить",
+    personaName: "Имя",
+    personaPrompt: "Инструкция",
+    personaSaveFailed: "Не удалось сохранить эту персону. Попробуйте ещё раз.",
+    personaResetFailed: "Не удалось вернуть эту персону. Попробуйте ещё раз.",
   },
   openProject: {
     tagline: "Одни агенты создают, другие проверяют, контекст передаётся дальше.",

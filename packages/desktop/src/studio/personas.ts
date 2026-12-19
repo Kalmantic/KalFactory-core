@@ -169,3 +169,10 @@ export function savePersona(next: Persona): Persona {
 export function personaFor(id: RoleId): Persona {
   return ensureTeam().find((item) => item.id === id) ?? DEFAULT_PERSONAS[0]!;
 }
+
+/** Restore one persona file to the built-in default. */
+export function resetPersona(id: RoleId): Persona {
+  const fallback = DEFAULT_PERSONAS.find((item) => item.id === id);
+  if (!fallback) throw new Error("That role is not on the team.");
+  return savePersona(fallback);
+}

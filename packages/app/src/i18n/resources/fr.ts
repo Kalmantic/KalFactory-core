@@ -1841,6 +1841,16 @@ export const fr: TranslationResources = {
     researchReady: "La recherche et les entretiens sont prêts.",
     pasteNotes: "Collez de vraies notes d'entretien",
     yourTeam: "Votre équipe",
+    teamHelp:
+      "Neuf personnes travaillent dans cet ordre. Modifiez une persona pour changer leur façon de penser.",
+    thinksLikeName: "pense comme {{name}}",
+    editPersona: "Modifier la persona",
+    resetDefault: "Rétablir les valeurs par défaut",
+    savePersona: "Enregistrer",
+    personaName: "Nom",
+    personaPrompt: "Consigne",
+    personaSaveFailed: "Impossible d'enregistrer cette persona. Réessayez.",
+    personaResetFailed: "Impossible de rétablir cette persona. Réessayez.",
   },
   openProject: {
     tagline: "Des agents construisent, d’autres vérifient, le contexte suit.",

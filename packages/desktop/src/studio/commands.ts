@@ -18,7 +18,7 @@ import { readBottleneck } from "./bottleneck.js";
 import { readBugReport } from "./bugs.js";
 import { logHoldLine, scanAndHeal, startWatch } from "./watch.js";
 import { readStudioNotes, saveInterviewNotes } from "./notes.js";
-import { ensureTeam, savePersona, ROLE_IDS, type RoleId } from "./personas.js";
+import { ensureTeam, resetPersona, savePersona, ROLE_IDS, type RoleId } from "./personas.js";
 import { readArtifact, readTeamStatus } from "./team-run.js";
 import { detectSetup } from "./detect.js";
 import { installAgy } from "./install-agy.js";
@@ -101,6 +101,10 @@ export function createStudioHandlers(): Record<string, DesktopCommandHandler> {
         })
         .parse(args ?? {});
       return { persona: savePersona(parsed) };
+    },
+    studio_team_reset: (args) => {
+      const parsed = z.object({ id: z.enum(ROLE_IDS) }).parse(args ?? {});
+      return { persona: resetPersona(parsed.id) };
     },
     studio_artifact: (args) => {
       const parsed = z

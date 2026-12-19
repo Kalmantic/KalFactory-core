@@ -120,7 +120,7 @@ export function CloneStep({
           outcome={outcome}
         />
         {bottleneck ? <BottleneckCard line={bottleneck} /> : null}
-        <TeamNotes team={run.team} note={outcome} thinksLike={t("studio.thinksLike")} />
+        <TeamNotes team={run.team} note={outcome} />
         {checkpoint === "blocked" ? (
           <BlockedTurn
             host={hostOf(run.url)}

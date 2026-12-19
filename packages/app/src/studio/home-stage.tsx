@@ -150,11 +150,7 @@ export function StudioStage({
               active={2}
               outcome={progress ?? t("studio.buildingNow")}
             />
-            <TeamNotes
-              team={[]}
-              note={progress ?? t("studio.making")}
-              thinksLike={t("studio.thinksLike")}
-            />
+            <TeamNotes team={[]} note={progress ?? t("studio.making")} />
             <BottleneckCard line={bottleneck ?? t("studio.workingNow")} />
           </View>
           <View style={styles.preview}>

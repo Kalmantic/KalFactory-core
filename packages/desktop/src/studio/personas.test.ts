@@ -10,7 +10,7 @@ vi.mock("node:os", async () => {
   return { ...actual, homedir: () => home };
 });
 
-const { ensureTeam, savePersona } = await import("./personas.js");
+const { ensureTeam, resetPersona, savePersona } = await import("./personas.js");
 
 afterEach(() => {
   rmSync(path.join(home, "KalFactory"), { recursive: true, force: true });
@@ -30,5 +30,7 @@ describe("ensureTeam", () => {
     expect(again.find((item) => item.id === "pm")?.persona).toBe("Edited PM");
     savePersona({ ...again[0]!, persona: "Jason Cohen" });
     expect(ensureTeam()[0]?.persona).toBe("Jason Cohen");
+    expect(resetPersona("researcher").persona).toBe("April Dunford");
+    expect(ensureTeam()[0]?.persona).toBe("April Dunford");
   });
 });

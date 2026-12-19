@@ -1,68 +1,35 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 
-import { EditingTextInput } from "@/components/ui/text-input";
+import { SettingsSection } from "@/screens/settings/settings-section";
 import { studioInvoke } from "./client";
+import { PersonaSheet } from "./persona-sheet";
+import { TeamStrip } from "./team-avatar";
+import { TeamMemberCard } from "./team-card";
+import { readTeam, who, type Persona } from "./team-member";
 
-interface Persona {
-  id: string;
-  role: string;
-  persona: string;
-  principle: string;
-  model: string;
-  prompt: string;
-}
-
-function readTeam(value: unknown): Persona[] {
-  if (!value || typeof value !== "object" || !("team" in value) || !Array.isArray(value.team)) {
-    return [];
-  }
-  return value.team.flatMap((item) => {
-    if (!item || typeof item !== "object") return [];
-    if (!("id" in item) || typeof item.id !== "string") return [];
-    if (!("role" in item) || typeof item.role !== "string") return [];
-    if (!("persona" in item) || typeof item.persona !== "string") return [];
-    if (!("principle" in item) || typeof item.principle !== "string") return [];
-    if (!("model" in item) || typeof item.model !== "string") return [];
-    if (!("prompt" in item) || typeof item.prompt !== "string") return [];
-    return [
-      {
-        id: item.id,
-        role: item.role,
-        persona: item.persona,
-        principle: item.principle,
-        model: item.model,
-        prompt: item.prompt,
-      },
-    ];
-  });
-}
-
-function MemberEditor({ member, onSaved }: { member: Persona; onSaved: (next: Persona) => void }) {
-  const { t } = useTranslation();
-  const [prompt, setPrompt] = useState(member.prompt);
-  const save = useCallback(() => {
-    const next = { ...member, prompt };
-    void (async () => {
-      await studioInvoke("studio_team_save", next);
-      onSaved(next);
-    })();
-  }, [member, onSaved, prompt]);
+function MemberCard({
+  member,
+  thinksLike,
+  editLabel,
+  onEdit,
+}: {
+  member: Persona;
+  thinksLike: string;
+  editLabel: string;
+  onEdit: (id: string) => void;
+}) {
+  const edit = useCallback(() => onEdit(member.id), [member.id, onEdit]);
   return (
-    <View style={styles.member} testID={`factory-team-${member.id}`}>
-      <Text style={styles.body}>
-        {member.role} · {t("studio.thinksLike")} {member.persona}
-      </Text>
-      <Text style={styles.meta}>{member.principle}</Text>
-      <Text style={styles.meta}>{member.model}</Text>
-      <EditingTextInput
-        initialValue={member.prompt}
-        onChangeText={setPrompt}
-        onSubmitEditing={save}
-        multiline
-        testID={`factory-team-prompt-${member.id}`}
+    <View style={styles.cell}>
+      <TeamMemberCard
+        member={member}
+        thinksLike={thinksLike}
+        editLabel={editLabel}
+        onEdit={edit}
+        testID={`factory-team-${member.id}`}
       />
     </View>
   );
@@ -72,8 +39,7 @@ function MemberEditor({ member, onSaved }: { member: Persona; onSaved: (next: Pe
 export function TeamSettings() {
   const { t } = useTranslation();
   const [team, setTeam] = useState<Persona[]>([]);
-  const [open, setOpen] = useState(false);
-  const toggle = useCallback(() => setOpen((value) => !value), []);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   useEffect(() => {
     void studioInvoke("studio_team")
@@ -84,27 +50,45 @@ export function TeamSettings() {
   const saved = useCallback((next: Persona) => {
     setTeam((current) => current.map((item) => (item.id === next.id ? next : item)));
   }, []);
+  const close = useCallback(() => setEditingId(null), []);
+  const editing = team.find((item) => item.id === editingId) ?? null;
+  const strip = team.map((member) => ({ id: member.id, name: who(member) }));
 
   return (
-    <View style={styles.page} testID="factory-your-team">
-      <Pressable onPress={toggle} testID="factory-your-team-open">
-        <Text style={styles.label}>{t("studio.yourTeam")}</Text>
-      </Pressable>
-      {open
-        ? team.map((member) => <MemberEditor key={member.id} member={member} onSaved={saved} />)
-        : team.map((member) => (
-            <Text key={member.id} style={styles.body}>
-              {member.role} · {t("studio.thinksLike")} {member.persona}
-            </Text>
-          ))}
-    </View>
+    <SettingsSection title={t("studio.yourTeam")} testID="factory-your-team">
+      <Text style={styles.help}>{t("studio.teamHelp")}</Text>
+      <TeamStrip members={strip} testID="factory-team-strip" />
+      <View style={styles.grid}>
+        {team.map((member) => (
+          <MemberCard
+            key={member.id}
+            member={member}
+            thinksLike={t("studio.thinksLikeName", { name: member.persona })}
+            editLabel={t("studio.editPersona")}
+            onEdit={setEditingId}
+          />
+        ))}
+      </View>
+      {editing ? (
+        <PersonaSheet key={editing.id} member={editing} onClose={close} onSaved={saved} />
+      ) : null}
+    </SettingsSection>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  page: { gap: theme.spacing[2] },
-  member: { gap: theme.spacing[1] },
-  label: { color: theme.colors.foreground, fontSize: 16 },
-  body: { color: theme.colors.foreground, fontSize: 16 },
-  meta: { color: theme.colors.foreground, fontSize: 15 },
+  help: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+  },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: theme.spacing[3],
+  },
+  cell: {
+    flexGrow: 1,
+    flexBasis: 280,
+    minWidth: 0,
+  },
 }));
