@@ -1,6 +1,6 @@
 # Self-hosting
 
-Software Factory by Open Factory AI runs agent processes and workspaces on your
+KalFactory by Kalmantic runs agent processes and workspaces on your
 host. Core contains the daemon, desktop/mobile/web clients, CLI, plugin SDK,
 encrypted relay, pairing assets and Firebase host-claim rules.
 
@@ -26,7 +26,7 @@ own deployment account and domain; account identifiers are deployment settings,
 not source defaults. The relay carries encrypted client/daemon traffic. A direct
 connection needs no relay. Set `OPENKALS_RELAY_ENDPOINT`, `OPENKALS_RELAY_USE_TLS`
 and `OPENKALS_APP_BASE_URL` for your own deployment. The source defaults to a
-loopback relay/browser endpoint, not the managed Open Factory AI services. See [Architecture](architecture.md).
+loopback relay/browser endpoint, not the managed KalFactory services. See [Architecture](architecture.md).
 
 The optional Hub connector is independent of relay pairing. Its separate service
 is outside this source distribution. The app does not enroll a host automatically.

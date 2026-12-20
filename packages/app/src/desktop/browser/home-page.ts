@@ -6,7 +6,7 @@ import { createValidatedPersistStorage } from "@/storage/validated-persist-stora
 import { normalizeBrowserUrl } from "./store/state";
 
 /** What a new browser tab opens when nothing asked for a page. */
-export const DEFAULT_BROWSER_HOME_PAGE = "https://openfactoryai.co/";
+export const DEFAULT_BROWSER_HOME_PAGE = "https://www.kalmantic.com/kalfactory";
 export const BLANK_BROWSER_PAGE = "about:blank";
 
 interface BrowserHomePageState {
