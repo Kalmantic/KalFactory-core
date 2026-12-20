@@ -1821,6 +1821,12 @@ export const es: TranslationResources = {
     keepApps: "Mantener las apps en marcha",
     keepOn: "Las apps arrancan al iniciar sesión",
     keepOff: "Arrancar las apps al iniciar sesión",
+    cloneFactoryWorker: "Trabajador de CloneFactory",
+    cloneFactoryOn: "Este Mac toma trabajos de CloneFactory",
+    cloneFactoryOff: "El trabajador está apagado",
+    cloneFactoryHelp: "Solo salida. Pega la URL del frente y el token de emparejamiento.",
+    cloneFactoryFront: "URL del frente",
+    cloneFactoryToken: "Token de emparejamiento",
     sources: "Fuentes",
     sourcesHelp:
       "Una URL o una captura puede empezar un clon. Suéltala en la pantalla de pregunta.",

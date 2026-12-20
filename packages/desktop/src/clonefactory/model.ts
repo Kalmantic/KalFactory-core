@@ -48,7 +48,7 @@ async function askCapped(prompt: string, base: string, model: string): Promise<s
       max_tokens: 400,
       messages: [{ role: "user", content: prompt }],
     }),
-    signal: AbortSignal.timeout(60000),
+    signal: AbortSignal.timeout(120000),
   });
   if (!response.ok) throw new Error("The model address did not answer. Check it, then try again.");
   const body: unknown = await response.json();
@@ -91,8 +91,14 @@ export async function askFactoryModel(prompt: string): Promise<{ text: string; p
   }
   if (await ollamaReady()) {
     const model = process.env.OPENAI_MODEL?.trim() || (await firstOllamaModel()) || "qwen-local";
-    const text = await askCapped(prompt, "http://127.0.0.1:11434/v1", model);
-    return { text, provider: "Ollama" };
+    try {
+      const text = await askCapped(prompt, "http://127.0.0.1:11434/v1", model);
+      return { text, provider: "Ollama" };
+    } catch {
+      // One slow local answer should not fail the whole run.
+      const text = await askCapped(prompt, "http://127.0.0.1:11434/v1", model);
+      return { text, provider: "Ollama" };
+    }
   }
   throw new Error(
     "No model answered. Sign in to Antigravity, or set the model address, then try again.",
@@ -101,7 +107,7 @@ export async function askFactoryModel(prompt: string): Promise<{ text: string; p
 
 export function calmError(error: unknown): string {
   const raw = error instanceof Error ? error.message : "That step stopped.";
-  if (/stack|exception|ECONN|ENOENT/i.test(raw)) {
+  if (/stack|exception|ECONN|ENOENT|timeout|aborted/i.test(raw)) {
     return "The factory hit a snag. You can try again with another public page.";
   }
   return raw.length > 180

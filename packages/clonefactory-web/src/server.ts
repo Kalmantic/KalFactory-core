@@ -1,22 +1,30 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { cloneFactoryRoot, requestsPath, runDir } from "./paths.js";
-import { runFactory } from "./pipeline.js";
+import { createJob } from "./jobs.js";
 import { recordRun } from "./limits.js";
+import { pairingToken } from "./pairing.js";
+import { cloneFactoryRoot, requestsPath } from "./paths.js";
 import {
+  handleAsset,
+  handleClaim,
+  handleCloneShot,
   handleCopy,
+  handleHello,
   handlePlan,
   handlePreview,
   handleRun,
   handleShot,
   handleStart,
+  handleStatus,
   handleValidate,
+  handleWorkerBlob,
+  handleWorkerUpdate,
   json,
   readBody,
+  requireWorker,
   send,
 } from "./routes.js";
 import { findByToken, writeRun } from "./store.js";
@@ -45,36 +53,13 @@ function startRun(input: {
   email: string;
   domain: string;
 }): RunRecord {
-  const id = randomBytes(6).toString("hex");
-  const token = randomBytes(24).toString("hex");
-  const run: RunRecord = {
-    id,
-    token,
-    url: input.url,
-    note: input.note,
-    companySite: input.companySite,
-    email: input.email,
-    domain: input.domain,
-    screen: "build",
-    status: "running",
-    error: null,
-    startedAt: Date.now(),
-    finishedAt: null,
-    members: [],
-    pages: [],
-    previewHtml: "",
-    estimate: null,
-    requestSaved: false,
-    provider: "Antigravity",
-  };
-  mkdirSync(runDir(id), { recursive: true });
-  writeRun(run);
-  recordRun(input.domain, id);
-  void runFactory(run);
+  const run = createJob(input);
+  recordRun(input.domain, run.id);
+  if (run.status === "waiting") saveRequest(run, "busy");
   return run;
 }
 
-function saveRequest(run: RunRecord): void {
+function saveRequest(run: RunRecord, reason: string): void {
   mkdirSync(cloneFactoryRoot(), { recursive: true });
   const prior = existsSync(requestsPath())
     ? (JSON.parse(readFileSync(requestsPath(), "utf8")) as unknown[])
@@ -85,6 +70,7 @@ function saveRequest(run: RunRecord): void {
     domain: run.domain,
     url: run.url,
     runId: run.id,
+    reason,
   });
   writeFileSync(requestsPath(), `${JSON.stringify(prior, null, 2)}\n`);
 }
@@ -104,7 +90,43 @@ async function handleStatic(
     send(res, 200, publicFile(name) ?? "", mime(name));
     return true;
   }
+  if (pathname === "/pair") {
+    send(
+      res,
+      200,
+      `<!doctype html><meta name="robots" content="noindex"><p>Pairing token</p><pre>${pairingToken()}</pre>`,
+      "text/html; charset=utf-8",
+    );
+    return true;
+  }
   return false;
+}
+
+async function handleWorker(
+  req: IncomingMessage,
+  res: ServerResponse,
+  pathname: string,
+): Promise<boolean> {
+  if (!pathname.startsWith("/api/worker/")) return false;
+  if (!requireWorker(req, res)) return true;
+  if (req.method === "POST" && pathname === "/api/worker/hello") {
+    await handleHello(req, res);
+    return true;
+  }
+  if (req.method === "POST" && pathname === "/api/worker/claim") {
+    handleClaim(res);
+    return true;
+  }
+  if (req.method === "POST" && pathname === "/api/worker/update") {
+    await handleWorkerUpdate(req, res);
+    return true;
+  }
+  if (req.method === "POST" && pathname === "/api/worker/blob") {
+    await handleWorkerBlob(req, res);
+    return true;
+  }
+  json(res, 404, { error: "Not found" });
+  return true;
 }
 
 async function handleApi(
@@ -114,6 +136,10 @@ async function handleApi(
 ): Promise<boolean> {
   if (req.method === "GET" && pathname === "/api/copy") {
     handleCopy(res);
+    return true;
+  }
+  if (req.method === "GET" && pathname === "/api/status") {
+    handleStatus(res);
     return true;
   }
   if (req.method === "POST" && pathname === "/api/validate") {
@@ -135,7 +161,7 @@ async function handleApi(
       json(res, 404, { error: "That clone is private." });
       return true;
     }
-    saveRequest(run);
+    saveRequest(run, "cta");
     run.requestSaved = true;
     run.screen = "thanks";
     writeRun(run);
@@ -157,6 +183,16 @@ function handlePrivate(req: IncomingMessage, res: ServerResponse, pathname: stri
     handleShot(res, shotMatch[1] ?? "", shotMatch[2] ?? "");
     return true;
   }
+  const cloneMatch = pathname.match(/^\/api\/run\/([a-f0-9]+)\/clone\/([^/]+)$/);
+  if (cloneMatch) {
+    handleCloneShot(res, cloneMatch[1] ?? "", cloneMatch[2] ?? "");
+    return true;
+  }
+  const assetMatch = pathname.match(/^\/api\/run\/([a-f0-9]+)\/asset\/([^/]+)$/);
+  if (assetMatch) {
+    handleAsset(res, assetMatch[1] ?? "", assetMatch[2] ?? "");
+    return true;
+  }
   const previewMatch = pathname.match(/^\/run\/([a-f0-9]+)\/preview$/);
   if (previewMatch) {
     handlePreview(res, previewMatch[1] ?? "");
@@ -168,6 +204,7 @@ function handlePrivate(req: IncomingMessage, res: ServerResponse, pathname: stri
 async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const url = new URL(req.url ?? "/", `http://${HOST}:${PORT}`);
   if (await handleStatic(req, res, url.pathname)) return;
+  if (await handleWorker(req, res, url.pathname)) return;
   if (await handleApi(req, res, url.pathname)) return;
   if (handlePrivate(req, res, url.pathname)) return;
   send(res, 404, "Not found", "text/plain");
@@ -182,5 +219,7 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  process.stdout.write(`CloneFactory is on http://${HOST}:${PORT}\n`);
+  process.stdout.write(`CloneFactory front is on http://${HOST}:${PORT}\n`);
+  process.stdout.write(`Pairing token: ${pairingToken()}\n`);
+  process.stdout.write(`Pairing page: http://${HOST}:${PORT}/pair\n`);
 });

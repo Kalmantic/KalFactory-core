@@ -42,6 +42,7 @@
     "test:e2e:mobile": "./scripts/test-mobile-agent-device.sh",
     "dev:website": "npm run dev --workspace=@openkals/website",
     "clonefactory": "npm run start --workspace=@kalfactory/clonefactory-web",
+    "clonefactory:worker": "tsx packages/desktop/src/clonefactory/headless.ts",
     "clonefactory:reset": "npm run reset --workspace=@kalfactory/clonefactory-web",
     "postinstall": "node scripts/postinstall-patches.mjs",
     "prepare": "lefthook install --force",

@@ -1,4 +1,4 @@
-import type { RoleId } from "../../desktop/src/studio/personas.js";
+import type { RoleId } from "../studio/personas.js";
 import { DEFAULT_PERSONAS } from "./desktop.js";
 import type { MemberState } from "./types.js";
 
@@ -8,8 +8,8 @@ export const STAGE_NOTES: Record<RoleId, string> = {
   pm: "Cutting the work down to what a customer would actually use.",
   designer: "Laying out the screens and one clear next action.",
   architect: "Writing a simple plan and the effort for each page.",
-  frontend: "Building the local pages from the captured words.",
-  backend: "Adding the local server the pages need.",
+  frontend: "Building the Next.js clone from the captured layout, styles, and images.",
+  backend: "Starting the Next.js clone so the pages can be opened.",
   tester: "Checking the pages against the brief.",
   verifier: "Comparing the clone to the public pages before done.",
 };

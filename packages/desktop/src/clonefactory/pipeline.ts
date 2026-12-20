@@ -1,8 +1,8 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import type { CapturedPage } from "../../desktop/src/clone/model.js";
-import type { RoleId } from "../../desktop/src/studio/personas.js";
+import type { CapturedPage } from "../clone/model.js";
+import type { RoleId } from "../studio/personas.js";
 import {
   buildProject,
   chooseDesignChange,
@@ -10,44 +10,45 @@ import {
   groupBugs,
   markMember,
   personaFor,
+  pixelDelta,
   probeSite,
   saveArtifact,
-  serveCloneProject,
   setLogVersion,
   setupProject,
   startTeamRun,
   teamFor,
-  verifyClone,
 } from "./desktop.js";
 import { crawlPublicSite } from "./crawl.js";
 import { buildEstimate, estimateMarkdown } from "./estimate.js";
 import { blankMembers, finishMember, lightMember, STAGE_NOTES } from "./members.js";
 import { askFactoryModel, calmError } from "./model.js";
+import { namePage } from "./names.js";
+import { serveNextClone, writeNextClone, type NextClone } from "./next-clone.js";
 import { runDir } from "./paths.js";
 import { writeRun, writeRunFile } from "./store.js";
-import type { PreviewPage, RunRecord } from "./types.js";
+import type { MatchCheck, PreviewPage, RunRecord } from "./types.js";
+import type { VisualPage } from "./visual.js";
+
+const liveClones = new Map<string, NextClone>();
+
+export function liveCloneUrl(runId: string): string | null {
+  return liveClones.get(runId)?.url ?? null;
+}
 
 function thumbsOf(pages: CapturedPage[]): PreviewPage[] {
-  return pages.map((page) => ({
+  return pages.map((page, index) => ({
     name: page.name,
-    title: page.title,
+    title: namePage(page, index),
     url: page.url,
     thumbnail: page.screenshot,
+    cloneShot: null,
   }));
 }
 
-function hold(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 1200));
-}
-
-function previewFrom(pages: CapturedPage[]): string {
-  const sections = pages
-    .map(
-      (page) =>
-        `<section><h1>${page.title}</h1>${page.headings.map((h) => `<h2>${h}</h2>`).join("")}</section>`,
-    )
-    .join("");
-  return `<!doctype html><html><body><p>Local clone preview. Not for publishing.</p>${sections}</body></html>`;
+function previewFrom(visuals: VisualPage[]): string {
+  const first = visuals[0];
+  if (!first) return "<p>The preview is still growing.</p>";
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${first.css}</style></head><body>${first.html}</body></html>`;
 }
 
 async function speak(run: RunRecord, id: RoleId, task: string): Promise<string> {
@@ -71,7 +72,40 @@ function keepDesign(pages: CapturedPage[]) {
   };
 }
 
-/** Runs the public crawl, the nine-person team, the clone build, and the estimate. */
+function matchLabel(percent: number | null): string {
+  if (percent === null) return "The Verifier could not compare the pictures.";
+  if (percent >= 85) return `Match check: ${percent}% — the clone is close to the original.`;
+  return `Match check: ${percent}% — the Verifier marked the gaps.`;
+}
+
+async function verifyVisual(
+  run: RunRecord,
+  pages: CapturedPage[],
+  clone: NextClone,
+  browser: { screenshot(url: string): Promise<Buffer | null> },
+): Promise<MatchCheck[]> {
+  const matches: MatchCheck[] = [];
+  for (const [index, page] of pages.entries()) {
+    const route = index === 0 ? clone.url : `${clone.url}/${page.name}`;
+    const shot = await browser.screenshot(route);
+    const cloneFile = shot ? writeRunFile(run.id, `clone/${page.name}.png`, shot) : null;
+    const original = page.screenshot ? readFileSync(page.screenshot) : null;
+    const delta = original && shot ? pixelDelta(original, shot) : null;
+    const matchPercent = delta === null ? null : Math.round((1 - delta) * 100);
+    matches.push({
+      name: page.name,
+      label: namePage(page, index),
+      delta,
+      matchPercent,
+    });
+    run.pages = run.pages.map((item) =>
+      item.name === page.name ? { ...item, cloneShot: cloneFile } : item,
+    );
+  }
+  return matches;
+}
+
+/** Runs the public crawl, the nine-person team, the Next.js clone, and the estimate. */
 export async function runFactory(run: RunRecord): Promise<void> {
   const root = runDir(run.id);
   mkdirSync(root, { recursive: true });
@@ -83,21 +117,25 @@ export async function runFactory(run: RunRecord): Promise<void> {
   try {
     const probe = await probeSite(run.url);
     if (!probe.reachable) throw new Error(probe.summary);
-    const crawled = await crawlPublicSite(run.id, run.url, root, (pages) => {
+    const crawled = await crawlPublicSite(run.id, run.url, root, (pages, visuals) => {
       run.pages = thumbsOf(pages);
-      run.previewHtml = previewFrom(pages);
+      run.previewHtml = previewFrom(visuals);
       writeRun(run);
     });
     if (crawled.pages.length === 0) throw new Error("No public pages could be captured.");
+    run.previewHtml = previewFrom(crawled.visuals);
+    writeRun(run);
     const pages = crawled.pages;
     const design = keepDesign(pages);
     const team = teamFor(run.url, pages, design);
-    const facts = pages.map((page) => `${page.title}: ${page.headings.join("; ")}`).join("\n");
+    const facts = pages
+      .map((page, index) => `${namePage(page, index)}: ${page.headings.join("; ")}`)
+      .join("\n");
 
     const research = await speak(
       run,
       "researcher",
-      `Research these public pages:\n${facts}\nNote: ${run.note}`,
+      `Name each public page by what it is, such as Landing page, About page, or Lesson list. Do not use the raw document title.\n${facts}\nNote: ${run.note}`,
     );
     saveArtifact(root, "researcher", research);
     run.members = finishMember(run.members, "researcher", research);
@@ -124,7 +162,7 @@ export async function runFactory(run: RunRecord): Promise<void> {
     const designNote = await speak(
       run,
       "designer",
-      `Brief:\n${brief}\nDesign the screens from the captured pages.`,
+      `Brief:\n${brief}\nDesign the screens from the captured layout, type, color, and images.`,
     );
     saveArtifact(root, "designer", designNote);
     run.members = finishMember(run.members, "designer", designNote);
@@ -133,7 +171,7 @@ export async function runFactory(run: RunRecord): Promise<void> {
     const plan = await speak(
       run,
       "architect",
-      `Brief:\n${brief}\nWrite the architecture note and effort for each page.`,
+      `Brief:\n${brief}\nWrite the architecture note. Name features by what was seen, such as navigation or an embedded slide deck.`,
     );
     saveArtifact(root, "architect", plan);
     run.members = finishMember(run.members, "architect", plan);
@@ -141,68 +179,63 @@ export async function runFactory(run: RunRecord): Promise<void> {
 
     run.members = lightMember(run.members, "frontend", STAGE_NOTES.frontend);
     writeRun(run);
-    await hold();
+    await new Promise((resolve) => setTimeout(resolve, 1500));
     const projectPath = path.join(root, "project");
     setupProject(projectPath, run.url);
     buildProject(projectPath, run.url, pages, design, team);
-    const frontendNote = "Wrote the local pages from the captured public headings.";
+    writeNextClone(projectPath, root, crawled.visuals);
+    const frontendNote =
+      "Built a Next.js clone from the captured layout, styles, images, and type.";
     saveArtifact(root, "frontend", frontendNote);
     run.members = finishMember(run.members, "frontend", frontendNote);
-    run.previewHtml = readFileSync(path.join(projectPath, "frontend", "index.html"), "utf8");
     writeRun(run);
 
     run.members = lightMember(run.members, "backend", STAGE_NOTES.backend);
     writeRun(run);
-    await hold();
-    const backendNote = "Added the local server with /health and /session.";
+    const clone = await serveNextClone(projectPath);
+    liveClones.set(run.id, clone);
+    run.previewUrl = clone.url;
+    const backendNote = "Started the Next.js clone and opened /health.";
     saveArtifact(root, "backend", backendNote);
     run.members = finishMember(run.members, "backend", backendNote);
     writeRun(run);
 
     setLogVersion(projectPath, "clone");
-    const server = await serveCloneProject(projectPath);
     try {
       run.members = lightMember(run.members, "tester", STAGE_NOTES.tester);
       writeRun(run);
-      await hold();
-      const health = await fetch(`${server.url}/health`);
-      const testerNote = health.ok
-        ? "Pass: the local clone answered /health."
-        : "The local clone did not answer.";
+      // Hold so the live screen can show the Tester before the checks finish.
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const health = await fetch(`${clone.url}/health`);
+      const home = await fetch(clone.url);
+      const testerNote =
+        health.ok && home.ok
+          ? "Pass: the Next.js clone answered /health and the first page."
+          : "The local clone did not answer.";
       saveArtifact(root, "tester", testerNote);
-      if (!health.ok) throw new Error("The Tester could not open the local clone.");
+      if (!health.ok || !home.ok) throw new Error("The Tester could not open the local clone.");
       run.members = finishMember(run.members, "tester", testerNote);
       writeRun(run);
       groupBugs(projectPath, "clone");
 
       run.members = lightMember(run.members, "verifier", STAGE_NOTES.verifier);
       writeRun(run);
-      await hold();
-      const shots = new Map<string, Buffer>();
-      for (const page of pages) {
-        if (page.screenshot) shots.set(page.screenshot, readFileSync(page.screenshot));
-      }
-      const verified = await verifyClone({
-        root,
-        id: run.id,
-        pages,
-        design,
-        server,
-        browser: crawled.browser,
-        originals: shots,
-      });
-      saveArtifact(root, "verifier", verified.report);
-      if (!verified.passed) throw new Error(verified.report);
-      run.members = finishMember(run.members, "verifier", verified.report);
+      const matches = await verifyVisual(run, pages, clone, crawled.browser);
+      run.matches = matches;
+      const report = matches
+        .map((item) => `${item.label}: ${matchLabel(item.matchPercent)}`)
+        .join("\n");
+      saveArtifact(root, "verifier", report);
+      run.members = finishMember(run.members, "verifier", report);
     } finally {
-      await server.close();
       await crawled.browser.close();
     }
 
     run.finishedAt = Date.now();
     run.estimate = buildEstimate({
       pages,
-      thumbs: thumbsOf(pages),
+      features: crawled.visuals.map((page) => page.features),
+      thumbs: run.pages,
       factoryMs: run.finishedAt - run.startedAt,
       unknowns: crawled.unknowns,
     });

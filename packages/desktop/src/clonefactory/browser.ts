@@ -3,8 +3,9 @@ import { existsSync } from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
 
-import type { ObservedPage, SiteBrowser } from "../../desktop/src/clone/model.js";
+import type { ObservedPage, SiteBrowser } from "../clone/model.js";
 import { CHROME_USER_AGENT, humanReasonFrom, looksLoggedIn } from "./desktop.js";
+import { CAPTURE_VISUAL, type VisualCapture } from "./visual.js";
 
 const READ_DOM = `(() => {
   const textOf = (node) => (node.innerText || node.textContent || "").trim();
@@ -128,6 +129,35 @@ function strings(value: unknown): string[] {
 export interface PublicBrowser extends SiteBrowser {
   links(): Promise<string[]>;
   iframes(): Promise<string[]>;
+  visual(): Promise<VisualCapture>;
+}
+
+function asText(value: unknown, fallback: string): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+function count(value: unknown): number {
+  return typeof value === "number" ? value : 0;
+}
+
+function readVisual(value: Record<string, unknown> | null): VisualCapture {
+  const features = asRecord(value?.features);
+  return {
+    html: asText(value?.html, ""),
+    css: asText(value?.css, ""),
+    sheetHrefs: strings(value?.sheetHrefs),
+    images: strings(value?.images),
+    features: {
+      nav: features?.nav === true,
+      email: features?.email === true,
+      images: count(features?.images),
+      links: count(features?.links),
+      iframes: strings(features?.iframes),
+    },
+    bg: asText(value?.bg, "#fff"),
+    color: asText(value?.color, "#111"),
+    font: asText(value?.font, "sans-serif"),
+  };
 }
 
 /** Headless Chrome that only opens public pages. It never types or submits. */
@@ -229,6 +259,13 @@ export async function launchPublicChrome(profile: string): Promise<PublicBrowser
         returnByValue: true,
       });
       return strings(asRecord(evaluated.result?.value)?.iframes);
+    },
+    async visual() {
+      const evaluated = await cdp.send("Runtime.evaluate", {
+        expression: CAPTURE_VISUAL,
+        returnByValue: true,
+      });
+      return readVisual(asRecord(evaluated.result?.value));
     },
     async close() {
       cdp.close();

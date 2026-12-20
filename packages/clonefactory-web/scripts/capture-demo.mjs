@@ -49,7 +49,7 @@ for (const theme of ["light", "dark"]) {
       email: "demo@gmail.com",
     });
     await page.click("button.primary");
-    await page.waitForSelector("#error");
+    await page.waitForSelector("text=Personal mailboxes like Gmail");
     await shot(page, `03-validation-free-mail-${theme}`);
     await fill(page, {
       url: "https://mtrajan.com/naval-for-kids",
@@ -58,18 +58,25 @@ for (const theme of ["light", "dark"]) {
       email: "demo@other.com",
     });
     await page.click("button.primary");
-    await page.waitForSelector("#error");
+    await page.waitForSelector("text=Use a work email on the same domain");
     await shot(page, `04-validation-mismatch-${theme}`);
-    await fill(page, {
-      url: "https://mtrajan.com/naval-for-kids",
-      note: "their onboarding flow",
-      companySite: "mtrajan.com",
-      email: "demo@mtrajan.com",
-    });
-    await page.click("button.primary");
-    await page.waitForSelector("text=The factory is paused");
-    await shot(page, `05-limit-${theme}`);
   });
+}
+
+if (process.env.CF_LIMIT === "1") {
+  for (const theme of ["light", "dark"]) {
+    await withTheme(browser, theme, async (page) => {
+      await fill(page, {
+        url: "https://mtrajan.com/naval-for-kids",
+        note: "their onboarding flow",
+        companySite: "mtrajan.com",
+        email: "demo@mtrajan.com",
+      });
+      await page.click("button.primary");
+      await page.waitForSelector("text=The factory is paused");
+      await shot(page, `05-limit-${theme}`);
+    });
+  }
 }
 
 if (TOKEN) {

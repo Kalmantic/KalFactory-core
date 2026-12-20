@@ -1,9 +1,9 @@
-import type { RoleId } from "../../desktop/src/studio/personas.js";
+export type Screen = "input" | "build" | "estimate" | "plan" | "thanks" | "limit" | "busy";
 
-export type Screen = "input" | "build" | "estimate" | "plan" | "thanks" | "limit";
+export type JobStatus = "waiting" | "queued" | "running" | "passed" | "failed";
 
 export interface MemberState {
-  id: RoleId;
+  id: string;
   role: string;
   persona: string;
   principle: string;
@@ -19,6 +19,7 @@ export interface PreviewPage {
   title: string;
   url: string;
   thumbnail: string | null;
+  cloneShot: string | null;
 }
 
 export interface EffortItem {
@@ -27,12 +28,19 @@ export interface EffortItem {
   lowWeeks: number;
   highWeeks: number;
   reasoning: string;
-  owner: RoleId;
+  owner: string;
 }
 
 export interface UnknownItem {
   name: string;
   reason: string;
+}
+
+export interface MatchCheck {
+  name: string;
+  label: string;
+  delta: number | null;
+  matchPercent: number | null;
 }
 
 export interface Estimate {
@@ -44,12 +52,21 @@ export interface Estimate {
   personWeeksHigh: number;
   calendarWeeksLow: number;
   calendarWeeksHigh: number;
+  calendarNote: string;
   teamSize: string;
   factoryMs: number;
   factoryLabel: string;
   breakdown: EffortItem[];
   unknowns: UnknownItem[];
   unknownsNote: string;
+}
+
+export interface WorkerHardware {
+  platform: string;
+  localTest: boolean;
+  machine: string;
+  chip: string;
+  badge: string;
 }
 
 export interface RunRecord {
@@ -61,14 +78,19 @@ export interface RunRecord {
   email: string;
   domain: string;
   screen: Screen;
-  status: "running" | "passed" | "failed";
+  status: JobStatus;
   error: string | null;
   startedAt: number;
   finishedAt: number | null;
   members: MemberState[];
   pages: PreviewPage[];
   previewHtml: string;
+  previewUrl: string | null;
+  matches: MatchCheck[];
   estimate: Estimate | null;
   requestSaved: boolean;
   provider: string;
+  badge: string | null;
+  workerMachine: string | null;
+  localTest: boolean;
 }

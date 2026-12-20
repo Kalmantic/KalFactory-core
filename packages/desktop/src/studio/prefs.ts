@@ -6,6 +6,15 @@ import { studioStatePath } from "./paths.js";
 interface Prefs {
   openAtLogin?: boolean;
   defaultAgent?: string;
+  cloneFactoryWorker?: boolean;
+  cloneFactoryFront?: string;
+  cloneFactoryToken?: string;
+}
+
+export interface CloneFactoryWorkerPrefs {
+  enabled: boolean;
+  frontUrl: string;
+  token: string;
 }
 
 function prefsPath(): string {
@@ -39,4 +48,22 @@ export function readDefaultAgent(): string | null {
 
 export function writeDefaultAgent(id: string): void {
   writePrefs({ ...readPrefs(), defaultAgent: id });
+}
+
+export function readCloneFactoryWorker(): CloneFactoryWorkerPrefs {
+  const prefs = readPrefs();
+  return {
+    enabled: Boolean(prefs.cloneFactoryWorker),
+    frontUrl: prefs.cloneFactoryFront?.trim() || "http://127.0.0.1:8787",
+    token: prefs.cloneFactoryToken?.trim() || "",
+  };
+}
+
+export function writeCloneFactoryWorker(next: CloneFactoryWorkerPrefs): void {
+  writePrefs({
+    ...readPrefs(),
+    cloneFactoryWorker: next.enabled,
+    cloneFactoryFront: next.frontUrl,
+    cloneFactoryToken: next.token,
+  });
 }

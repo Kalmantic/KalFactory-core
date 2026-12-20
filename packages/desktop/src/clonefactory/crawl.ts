@@ -1,9 +1,10 @@
-import type { CapturedPage, ObservedPage } from "../../desktop/src/clone/model.js";
+import type { CapturedPage, ObservedPage } from "../clone/model.js";
 import { classifyBlock } from "./desktop.js";
 import { launchPublicChrome, chromeProfile, type PublicBrowser } from "./browser.js";
 import { allowedByRobots, loadRobots, type RobotsRules } from "./robots.js";
 import { writeRunFile } from "./store.js";
 import type { UnknownItem } from "./types.js";
+import { materializeVisual, type VisualPage } from "./visual.js";
 
 const MAX_PAGES = 6;
 const MAX_DEPTH = 2;
@@ -12,6 +13,7 @@ const LOGIN_PATH = /\/(login|signin|sign-in|signup|sign-up|account|auth|oauth|pa
 
 export interface CrawlResult {
   pages: CapturedPage[];
+  visuals: VisualPage[];
   unknowns: UnknownItem[];
   browser: PublicBrowser;
 }
@@ -103,6 +105,14 @@ async function captureOne(
   return remember(runId, opened, index);
 }
 
+async function captureVisual(
+  browser: PublicBrowser,
+  runId: string,
+  page: CapturedPage,
+): Promise<VisualPage> {
+  return materializeVisual(runId, page.name, await browser.visual(), page.url);
+}
+
 function skipReason(url: string, origin: string, rules: RobotsRules): string | null {
   if (!sameOrigin(url, origin)) return "offsite";
   if (blockedPath(url)) return "login";
@@ -115,7 +125,7 @@ export async function crawlPublicSite(
   runId: string,
   startUrl: string,
   profileRoot: string,
-  onPage: (pages: CapturedPage[]) => void,
+  onPage: (pages: CapturedPage[], visuals: VisualPage[]) => void,
 ): Promise<CrawlResult> {
   const start = new URL(startUrl);
   let origin = start.origin;
@@ -126,6 +136,7 @@ export async function crawlPublicSite(
   }
   const browser = await launchPublicChrome(chromeProfile(profileRoot));
   const pages: CapturedPage[] = [];
+  const visuals: VisualPage[] = [];
   const seen = new Set<string>();
   const queue: { url: string; depth: number }[] = [{ url: startUrl, depth: 0 }];
 
@@ -150,9 +161,10 @@ export async function crawlPublicSite(
       continue;
     }
     pages.push(captured);
+    visuals.push(await captureVisual(browser, runId, captured));
     origin = new URL(captured.url).origin;
-    onPage(pages);
+    onPage(pages, visuals);
     enqueueLinks(queue, await browser.links(), origin, seen, pages.length, next.depth);
   }
-  return { pages, unknowns, browser };
+  return { pages, visuals, unknowns, browser };
 }

@@ -1,17 +1,26 @@
 import { homedir } from "node:os";
 import path from "node:path";
 
-/** All CloneFactory state stays under the user's KalFactory folder. */
+/** Caps, pairing, and stored requests stay under the CloneFactory folder. */
 export function cloneFactoryRoot(): string {
   return path.join(homedir(), "KalFactory", "clonefactory");
 }
 
-export function runsRoot(): string {
-  return path.join(cloneFactoryRoot(), "runs");
+/** The front keeps jobs and private previews here. Clones stay on the worker. */
+export function frontRoot(): string {
+  return path.join(cloneFactoryRoot(), "front");
 }
 
-export function runDir(id: string): string {
-  return path.join(runsRoot(), id);
+export function jobsRoot(): string {
+  return path.join(frontRoot(), "jobs");
+}
+
+export function jobDir(id: string): string {
+  return path.join(jobsRoot(), id);
+}
+
+export function pairingPath(): string {
+  return path.join(frontRoot(), "pairing.json");
 }
 
 export function limitsPath(): string {

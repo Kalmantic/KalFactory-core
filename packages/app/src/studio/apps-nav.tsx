@@ -11,6 +11,7 @@ interface ListedApp {
   name: string;
   title: string;
   url: string | null;
+  tag: string | null;
 }
 
 const ThemedSettings = withUnistyles(Settings);
@@ -25,7 +26,8 @@ function readApps(value: unknown): ListedApp[] {
     if (!("name" in item) || typeof item.name !== "string") return [];
     const title = "title" in item && typeof item.title === "string" ? item.title : item.name;
     const url = "url" in item && typeof item.url === "string" ? item.url : null;
-    return [{ name: item.name, title, url }];
+    const tag = "tag" in item && typeof item.tag === "string" ? item.tag : null;
+    return [{ name: item.name, title, url, tag }];
   });
 }
 
@@ -100,6 +102,7 @@ function AppRow({ app, onOpen }: { app: ListedApp; onOpen: (name: string) => voi
       <View style={app.url ? styles.dotOn : styles.dotOff} />
       <View style={styles.copy}>
         <Text style={styles.body}>{app.title}</Text>
+        {app.tag ? <Text style={styles.meta}>{app.tag}</Text> : null}
         {port ? <Text style={styles.meta}>{port}</Text> : null}
       </View>
     </Pressable>

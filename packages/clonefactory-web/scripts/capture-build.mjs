@@ -34,7 +34,7 @@ for (const theme of ["light", "dark"]) {
 }
 
 const seen = new Set();
-const deadline = Date.now() + 240000;
+const deadline = Date.now() + 600000;
 while (seen.size < STAGES.length && Date.now() < deadline) {
   const run = await fetch(`${BASE}/api/run/${TOKEN}`).then((response) => response.json());
   const active = (run.members || []).find((member) => member.active);

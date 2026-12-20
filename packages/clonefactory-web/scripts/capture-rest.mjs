@@ -6,7 +6,12 @@ const BASE = "http://127.0.0.1:8787";
 const OUT = "/opt/cursor/artifacts/clonefactory";
 const TOKEN = process.env.CF_TOKEN;
 const RUN_ID = process.env.CF_RUN_ID;
-const runFile = path.join(process.env.HOME, "KalFactory/clonefactory/runs", RUN_ID, "run.json");
+const runFile = path.join(
+  process.env.HOME,
+  "KalFactory/clonefactory/front/jobs",
+  RUN_ID,
+  "run.json",
+);
 
 mkdirSync(OUT, { recursive: true });
 

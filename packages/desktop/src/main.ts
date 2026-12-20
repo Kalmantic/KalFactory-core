@@ -1183,6 +1183,8 @@ async function bootstrap(): Promise<void> {
   const { restoreStudioApps } = await import("./studio/apps.js");
   const { showStudioTray } = await import("./studio/tray.js");
   void restoreStudioApps().catch((error) => log.warn("[studio] restore failed", error));
+  const { resumeCloneFactoryWorker } = await import("./clonefactory/worker.js");
+  resumeCloneFactoryWorker();
   showStudioTray(await getEffectiveAppIconPath());
   const { readLoginItem } = await import("./studio/prefs.js");
   if (readLoginItem()) app.setLoginItemSettings({ openAtLogin: true });
