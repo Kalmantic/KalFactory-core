@@ -34,6 +34,22 @@ function blockedPath(url: string): boolean {
   return LOGIN_PATH.test(new URL(url).pathname);
 }
 
+function crawlPath(url: string): string {
+  return new URL(url).pathname.replace(/\/+$/, "") || "/";
+}
+
+/** Stay on the requested path and its children. The site root may crawl the whole site. */
+export function inRequestedPath(url: string, startUrl: string): boolean {
+  try {
+    const prefix = crawlPath(startUrl);
+    const pathName = crawlPath(url);
+    if (prefix === "/") return true;
+    return pathName === prefix || pathName.startsWith(`${prefix}/`);
+  } catch {
+    return false;
+  }
+}
+
 function remember(runId: string, page: ObservedPage, index: number): CapturedPage {
   const name = `out-${index}`;
   const screenshot = page.screenshot
@@ -66,6 +82,7 @@ function enqueueLinks(
   queue: { url: string; depth: number }[],
   links: string[],
   origin: string,
+  startUrl: string,
   seen: Set<string>,
   pageCount: number,
   depth: number,
@@ -73,9 +90,10 @@ function enqueueLinks(
   if (depth >= MAX_DEPTH) return;
   for (const link of links) {
     if (pageCount + queue.length >= MAX_PAGES) break;
-    if (sameOrigin(link, origin) && !seen.has(link.split("#")[0] ?? link)) {
-      queue.push({ url: link, depth: depth + 1 });
-    }
+    const normalized = link.split("#")[0] ?? link;
+    if (!sameOrigin(normalized, origin) || seen.has(normalized)) continue;
+    if (!inRequestedPath(normalized, startUrl)) continue;
+    queue.push({ url: normalized, depth: depth + 1 });
   }
 }
 
@@ -140,31 +158,37 @@ export async function crawlPublicSite(
   const seen = new Set<string>();
   const queue: { url: string; depth: number }[] = [{ url: startUrl, depth: 0 }];
 
-  while (queue.length > 0 && pages.length < MAX_PAGES) {
-    const next = queue.shift();
-    if (!next) break;
-    const normalized = next.url.split("#")[0] ?? next.url;
-    if (seen.has(normalized)) continue;
-    seen.add(normalized);
-    const skip = skipReason(normalized, origin, rules);
-    if (skip === "login") {
-      unknowns.push({
-        name: "A sign-in page",
-        reason: `${normalized} looks like a login page, so it was skipped.`,
-      });
+  try {
+    while (queue.length > 0 && pages.length < MAX_PAGES) {
+      const next = queue.shift();
+      if (!next) break;
+      const normalized = next.url.split("#")[0] ?? next.url;
+      if (seen.has(normalized)) continue;
+      seen.add(normalized);
+      if (!inRequestedPath(normalized, startUrl)) continue;
+      const skip = skipReason(normalized, origin, rules);
+      if (skip === "login") {
+        unknowns.push({
+          name: "A sign-in page",
+          reason: `${normalized} looks like a login page, so it was skipped.`,
+        });
+      }
+      if (skip) continue;
+      if (pages.length > 0) await sleep(DELAY_MS);
+      const captured = await captureOne(browser, runId, normalized, pages.length, unknowns);
+      if (!captured) {
+        if (pages.length === 0) throw new Error("The site did not open. Try another URL.");
+        continue;
+      }
+      pages.push(captured);
+      visuals.push(await captureVisual(browser, runId, captured));
+      origin = new URL(captured.url).origin;
+      onPage(pages, visuals);
+      enqueueLinks(queue, await browser.links(), origin, startUrl, seen, pages.length, next.depth);
     }
-    if (skip) continue;
-    if (pages.length > 0) await sleep(DELAY_MS);
-    const captured = await captureOne(browser, runId, normalized, pages.length, unknowns);
-    if (!captured) {
-      if (pages.length === 0) throw new Error("The site did not open. Try another URL.");
-      continue;
-    }
-    pages.push(captured);
-    visuals.push(await captureVisual(browser, runId, captured));
-    origin = new URL(captured.url).origin;
-    onPage(pages, visuals);
-    enqueueLinks(queue, await browser.links(), origin, seen, pages.length, next.depth);
+    return { pages, visuals, unknowns, browser };
+  } catch (error) {
+    await browser.close();
+    throw error;
   }
-  return { pages, visuals, unknowns, browser };
 }

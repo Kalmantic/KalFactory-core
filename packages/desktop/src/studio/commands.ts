@@ -13,6 +13,7 @@ import {
 } from "./apps.js";
 import { appsRoot } from "./paths.js";
 import { findCloneFactoryJob, listCloneFactoryJobs } from "../clonefactory/studio-jobs.js";
+import { probeFactoryModel } from "../clonefactory/model.js";
 import { cloneFactoryWorkerRunning, resumeCloneFactoryWorker } from "../clonefactory/worker.js";
 import {
   readCloneFactoryWorker,
@@ -214,10 +215,15 @@ export function createStudioHandlers(): Record<string, DesktopCommandHandler> {
         return { error: plain(error) };
       }
     },
-    studio_clonefactory_state: () => ({
-      ...readCloneFactoryWorker(),
-      running: cloneFactoryWorkerRunning(),
-    }),
+    studio_clonefactory_state: async () => {
+      const model = await probeFactoryModel();
+      return {
+        ...readCloneFactoryWorker(),
+        running: cloneFactoryWorkerRunning(),
+        modelReady: model.ready,
+        modelMessage: model.message,
+      };
+    },
     studio_clonefactory_save: (args) => {
       const parsed = z
         .object({

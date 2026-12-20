@@ -1,4 +1,5 @@
 import { readWorkerHardware } from "./hardware.js";
+import { probeFactoryModel } from "./model.js";
 import { startCloneFactoryWorker } from "./worker.js";
 
 const frontUrl = process.env.CLONEFACTORY_FRONT?.trim() || "http://127.0.0.1:8787";
@@ -9,11 +10,16 @@ if (!token) {
   process.exit(1);
 }
 
-const hardware = readWorkerHardware();
-process.stdout.write(`CloneFactory worker (${hardware.badge})\n`);
-process.stdout.write(`Front: ${frontUrl}\n`);
-if (hardware.localTest) {
-  process.stdout.write("This is a local test worker. It is not a Mac.\n");
+async function main(): Promise<void> {
+  const hardware = readWorkerHardware();
+  process.stdout.write(`CloneFactory worker (${hardware.badge})\n`);
+  process.stdout.write(`Front: ${frontUrl}\n`);
+  if (hardware.localTest) {
+    process.stdout.write("This is a local test worker. It is not a Mac.\n");
+  }
+  const model = await probeFactoryModel();
+  if (!model.ready) process.stdout.write(`${model.message}\n`);
+  startCloneFactoryWorker({ frontUrl, token });
 }
 
-startCloneFactoryWorker({ frontUrl, token });
+void main();

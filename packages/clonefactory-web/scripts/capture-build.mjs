@@ -2,8 +2,9 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 
+import { OUT } from "./capture-dir.mjs";
+
 const BASE = "http://127.0.0.1:8787";
-const OUT = "/opt/cursor/artifacts/clonefactory";
 const TOKEN = process.env.CF_TOKEN;
 const STAGES = [
   "Researcher",
@@ -44,13 +45,19 @@ while (seen.size < STAGES.length && Date.now() < deadline) {
     for (const theme of ["light", "dark"]) {
       await pages[theme].goto(`${BASE}/?theme=${theme}`);
       await pages[theme].waitForSelector("text=The team is working", { timeout: 10000 });
+      await pages[theme].waitForSelector("#pages-picked", { timeout: 10000 });
+      await pages[theme].waitForFunction(() => {
+        const img = document.querySelector(".compare img");
+        return Boolean(img && img.complete && img.naturalWidth > 0);
+      });
+      await new Promise((resolve) => setTimeout(resolve, 400));
       await pages[theme].screenshot({
         path: path.join(OUT, `${index}-build-${active.role.toLowerCase()}-${theme}.png`),
         fullPage: true,
       });
     }
   }
-  if (run.status !== "running") break;
+  if (run.status === "passed" || run.status === "failed") break;
   await new Promise((resolve) => setTimeout(resolve, 400));
 }
 

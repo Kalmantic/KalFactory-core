@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
 
-import { cloneFactoryRoot, limitsPath } from "./paths.js";
+import { cloneFactoryRoot, jobsRoot, limitsPath } from "./paths.js";
 
 interface LimitsFile {
   domains: Record<string, string>;
@@ -42,10 +43,37 @@ function writeLimits(next: LimitsFile): void {
   writeFileSync(limitsPath(), `${JSON.stringify(next, null, 2)}\n`);
 }
 
-/** One run per company domain, plus a daily cap on every run. */
+function runPassed(runId: string): boolean {
+  const file = path.join(jobsRoot(), runId, "run.json");
+  if (!existsSync(file)) return false;
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(file, "utf8"));
+    return Boolean(
+      parsed && typeof parsed === "object" && "status" in parsed && parsed.status === "passed",
+    );
+  } catch {
+    return false;
+  }
+}
+
+function runStillOpen(runId: string): boolean {
+  const file = path.join(jobsRoot(), runId, "run.json");
+  if (!existsSync(file)) return false;
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(file, "utf8"));
+    if (!parsed || typeof parsed !== "object" || !("status" in parsed)) return false;
+    const status = parsed.status;
+    return status === "waiting" || status === "queued" || status === "running";
+  } catch {
+    return false;
+  }
+}
+
+/** One successful run per company. A failed or missing run does not keep the slot. */
 export function checkLimits(domain: string): { ok: true } | LimitHit {
   const limits = readLimits();
-  if (limits.domains[domain]) {
+  const held = limits.domains[domain];
+  if (held && (runPassed(held) || runStillOpen(held))) {
     return {
       ok: false,
       message: "This company already has a clone. One run per company keeps the factory fair.",
@@ -66,6 +94,14 @@ export function recordRun(domain: string, runId: string): void {
   limits.domains[domain] = runId;
   const day = today();
   limits.days[day] = (limits.days[day] ?? 0) + 1;
+  writeLimits(limits);
+}
+
+/** Drop the company slot when this run failed, so a retry is allowed. */
+export function releaseDomain(domain: string, runId: string): void {
+  const limits = readLimits();
+  if (limits.domains[domain] !== runId) return;
+  delete limits.domains[domain];
   writeLimits(limits);
 }
 

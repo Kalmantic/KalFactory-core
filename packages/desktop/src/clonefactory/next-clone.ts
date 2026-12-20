@@ -107,7 +107,7 @@ export function writeNextClone(projectPath: string, runRoot: string, pages: Visu
 export default function Layout({ children }) {
   return (
     <html lang="en">
-      <body style={{ margin: 0 }}>{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
 
+import { releaseDomain } from "./limits.js";
 import { lastHardware, workerOnline } from "./pairing.js";
 import { jobDir } from "./paths.js";
 import { listRuns, writeRun } from "./store.js";
@@ -97,5 +98,7 @@ export function applyWorkerRun(incoming: RunRecord): RunRecord | null {
     ...badgeOf(hardware),
   };
   writeRun(next);
+  // A failed run must not keep the company's one successful slot.
+  if (next.status === "failed") releaseDomain(next.domain, next.id);
   return next;
 }

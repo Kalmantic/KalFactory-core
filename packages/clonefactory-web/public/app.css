@@ -160,14 +160,14 @@ textarea {
 }
 .compare {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
 }
 .compare figure {
   margin: 0;
+  min-width: 0;
 }
-.compare img,
-.preview {
+.compare img {
   width: 100%;
   min-height: 280px;
   border: 1px solid var(--line);
@@ -176,9 +176,25 @@ textarea {
   object-fit: contain;
   object-position: top;
 }
+.preview-slot {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
 .preview {
-  min-height: 420px;
-  margin-top: 16px;
+  border: 0;
+  display: block;
+  background: white;
+}
+.picked {
+  margin: 0 0 16px;
+  padding-left: 18px;
+}
+.picked li {
+  margin: 0 0 8px;
 }
 .match {
   margin: 12px 0 0;

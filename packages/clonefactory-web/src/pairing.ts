@@ -8,10 +8,18 @@ interface PairingFile {
   token: string;
   lastSeen: number;
   hardware: WorkerHardware | null;
+  modelReady: boolean;
+  modelMessage: string;
 }
 
 function empty(): PairingFile {
-  return { token: randomBytes(24).toString("hex"), lastSeen: 0, hardware: null };
+  return {
+    token: randomBytes(24).toString("hex"),
+    lastSeen: 0,
+    hardware: null,
+    modelReady: true,
+    modelMessage: "",
+  };
 }
 
 function readPairing(): PairingFile {
@@ -29,7 +37,10 @@ function readPairing(): PairingFile {
     "hardware" in parsed && parsed.hardware && typeof parsed.hardware === "object"
       ? (parsed.hardware as WorkerHardware)
       : null;
-  return { token, lastSeen, hardware };
+  const modelReady = !("modelReady" in parsed) || parsed.modelReady !== false;
+  const modelMessage =
+    "modelMessage" in parsed && typeof parsed.modelMessage === "string" ? parsed.modelMessage : "";
+  return { token, lastSeen, hardware, modelReady, modelMessage };
 }
 
 function writePairing(next: PairingFile): void {
@@ -50,9 +61,24 @@ export function tokenMatches(header: string | undefined): boolean {
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
-export function noteWorker(hardware: WorkerHardware): void {
+export function noteWorker(
+  hardware: WorkerHardware,
+  model?: { ready: boolean; message: string },
+): void {
   const current = readPairing();
-  writePairing({ ...current, lastSeen: Date.now(), hardware });
+  writePairing({
+    ...current,
+    lastSeen: Date.now(),
+    hardware,
+    modelReady: model ? model.ready : current.modelReady,
+    modelMessage: model ? model.message : current.modelMessage,
+  });
+}
+
+export function lastModelNote(): string {
+  const current = readPairing();
+  if (current.modelReady) return "";
+  return current.modelMessage;
 }
 
 /** A worker is online when it checked in during the last twelve seconds. */

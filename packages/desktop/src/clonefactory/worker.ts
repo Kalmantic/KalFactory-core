@@ -2,6 +2,7 @@ import { mkdirSync } from "node:fs";
 
 import { readCloneFactoryWorker } from "../studio/prefs.js";
 import { readWorkerHardware } from "./hardware.js";
+import { probeFactoryModel } from "./model.js";
 import { runDir } from "./paths.js";
 import { runFactory } from "./pipeline.js";
 import { setWorkerLink, type WorkerLink } from "./publish.js";
@@ -21,6 +22,7 @@ interface ClaimedJob {
 let timer: ReturnType<typeof setInterval> | null = null;
 let busy = false;
 let current: WorkerLink | null = null;
+let lastModelNote = "";
 
 async function post(link: WorkerLink, pathname: string, body: unknown): Promise<unknown> {
   const response = await fetch(`${link.frontUrl.replace(/\/$/, "")}${pathname}`, {
@@ -92,7 +94,12 @@ function blankRun(job: ClaimedJob): RunRecord {
 async function tick(): Promise<void> {
   if (!current || busy) return;
   const hardware = readWorkerHardware();
-  await post(current, "/api/worker/hello", { hardware });
+  const model = await probeFactoryModel();
+  if (model.message && model.message !== lastModelNote) {
+    process.stderr.write(`${model.message}\n`);
+  }
+  lastModelNote = model.message;
+  await post(current, "/api/worker/hello", { hardware, model });
   const claimed = asJob(await post(current, "/api/worker/claim", {}));
   if (!claimed) return;
   busy = true;

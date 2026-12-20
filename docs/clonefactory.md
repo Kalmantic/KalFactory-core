@@ -27,7 +27,7 @@ Reset the one-run-per-company and daily caps:
 npm run clonefactory:reset
 ```
 
-`CLONEFACTORY_DAILY_CAP` defaults to 20. `CLONEFACTORY_PORT` defaults to 8787.
+`CLONEFACTORY_DAILY_CAP` defaults to 20. `CLONEFACTORY_PORT` defaults to 8787. Screenshot scripts write to `CLONEFACTORY_CAPTURE_DIR`, or `/opt/cursor/artifacts/clonefactory` when that is unset.
 
 ## Mac demo with the DMG
 
@@ -53,17 +53,20 @@ If no worker is online, the front shows that the factory is busy and saves the r
 
 Antigravity (`agy`) is the default, through the same `askModel` path as KalFactory. If Antigravity does not answer, the worker uses `OPENAI_BASE_URL` or a local Ollama server. Claude is not required.
 
+Before a job, the worker checks that Antigravity is signed in or that a model answers. If neither is ready, it shows a calm note and still builds the clone from labeled templated notes.
+
 ## Guardrails
 
 - Public pages only. No login, no form submit on the target.
+- The crawl stays on the requested path and its child pages. A home-page URL may follow the rest of the site.
 - robots.txt is honored. Crawl depth, page count, and a one-second delay are capped.
 - Each run is stored on the worker in `~/KalFactory/clonefactory/runs/<id>`.
 - The front serves shots and the preview only with an unguessable token.
 - Responses send `X-Robots-Tag: noindex, nofollow, noarchive`.
-- One run per company domain. The front enforces the daily cap.
+- One successful run per company domain. A failed run frees that company so it can try again. The front still enforces the daily cap.
 
 ## Copy that still needs Rajan
 
 - Offer line on the plan screen: `TODO-copy-approval-Rajan` in `packages/clonefactory-web/src/copy.ts`
-- CTA: `TODO-copy-from-Rajan` in the same file
+- The CTA `Want us to build this for real?` is approved.
 - Hosting and domain are undecided. A later Linux deploy of the front is possible. Do not publish a URL now.

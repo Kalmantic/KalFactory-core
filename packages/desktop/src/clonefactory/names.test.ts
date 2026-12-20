@@ -13,17 +13,30 @@ const lesson = {
 };
 
 describe("namePage", () => {
-  it("does not use the raw document title", () => {
-    expect(namePage(lesson, 0)).toBe("Lesson page");
+  it("uses the page title, then the heading", () => {
+    expect(namePage(lesson, 0)).toBe("Naval for Kids");
     expect(
       namePage(
-        { ...lesson, url: "https://www.mtrajan.com/", headings: ["Thiyagarajan M (Rajan)"] },
+        {
+          ...lesson,
+          url: "https://www.mtrajan.com/",
+          title: "Thiyagarajan M (Rajan)",
+          headings: ["Thiyagarajan M (Rajan)"],
+        },
         1,
       ),
-    ).toBe("About page");
+    ).toBe("Thiyagarajan M (Rajan)");
     expect(
-      namePage({ ...lesson, url: "https://www.mtrajan.com/for-kids", headings: ["For Kids"] }, 2),
-    ).toBe("Lesson list");
+      namePage(
+        {
+          ...lesson,
+          url: "https://www.mtrajan.com/for-kids",
+          headings: ["Lessons"],
+          title: "",
+        },
+        2,
+      ),
+    ).toBe("Lessons");
   });
 });
 
@@ -42,7 +55,7 @@ describe("nameParts", () => {
       ],
     );
     expect(parts.map((part) => part.name)).toEqual([
-      "Lesson page",
+      "Naval for Kids",
       "Navigation",
       "Page images",
       "Embedded slide deck",

@@ -10,32 +10,23 @@ export interface NamedPart {
   highWeeks: number;
 }
 
-function pathOf(url: string): string {
-  try {
-    return new URL(url).pathname.replace(/\/$/, "") || "/";
-  } catch {
-    return "/";
-  }
-}
-
 function firstHeading(page: CapturedPage): string {
   return (page.headings[0] ?? "").replace(/\s+/g, " ").trim();
 }
 
-/** Name a page by what it is, never by the raw document title. */
+function shortTitle(title: string): string {
+  const clean = title.replace(/\s+/g, " ").trim();
+  const cut = clean.split(/\s+[—|–|-]\s+/)[0]?.trim() ?? clean;
+  return cut;
+}
+
+/** Name a page from its own title, then its heading. */
 export function namePage(page: CapturedPage, index: number): string {
-  const path = pathOf(page.url).toLowerCase();
-  const heading = firstHeading(page).toLowerCase();
-  if (path.includes("for-kids") && path !== "/naval-for-kids") return "Lesson list";
-  if (path.includes("naval") || heading.includes("naval")) return "Lesson page";
-  if (path === "/" || index === 1) return "About page";
-  if (path.includes("about")) return "About page";
-  if (path.includes("linkedin") || path.includes("blog") || path.includes("article")) {
-    return "Article page";
-  }
-  if (index === 0) return "Landing page";
-  if (heading) return "Article page";
-  return "Public page";
+  const title = shortTitle(page.title);
+  if (title) return title.slice(0, 80);
+  const heading = firstHeading(page);
+  if (heading) return heading.slice(0, 80);
+  return index === 0 ? "Public page" : `Page ${index + 1}`;
 }
 
 function pageReason(page: CapturedPage, name: string, features: SeenFeatures): string {

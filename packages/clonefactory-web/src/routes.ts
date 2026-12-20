@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { APP_COPY } from "./copy.js";
 import { applyWorkerRun, claimJob } from "./jobs.js";
 import { checkLimits } from "./limits.js";
-import { lastHardware, noteWorker, tokenMatches, workerOnline } from "./pairing.js";
+import { lastHardware, lastModelNote, noteWorker, tokenMatches, workerOnline } from "./pairing.js";
 import { findByToken, jobFile, writeJobFile, writeRun } from "./store.js";
 import type { RunRecord, WorkerHardware } from "./types.js";
 import { validateIntake } from "./validate.js";
@@ -214,6 +214,7 @@ export function handleStatus(res: ServerResponse): void {
     badge: hardware?.badge ?? null,
     machine: hardware?.machine ?? null,
     localTest: hardware?.localTest ?? false,
+    modelMessage: lastModelNote(),
   });
 }
 
@@ -225,8 +226,18 @@ export async function handleHello(req: IncomingMessage, res: ServerResponse): Pr
     json(res, 400, { error: "The worker did not report its machine." });
     return;
   }
-  noteWorker(hardware);
+  const model = asModel(body);
+  noteWorker(hardware, model);
   json(res, 200, { ok: true });
+}
+
+function asModel(body: unknown): { ready: boolean; message: string } | undefined {
+  if (!body || typeof body !== "object" || !("model" in body) || !body.model) return undefined;
+  const model = body.model;
+  if (!model || typeof model !== "object") return undefined;
+  const ready = "ready" in model && model.ready === true;
+  const message = "message" in model && typeof model.message === "string" ? model.message : "";
+  return { ready, message };
 }
 
 export function handleClaim(res: ServerResponse): void {

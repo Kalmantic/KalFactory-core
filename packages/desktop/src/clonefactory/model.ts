@@ -1,4 +1,47 @@
+import { agySignedIn } from "../studio/readiness.js";
 import { askModel } from "./desktop.js";
+
+export const NO_MODEL_MESSAGE =
+  "Antigravity is not signed in, and no model is reachable. The team will use plain notes and still build the clone.";
+
+export interface ModelProbe {
+  ready: boolean;
+  message: string;
+}
+
+let probeCache: { at: number; value: ModelProbe } | null = null;
+
+async function openAiReachable(): Promise<boolean> {
+  const base = process.env.OPENAI_BASE_URL?.trim();
+  if (!base) return false;
+  try {
+    await fetch(base.replace(/\/$/, ""), { signal: AbortSignal.timeout(2000) });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Calm pre-flight: signed-in Antigravity, a model address, or local Ollama. */
+export async function probeFactoryModel(): Promise<ModelProbe> {
+  if (probeCache && Date.now() - probeCache.at < 15_000) return probeCache.value;
+  const ready = agySignedIn() || (await openAiReachable()) || (await ollamaReady());
+  const value = { ready, message: ready ? "" : NO_MODEL_MESSAGE };
+  probeCache = { at: Date.now(), value };
+  return value;
+}
+
+/** Use the model when it answers. Otherwise keep the run going with a labeled note. */
+export async function answerOrTemplate(
+  prompt: string,
+  fallback: string,
+): Promise<{ text: string; provider: string }> {
+  try {
+    return await askFactoryModel(prompt);
+  } catch {
+    return { text: fallback, provider: "Templated notes" };
+  }
+}
 
 async function ollamaReady(): Promise<boolean> {
   try {

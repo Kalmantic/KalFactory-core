@@ -18,18 +18,25 @@ import {
   startTeamRun,
   teamFor,
 } from "./desktop.js";
+import { CAPTURE_HEIGHT, CAPTURE_WIDTH, type PublicBrowser } from "./browser.js";
 import { crawlPublicSite } from "./crawl.js";
 import { buildEstimate, estimateMarkdown } from "./estimate.js";
 import { blankMembers, finishMember, lightMember, STAGE_NOTES } from "./members.js";
-import { askFactoryModel, calmError } from "./model.js";
+import { answerOrTemplate, calmError } from "./model.js";
 import { namePage } from "./names.js";
 import { serveNextClone, writeNextClone, type NextClone } from "./next-clone.js";
+import { templatedNote } from "./notes.js";
 import { runDir } from "./paths.js";
 import { writeRun, writeRunFile } from "./store.js";
 import type { MatchCheck, PreviewPage, RunRecord } from "./types.js";
 import type { VisualPage } from "./visual.js";
 
 const liveClones = new Map<string, NextClone>();
+const STAGE_HOLD_MS = 6000;
+
+function holdStage(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, STAGE_HOLD_MS));
+}
 
 export function liveCloneUrl(runId: string): string | null {
   return liveClones.get(runId)?.url ?? null;
@@ -48,15 +55,25 @@ function thumbsOf(pages: CapturedPage[]): PreviewPage[] {
 function previewFrom(visuals: VisualPage[]): string {
   const first = visuals[0];
   if (!first) return "<p>The preview is still growing.</p>";
-  return `<!doctype html><html><head><meta charset="utf-8"><style>${first.css}</style></head><body>${first.html}</body></html>`;
+  // The front scales this capture-width page to fit the preview slot.
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=${CAPTURE_WIDTH}"><style>html,body{margin:0;width:${CAPTURE_WIDTH}px;min-height:${CAPTURE_HEIGHT}px}</style><style>${first.css}</style></head><body>${first.html}</body></html>`;
 }
 
-async function speak(run: RunRecord, id: RoleId, task: string): Promise<string> {
+async function speak(
+  run: RunRecord,
+  id: RoleId,
+  task: string,
+  pages: CapturedPage[],
+): Promise<string> {
   const persona = personaFor(id);
   run.members = lightMember(run.members, id, STAGE_NOTES[id]);
   writeRun(run);
   markMember(id, STAGE_NOTES[id], `Waiting on ${persona.role}: ${persona.persona}`);
-  const answer = await askFactoryModel(`${persona.prompt}\n\n${task}`);
+  await holdStage();
+  const answer = await answerOrTemplate(
+    `${persona.prompt}\n\n${task}`,
+    templatedNote(id, pages, run.note),
+  );
   run.provider = answer.provider;
   return answer.text;
 }
@@ -114,6 +131,7 @@ export async function runFactory(run: RunRecord): Promise<void> {
   run.members = blankMembers();
   run.screen = "build";
   writeRun(run);
+  let browser: PublicBrowser | null = null;
   try {
     const probe = await probeSite(run.url);
     if (!probe.reachable) throw new Error(probe.summary);
@@ -122,6 +140,7 @@ export async function runFactory(run: RunRecord): Promise<void> {
       run.previewHtml = previewFrom(visuals);
       writeRun(run);
     });
+    browser = crawled.browser;
     if (crawled.pages.length === 0) throw new Error("No public pages could be captured.");
     run.previewHtml = previewFrom(crawled.visuals);
     writeRun(run);
@@ -135,7 +154,8 @@ export async function runFactory(run: RunRecord): Promise<void> {
     const research = await speak(
       run,
       "researcher",
-      `Name each public page by what it is, such as Landing page, About page, or Lesson list. Do not use the raw document title.\n${facts}\nNote: ${run.note}`,
+      `Name each public page from its heading or title.\n${facts}\nNote: ${run.note}`,
+      pages,
     );
     saveArtifact(root, "researcher", research);
     run.members = finishMember(run.members, "researcher", research);
@@ -145,6 +165,7 @@ export async function runFactory(run: RunRecord): Promise<void> {
       run,
       "interviewer",
       `Research:\n${research}\nWrite simulated interviews and label them simulated.`,
+      pages,
     );
     saveArtifact(root, "interviewer", interviews);
     run.members = finishMember(run.members, "interviewer", interviews);
@@ -154,6 +175,7 @@ export async function runFactory(run: RunRecord): Promise<void> {
       run,
       "pm",
       `Write the brief.\nResearch:\n${research}\nPages:\n${facts}`,
+      pages,
     );
     saveArtifact(root, "pm", brief);
     run.members = finishMember(run.members, "pm", brief);
@@ -163,6 +185,7 @@ export async function runFactory(run: RunRecord): Promise<void> {
       run,
       "designer",
       `Brief:\n${brief}\nDesign the screens from the captured layout, type, color, and images.`,
+      pages,
     );
     saveArtifact(root, "designer", designNote);
     run.members = finishMember(run.members, "designer", designNote);
@@ -172,6 +195,7 @@ export async function runFactory(run: RunRecord): Promise<void> {
       run,
       "architect",
       `Brief:\n${brief}\nWrite the architecture note. Name features by what was seen, such as navigation or an embedded slide deck.`,
+      pages,
     );
     saveArtifact(root, "architect", plan);
     run.members = finishMember(run.members, "architect", plan);
@@ -179,7 +203,7 @@ export async function runFactory(run: RunRecord): Promise<void> {
 
     run.members = lightMember(run.members, "frontend", STAGE_NOTES.frontend);
     writeRun(run);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await holdStage();
     const projectPath = path.join(root, "project");
     setupProject(projectPath, run.url);
     buildProject(projectPath, run.url, pages, design, team);
@@ -192,6 +216,7 @@ export async function runFactory(run: RunRecord): Promise<void> {
 
     run.members = lightMember(run.members, "backend", STAGE_NOTES.backend);
     writeRun(run);
+    await holdStage();
     const clone = await serveNextClone(projectPath);
     liveClones.set(run.id, clone);
     run.previewUrl = clone.url;
@@ -201,35 +226,31 @@ export async function runFactory(run: RunRecord): Promise<void> {
     writeRun(run);
 
     setLogVersion(projectPath, "clone");
-    try {
-      run.members = lightMember(run.members, "tester", STAGE_NOTES.tester);
-      writeRun(run);
-      // Hold so the live screen can show the Tester before the checks finish.
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      const health = await fetch(`${clone.url}/health`);
-      const home = await fetch(clone.url);
-      const testerNote =
-        health.ok && home.ok
-          ? "Pass: the Next.js clone answered /health and the first page."
-          : "The local clone did not answer.";
-      saveArtifact(root, "tester", testerNote);
-      if (!health.ok || !home.ok) throw new Error("The Tester could not open the local clone.");
-      run.members = finishMember(run.members, "tester", testerNote);
-      writeRun(run);
-      groupBugs(projectPath, "clone");
+    run.members = lightMember(run.members, "tester", STAGE_NOTES.tester);
+    writeRun(run);
+    await holdStage();
+    const health = await fetch(`${clone.url}/health`);
+    const home = await fetch(clone.url);
+    const testerNote =
+      health.ok && home.ok
+        ? "Pass: the Next.js clone answered /health and the first page."
+        : "The local clone did not answer.";
+    saveArtifact(root, "tester", testerNote);
+    if (!health.ok || !home.ok) throw new Error("The Tester could not open the local clone.");
+    run.members = finishMember(run.members, "tester", testerNote);
+    writeRun(run);
+    groupBugs(projectPath, "clone");
 
-      run.members = lightMember(run.members, "verifier", STAGE_NOTES.verifier);
-      writeRun(run);
-      const matches = await verifyVisual(run, pages, clone, crawled.browser);
-      run.matches = matches;
-      const report = matches
-        .map((item) => `${item.label}: ${matchLabel(item.matchPercent)}`)
-        .join("\n");
-      saveArtifact(root, "verifier", report);
-      run.members = finishMember(run.members, "verifier", report);
-    } finally {
-      await crawled.browser.close();
-    }
+    run.members = lightMember(run.members, "verifier", STAGE_NOTES.verifier);
+    writeRun(run);
+    await holdStage();
+    const matches = await verifyVisual(run, pages, clone, crawled.browser);
+    run.matches = matches;
+    const report = matches
+      .map((item) => `${item.label}: ${matchLabel(item.matchPercent)}`)
+      .join("\n");
+    saveArtifact(root, "verifier", report);
+    run.members = finishMember(run.members, "verifier", report);
 
     run.finishedAt = Date.now();
     run.estimate = buildEstimate({
@@ -250,5 +271,7 @@ export async function runFactory(run: RunRecord): Promise<void> {
     run.error = calmError(error);
     run.finishedAt = Date.now();
     writeRun(run);
+  } finally {
+    if (browser) await browser.close();
   }
 }

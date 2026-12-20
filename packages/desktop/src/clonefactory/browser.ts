@@ -160,6 +160,27 @@ function readVisual(value: Record<string, unknown> | null): VisualCapture {
   };
 }
 
+export const CAPTURE_WIDTH = 1280;
+export const CAPTURE_HEIGHT = 900;
+
+function killChrome(child: ChildProcess): void {
+  if (!child.pid) return;
+  // Chrome forks helpers. Kill the whole group so a failed run does not leave them.
+  if (process.platform !== "win32") {
+    try {
+      process.kill(-child.pid, "SIGKILL");
+      return;
+    } catch {
+      // The group may already be gone.
+    }
+  }
+  try {
+    child.kill("SIGKILL");
+  } catch {
+    // Chrome already exited.
+  }
+}
+
 /** Headless Chrome that only opens public pages. It never types or submits. */
 export async function launchPublicChrome(profile: string): Promise<PublicBrowser> {
   const binary = chromeBinary();
@@ -176,20 +197,38 @@ export async function launchPublicChrome(profile: string): Promise<PublicBrowser
       "--no-first-run",
       "--no-default-browser-check",
       "--no-sandbox",
+      `--window-size=${CAPTURE_WIDTH},${CAPTURE_HEIGHT}`,
       `--user-agent=${CHROME_USER_AGENT}`,
       "about:blank",
     ],
-    { stdio: "ignore" },
+    { stdio: "ignore", detached: process.platform !== "win32" },
   );
-  await waitForChrome(port);
-  const list = (await fetch(`http://127.0.0.1:${port}/json/list`).then((response) =>
-    response.json(),
-  )) as Array<{ type?: string; webSocketDebuggerUrl?: string }>;
-  const page = list.find((item) => item.type === "page" && item.webSocketDebuggerUrl);
-  if (!page?.webSocketDebuggerUrl) throw new Error("Google Chrome did not open a page.");
-  const cdp = await connect(page.webSocketDebuggerUrl);
-  await cdp.send("Page.enable");
-  await cdp.send("Runtime.enable");
+  try {
+    await waitForChrome(port);
+  } catch (error) {
+    killChrome(child);
+    throw error;
+  }
+  let cdp: Awaited<ReturnType<typeof connect>>;
+  try {
+    const list = (await fetch(`http://127.0.0.1:${port}/json/list`).then((response) =>
+      response.json(),
+    )) as Array<{ type?: string; webSocketDebuggerUrl?: string }>;
+    const page = list.find((item) => item.type === "page" && item.webSocketDebuggerUrl);
+    if (!page?.webSocketDebuggerUrl) throw new Error("Google Chrome did not open a page.");
+    cdp = await connect(page.webSocketDebuggerUrl);
+    await cdp.send("Page.enable");
+    await cdp.send("Runtime.enable");
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width: CAPTURE_WIDTH,
+      height: CAPTURE_HEIGHT,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+  } catch (error) {
+    killChrome(child);
+    throw error;
+  }
 
   async function readPage(url: string): Promise<ObservedPage> {
     const evaluated = await cdp.send("Runtime.evaluate", {
@@ -268,8 +307,12 @@ export async function launchPublicChrome(profile: string): Promise<PublicBrowser
       return readVisual(asRecord(evaluated.result?.value));
     },
     async close() {
-      cdp.close();
-      child.kill();
+      try {
+        cdp.close();
+      } catch {
+        // The debugging socket may already be closed.
+      }
+      killChrome(child);
     },
   };
 }

@@ -20,10 +20,20 @@ function readLogin(value: unknown): boolean {
   return Boolean(value && typeof value === "object" && "openAtLogin" in value && value.openAtLogin);
 }
 
-function readWorker(value: unknown): { enabled: boolean; frontUrl: string; token: string } {
+function readWorker(value: unknown): {
+  enabled: boolean;
+  frontUrl: string;
+  token: string;
+  modelMessage: string;
+} {
   if (!value || typeof value !== "object") {
-    return { enabled: false, frontUrl: "http://127.0.0.1:8787", token: "" };
+    return { enabled: false, frontUrl: "http://127.0.0.1:8787", token: "", modelMessage: "" };
   }
+  const modelReady = "modelReady" in value && value.modelReady === true;
+  const modelMessage =
+    !modelReady && "modelMessage" in value && typeof value.modelMessage === "string"
+      ? value.modelMessage
+      : "";
   return {
     enabled: "enabled" in value && value.enabled === true,
     frontUrl:
@@ -31,6 +41,7 @@ function readWorker(value: unknown): { enabled: boolean; frontUrl: string; token
         ? value.frontUrl
         : "http://127.0.0.1:8787",
     token: "token" in value && typeof value.token === "string" ? value.token : "",
+    modelMessage,
   };
 }
 
@@ -43,6 +54,7 @@ export function FactorySettings() {
   const [frontUrl, setFrontUrl] = useState("http://127.0.0.1:8787");
   const [token, setToken] = useState("");
   const [workerReady, setWorkerReady] = useState(false);
+  const [modelMessage, setModelMessage] = useState("");
 
   useEffect(() => {
     void studioInvoke("studio_detect")
@@ -57,6 +69,7 @@ export function FactorySettings() {
         setWorkerOn(next.enabled);
         setFrontUrl(next.frontUrl);
         setToken(next.token);
+        setModelMessage(next.modelMessage);
         setWorkerReady(true);
         return next;
       })
@@ -135,6 +148,11 @@ export function FactorySettings() {
                 {workerOn ? t("studio.cloneFactoryOn") : t("studio.cloneFactoryOff")}
               </Text>
               <Text style={settingsStyles.rowHint}>{t("studio.cloneFactoryHelp")}</Text>
+              {modelMessage ? (
+                <Text style={settingsStyles.rowHint} testID="factory-clonefactory-model">
+                  {modelMessage}
+                </Text>
+              ) : null}
             </View>
             <Switch
               value={workerOn}

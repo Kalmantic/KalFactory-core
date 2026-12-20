@@ -2,8 +2,9 @@ import { mkdirSync, copyFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 
+import { OUT } from "./capture-dir.mjs";
+
 const BASE = "http://127.0.0.1:8787";
-const OUT = "/opt/cursor/artifacts/clonefactory";
 const TOKEN = process.env.CF_TOKEN;
 const RUN_ID = process.env.CF_RUN_ID;
 

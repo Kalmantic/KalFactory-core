@@ -1,13 +1,12 @@
 /**
  * All CloneFactory screen copy lives here so Rajan can edit it.
- * The offer line needs his approval. The CTA needs his copy.
+ * The offer line still needs his approval. The CTA is approved.
  */
 
 /** TODO-copy-approval-Rajan */
 export const OFFER_LINE =
   "Six months of competitor-gap software built in one, then we run it the first time, operate it, and give it to your team.";
 
-/** TODO-copy-from-Rajan */
 export const CTA_LABEL = "Want us to build this for real?";
 
 export const APP_COPY = {
@@ -30,6 +29,9 @@ export const APP_COPY = {
   cloneLabel: "Clone",
   previewEmpty: "The clone is still growing.",
   matchPending: "The Verifier will compare the clone to the original.",
+  pagesPicked: "Pages picked",
+  modelFallback:
+    "Antigravity is not signed in, and no model is reachable. The team will use plain notes and still build the clone.",
   estimateKicker: "Estimate",
   estimateTitle: "Estimate",
   builtTitle: "What was built",

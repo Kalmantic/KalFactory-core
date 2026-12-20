@@ -126,6 +126,39 @@ function progressLine(members) {
   return `<div class="progress" aria-hidden="true"><span style="width:${width}%"></span></div>`;
 }
 
+const CAPTURE_WIDTH = 1280;
+const CAPTURE_HEIGHT = 900;
+
+function fitPreviews() {
+  for (const frame of document.querySelectorAll("iframe.preview")) {
+    const slot = frame.parentElement;
+    if (!slot || slot.clientWidth === 0) continue;
+    const scale = slot.clientWidth / CAPTURE_WIDTH;
+    frame.style.width = `${CAPTURE_WIDTH}px`;
+    frame.style.height = `${CAPTURE_HEIGHT}px`;
+    frame.style.transform = `scale(${scale})`;
+    frame.style.transformOrigin = "top left";
+    slot.style.height = `${Math.round(CAPTURE_HEIGHT * scale)}px`;
+  }
+}
+
+function pickedPages(run) {
+  if (!run.pages.length) return "";
+  const items = run.pages
+    .map(
+      (page) =>
+        `<li><strong>${escapeHtml(page.title)}</strong><div class="muted">${escapeHtml(page.url)}</div></li>`,
+    )
+    .join("");
+  return `<p class="muted" id="pages-picked">${escapeHtml(copy().pagesPicked)}</p><ul class="picked">${items}</ul>`;
+}
+
+function modelNote() {
+  const message = state.status && state.status.modelMessage;
+  if (!message) return "";
+  return `<p class="note" id="model-note">${escapeHtml(copy().modelFallback)}</p>`;
+}
+
 function compareBlock(run) {
   const c = copy();
   const page = run.pages[0];
@@ -135,11 +168,11 @@ function compareBlock(run) {
     : `<p class="muted">${escapeHtml(c.previewEmpty)}</p>`;
   const clone = page.cloneShot
     ? `<img alt="${escapeHtml(c.cloneLabel)}" src="/api/run/${run.token}/clone/${page.name}" />`
-    : `<iframe class="preview" title="${escapeHtml(c.cloneLabel)}" src="/run/${run.token}/preview"></iframe>`;
+    : `<div class="preview-slot"><iframe class="preview" title="${escapeHtml(c.cloneLabel)}" src="/run/${run.token}/preview"></iframe></div>`;
   const match = (run.matches || []).find((item) => item.name === page.name);
   const matchText =
     match && match.matchPercent !== null ? `Match check: ${match.matchPercent}%` : c.matchPending;
-  return `<div class="compare">
+  return `${pickedPages(run)}<div class="compare">
     <figure><p class="muted">${escapeHtml(c.originalLabel)}</p>${original}</figure>
     <figure><p class="muted">${escapeHtml(c.cloneLabel)}</p>${clone}</figure>
   </div>
@@ -151,6 +184,7 @@ function buildScreen(run) {
   app.innerHTML = `<div class="split"><section>
     <h1>${escapeHtml(c.buildTitle)}</h1>
     <p class="lead">${escapeHtml(c.buildLead)}</p>
+    ${modelNote()}
     ${progressLine(run.members)}
     ${run.error ? `<p class="error">${escapeHtml(run.error)}</p>` : ""}
     ${run.members.map((member) => memberCard(member)).join("")}
@@ -279,10 +313,13 @@ async function poll() {
   else if (run.screen === "plan") planScreen(run, state.copy.plan);
   else if (run.estimate) estimateScreen(run);
   else buildScreen(run);
+  fitPreviews();
   if (run.status === "running" || run.status === "queued" || run.status === "waiting") {
     setTimeout(poll, 700);
   }
 }
+
+window.addEventListener("resize", fitPreviews);
 
 if (new URLSearchParams(location.search).get("fresh") === "1") {
   localStorage.removeItem("cf-token");
