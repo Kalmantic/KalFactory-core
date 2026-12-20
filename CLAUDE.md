@@ -14,6 +14,7 @@ This is an npm workspace monorepo:
 - `packages/relay` — E2E encrypted relay for remote access
 - `packages/desktop` — Electron desktop wrapper
 - `packages/website` — Marketing site (openkals.sh)
+- `packages/clonefactory-web` — Local CloneFactory lead magnet. See [docs/clonefactory.md](docs/clonefactory.md)
 
 ## Docs
 
@@ -55,6 +56,7 @@ At the start of non-trivial work, list `docs/` and skim anything relevant to the
 | [docs/factory-operations.md](docs/factory-operations.md)                     | Factory sidebar, attention, impact, and New PR operations-view contracts                                                          |
 | [docs/ai-coworkers.md](docs/ai-coworkers.md)                                 | AI CoWorker configuration, named samples, run snapshots, checklist evidence, and document delivery                                |
 | [docs/factory-station-instructions.md](docs/factory-station-instructions.md) | Station Goal and Governor Goal; F10 Floor-visible Given/When/Then cases; bundled receipts — not a harness-wide station.goal field |
+| [docs/clonefactory.md](docs/clonefactory.md)                                 | Local CloneFactory lead magnet: public crawl, private runs, estimate screens                                                      |
 | [docs/service-proxy.md](docs/service-proxy.md)                               | Service proxy: exposing workspace scripts at public URLs, DNS setup, reverse proxy config                                         |
 | [docs/development.md](docs/development.md)                                   | Dev server, build sync gotchas, CLI reference, agent state, Playwright MCP                                                        |
 | [docs/first-run.md](docs/first-run.md)                                       | Clean install, Antigravity default, open models, and voice terminal tasks                                                         |

@@ -27,7 +27,8 @@
     "packages/relay",
     "packages/website",
     "packages/desktop",
-    "packages/cli"
+    "packages/cli",
+    "packages/clonefactory-web"
   ],
   "scripts": {
     "setup": "node scripts/setup.mjs",
@@ -40,6 +41,8 @@
     "openkal": "./packages/openkal/dev.sh",
     "test:e2e:mobile": "./scripts/test-mobile-agent-device.sh",
     "dev:website": "npm run dev --workspace=@openkals/website",
+    "clonefactory": "npm run start --workspace=@kalfactory/clonefactory-web",
+    "clonefactory:reset": "npm run reset --workspace=@kalfactory/clonefactory-web",
     "postinstall": "node scripts/postinstall-patches.mjs",
     "prepare": "lefthook install --force",
     "build": "npm run build --workspaces --if-present",

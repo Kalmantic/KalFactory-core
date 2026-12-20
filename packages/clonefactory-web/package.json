@@ -1,0 +1,15 @@
+{
+  "name": "@kalfactory/clonefactory-web",
+  "version": "2.8.7",
+  "private": true,
+  "description": "CloneFactory: a local lead-magnet that clones a public site and estimates the work.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "start": "tsx src/server.ts",
+    "reset": "tsx src/reset.ts",
+    "test": "vitest run src --bail=1",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}
