@@ -1,8 +1,8 @@
-# Open Factory AI
+# KalFactory
 
-**KalFactory — by Open Factory AI**
+**KalFactory — by Kalmantic**
 
-Learn more at [openfactoryai.co](https://openfactoryai.co).
+Learn more at [kalmantic.com/kalfactory](https://www.kalmantic.com/kalfactory).
 
 **Turn a goal into a reviewed plan, a team of coding agents, and verified work.**
 
@@ -236,3 +236,7 @@ variables remain the technical identifiers used by the source.
 
 Licensed under [MIT](LICENSE). Third-party components retain their own licenses
 and copyright notices.
+
+---
+
+Built by [Kalmantic](https://www.kalmantic.com): Kalmantic is an applied AI lab that studies the work AI can do, builds tools that do it reliably, and publishes open research; teams use our tools or engage us to solve their applied AI problems.

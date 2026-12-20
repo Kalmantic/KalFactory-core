@@ -3,7 +3,7 @@
   "version": "2.8.7",
   "private": true,
   "description": "KalFactory desktop app (Electron wrapper)",
-  "homepage": "https://openfactoryai.co",
+  "homepage": "https://www.kalmantic.com/kalfactory",
   "license": "MIT",
   "repository": {
     "type": "git",

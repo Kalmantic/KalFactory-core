@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Software Factory by Open Factory AI runs local coding agents, Factory and PR workflows, and AI CoWorkers across desktop, web and mobile.
+KalFactory by Kalmantic runs local coding agents, Factory and PR workflows, and AI CoWorkers across desktop, web and mobile.
 
 **Supported agents:** Claude Code, Codex, GitHub Copilot, OpenCode, Pi, and Antigravity.
 

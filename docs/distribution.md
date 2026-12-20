@@ -1,7 +1,7 @@
 # Distribution
 
-Lead product documentation with **Open Factory AI** and link to
-[openfactoryai.co](https://openfactoryai.co). The product is **KalFactory**.
+Lead product documentation with **KalFactory** and link to
+[kalmantic.com/kalfactory](https://www.kalmantic.com/kalfactory).
 The repositories are `KalFactory-core`, `KalFactory-plugins` and
 `KalFactory-inspector`. The Inspector surface is
 **Bottleneck Inspector**.
@@ -13,7 +13,7 @@ An absent value selects `self-hosted`; another non-empty value fails the build.
 `APP_VARIANT` selects production/debug independently.
 
 Both profiles display KalFactory, use the window title KalFactory and produce
-KalFactory artifacts. Keep Open Factory AI in publisher credits, not the product
+KalFactory artifacts. Keep Kalmantic in publisher credits, not as a replacement for the product
 name. The self-hosted profile needs no managed account, billing service or
 telemetry backend. Both
 profiles disable Firebase sign-in and its OAuth callback registration. Local
