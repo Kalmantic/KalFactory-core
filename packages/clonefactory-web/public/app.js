@@ -164,8 +164,23 @@ function estimateScreen(run) {
   });
 }
 
+/** Fill copy placeholders from this run's estimate. No new numbers are invented. */
+function fillEstimate(template, estimate) {
+  const values = {
+    pages: String(estimate.built.length),
+    pageNames: estimate.built.map((page) => page.title || page.name).join(", "),
+    featureNames: estimate.features.join(", "),
+    personWeeks: `${estimate.personWeeksLow.toFixed(1)}–${estimate.personWeeksHigh.toFixed(1)}`,
+    calendarWeeks: `${estimate.calendarWeeksLow}–${estimate.calendarWeeksHigh}`,
+    teamSize: estimate.teamSize,
+    factory: estimate.factoryLabel,
+  };
+  return template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
+}
+
 function planScreen(run, copy) {
   const e = run.estimate;
+  const numbers = fillEstimate(copy.numbers, e);
   const items = e.breakdown
     .map((item) => {
       const owner = copy.owners[item.owner] || copy.unknownOwner;
@@ -178,18 +193,28 @@ function planScreen(run, copy) {
         `<details open><summary>${escapeHtml(item.name)}</summary><p>${escapeHtml(copy.unknownOwner)}. ${escapeHtml(item.reason)}</p></details>`,
     )
     .join("");
+  const stages = copy.stages.map((line) => `<li>${escapeHtml(line)}</li>`).join("");
+  const roles = copy.roles.map((line) => `<li>${escapeHtml(line)}</li>`).join("");
   app.innerHTML = `
     <h1>${escapeHtml(copy.title)}</h1>
     <p class="lead">${escapeHtml(copy.offer)}</p>
     <h2>${escapeHtml(copy.buildTitle)}</h2>
     <p>${escapeHtml(copy.buildLead)}</p>
+    <p>${escapeHtml(numbers)}</p>
+    <p>${escapeHtml(copy.stagesLead)}</p>
+    <ol>${stages}</ol>
+    <p>${escapeHtml(copy.orderLead)}</p>
     ${items}${unknowns}
     <h2>${escapeHtml(copy.setupTitle)}</h2>
     <p>${escapeHtml(copy.setupLead)}</p>
+    <p>${escapeHtml(fillEstimate(copy.setupNumbers, e))}</p>
+    <p>${escapeHtml(copy.rolesLead)}</p>
+    <ul>${roles}</ul>
     <ul>${copy.setupItems.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
     <h2>${escapeHtml(copy.operateTitle)}</h2>
     <p>${escapeHtml(copy.operateLead)}</p>
     <p>${escapeHtml(copy.operateBody)}</p>
+    <p>${escapeHtml(fillEstimate(copy.operateNumbers, e))}</p>
     <div class="timeline">${copy.timeline.map((step) => `<details open><summary>${escapeHtml(step.step)}. ${escapeHtml(step.title)}</summary><p>${escapeHtml(step.detail)}</p></details>`).join("")}</div>
     <button class="primary" id="cta">${escapeHtml(copy.cta)}</button>`;
   document.getElementById("cta").addEventListener("click", async () => {

@@ -1,6 +1,6 @@
 # CloneFactory
 
-CloneFactory is a local lead magnet. A CEO pastes a public page, watches the nine-person team clone what is visible, then reads an estimate.
+CloneFactory is a local lead magnet. A CEO pastes a public page, watches the nine-person team clone what is visible, then reads an estimate and a plan for how the real build would run.
 
 It reuses the desktop clone factory (`packages/desktop/src/clone`) and the studio personas, team-run, model, and bug watch (`packages/desktop/src/studio`). The studio `runStudioTeam` path builds a Next.js app. CloneFactory uses the same personas and team-run against a public clone.
 
