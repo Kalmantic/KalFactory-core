@@ -1,8 +1,13 @@
 # KalFactory
 
-**KalFactory — by Kalmantic**
+**KalFactory (formerly OpenFactory) — by Kalmantic**
+
+KalFactory is an open-source, MIT-licensed software factory harness from
+[Kalmantic](https://www.kalmantic.com), an applied AI lab. There is no hosted
+KalFactory service: you run it on your own machines.
 
 Learn more at [kalmantic.com/kalfactory](https://www.kalmantic.com/kalfactory).
+Source: [github.com/Kalmantic/KalFactory-core](https://github.com/Kalmantic/KalFactory-core).
 
 **Turn a goal into a reviewed plan, a team of coding agents, and verified work.**
 
@@ -66,7 +71,7 @@ repositories for the complete development setup below.
 
 The supported provider integrations include **Claude Code, Codex, GitHub Copilot,
 OpenCode and Pi**, with additional ACP/custom-provider integrations. Configure
-your chosen provider through its own CLI before using it here. Software Factory
+your chosen provider through its own CLI before using it here. KalFactory
 account sign-in and coding-provider sign-in are separate.
 
 ### Get Core and Plugins
@@ -170,7 +175,7 @@ requirements:
 > Review this PR and fix the remaining issues. Preserve the public API and test
 > the changed behavior: https://github.com/your-org/your-repo/pull/123
 
-Software Factory resolves the repository and prepares the PR workspace. Review
+KalFactory resolves the repository and prepares the PR workspace. Review
 the brief and proposed team before starting. Follow the same station, finding
 and verification views as a Factory build, then inspect the changes before
 merging. The host needs access to the repository and its GitHub operations.

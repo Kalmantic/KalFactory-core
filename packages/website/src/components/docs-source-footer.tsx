@@ -1,6 +1,6 @@
 import type { Doc } from "~/docs";
 
-const GITHUB_BASE_URL = "https://github.com/openkals/openkals/blob/main";
+const GITHUB_BASE_URL = "https://github.com/Kalmantic/KalFactory-core/blob/main";
 
 export function DocsSourceFooter({ doc }: { doc: Doc }) {
   const sourceUrl = `${GITHUB_BASE_URL}/${doc.sourcePath}`;

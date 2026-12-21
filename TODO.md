@@ -1,4 +1,4 @@
-# Software Factory roadmap
+# KalFactory roadmap
 
 Track focused changes and verified regressions in the public repository. Product and implementation contracts live in [docs/](docs/).
 
