@@ -1,7 +1,7 @@
 {
   "name": "@openkals/plugin",
   "version": "2.8.7",
-  "description": "Software Factory plugin SDK package",
+  "description": "KalFactory plugin SDK package",
   "license": "MIT",
   "files": [
     "dist",

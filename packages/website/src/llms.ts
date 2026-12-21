@@ -14,7 +14,7 @@ A self-hosted daemon manages agent lifecycle, exposes a WebSocket API, and ships
 
 openKal supports every major coding agent: Claude Code, Codex, GitHub Copilot, OpenCode, Cursor, Gemini, Cline, Goose, Amp, Aider, and 30+ others. Each agent runs as its own process; openKal handles I/O, persistence, git worktree isolation, schedules, and skills.
 
-Distribution: native apps for Mac, Windows, Linux, iOS, and Android; web app; Homebrew; npm. Source: custom license at https://github.com/openkals/openkals. Marketing site: https://openkals.sh.
+Distribution: native apps for Mac, Windows, Linux, iOS, and Android; web app; Homebrew; npm. Source: MIT at https://github.com/Kalmantic/KalFactory-core. Product page: https://www.kalmantic.com/kalfactory.
 `;
 
 function docLine(doc: Doc): string {
@@ -63,6 +63,6 @@ ${agents}
 - [openKal Hub](${SITE_URL}/hub): Self-hosted service above your daemons that adds GitHub, Slack, and Discord triggers. A hosted version is planned.
 - [Blog](${SITE_URL}/blog): Updates and technical posts from the openKal team.
 - [Privacy](${SITE_URL}/privacy): Privacy policy.
-- [GitHub](https://github.com/openkals/openkals): Source code, issues, and releases.
+- [GitHub](https://github.com/Kalmantic/KalFactory-core): Source code, issues, and releases.
 `;
 }

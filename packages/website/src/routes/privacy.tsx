@@ -95,7 +95,7 @@ function Privacy() {
           <p>
             If you have questions about privacy, open an issue on{" "}
             <a
-              href="https://github.com/openkals/openkals"
+              href="https://github.com/Kalmantic/KalFactory-core"
               target="_blank"
               rel="noopener noreferrer"
               className="underline hover:text-white/90"

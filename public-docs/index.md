@@ -58,8 +58,8 @@ The image runs the daemon and serves the bundled web UI. It does not bundle agen
 - [Plugins](/docs/plugins), add trusted local surfaces, sidebar actions, daemon behavior, and composer attachments.
 - [CLI reference](/docs/cli), every command.
 - [Self-hosting the web UI](/docs/web-ui), serve the browser app from your own daemon.
-- [GitHub repo](https://github.com/openkals/openkals)
-- [Report an issue](https://github.com/openkals/openkals/issues)
+- [GitHub repo](https://github.com/Kalmantic/KalFactory-core)
+- [Report an issue](https://github.com/Kalmantic/KalFactory-core/issues)
 
 ## Prerequisites
 

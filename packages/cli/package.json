@@ -1,7 +1,7 @@
 {
   "name": "@openkals/cli",
   "version": "2.8.7",
-  "description": "Software Factory CLI - control your AI coding agents from the command line",
+  "description": "KalFactory CLI - control your AI coding agents from the command line",
   "license": "MIT",
   "bin": {
     "openkals": "bin/openkals"

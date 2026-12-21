@@ -201,8 +201,8 @@ not sent. New Factory success is `factory.created`. Floor start send is `factory
 `provider` and `model`. New Agent is `agent.created` with `provider`, `model`, and `surface`
 (`factory` or `workspace`). Paths, prompts, and goals are stripped. Desktop sign-in opens
 the system browser. The `redirect_uri` is `https://factory.openfactoryai.co/`. Register that
-exact URI on the Google Web OAuth client and Microsoft Azure app. A path on the apex (`https://openfactoryai.co/factory`) is
-rejected there. A loopback `http://127.0.0.1:PORT/__/auth/handler` fails with
+exact URI on the Google Web OAuth client and Microsoft Azure app. A path on a
+legacy marketing apex (`https://openfactoryai.co/factory`) is rejected there. A loopback `http://127.0.0.1:PORT/__/auth/handler` fails with
 `redirect_uri_mismatch`. The factory origin bounces the same query to `openfactory://auth/google`
 and keeps a clickable Open open-Factory link. That legacy `/google` path is a shared transport,
 not a provider selector. The encrypted pending attempt and Firebase response establish the provider.
