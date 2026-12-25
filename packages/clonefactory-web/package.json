@@ -1,0 +1,20 @@
+{
+  "name": "@kalfactory/clonefactory-web",
+  "version": "2.8.7",
+  "private": true,
+  "description": "CloneFactory web front: intake, live stages, estimate, and plan. The clone runs on the worker.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "start": "tsx src/server.ts",
+    "reset": "tsx src/reset.ts",
+    "test": "vitest run src --bail=1",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "next": "15.5.9",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  }
+}

@@ -34,6 +34,7 @@ export interface StudioApp {
   ready: boolean;
   stuck: boolean;
   details: string[];
+  tag?: string;
 }
 
 const running = new Map<string, RunningApp>();

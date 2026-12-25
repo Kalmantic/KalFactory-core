@@ -1785,6 +1785,12 @@ export const ja: TranslationResources = {
     keepApps: "アプリを起動したままにする",
     keepOn: "ログイン時にアプリを起動します",
     keepOff: "ログイン時にアプリを起動する",
+    cloneFactoryWorker: "CloneFactory ワーカー",
+    cloneFactoryOn: "この Mac が CloneFactory の仕事を受けます",
+    cloneFactoryOff: "ワーカーはオフです",
+    cloneFactoryHelp: "外向き通信だけです。フロントの URL とペアリングトークンを貼ります。",
+    cloneFactoryFront: "フロントの URL",
+    cloneFactoryToken: "ペアリングトークン",
     sources: "ソース",
     sourcesHelp:
       "URL かスクリーンショットでクローンを始められます。質問画面にドロップしてください。",

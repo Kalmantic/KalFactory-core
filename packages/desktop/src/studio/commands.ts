@@ -12,7 +12,15 @@ import {
   revertStudioApp,
 } from "./apps.js";
 import { appsRoot } from "./paths.js";
-import { readLoginItem, writeLoginItem } from "./prefs.js";
+import { findCloneFactoryJob, listCloneFactoryJobs } from "../clonefactory/studio-jobs.js";
+import { probeFactoryModel } from "../clonefactory/model.js";
+import { cloneFactoryWorkerRunning, resumeCloneFactoryWorker } from "../clonefactory/worker.js";
+import {
+  readCloneFactoryWorker,
+  readLoginItem,
+  writeCloneFactoryWorker,
+  writeLoginItem,
+} from "./prefs.js";
 import { agyLoginUrl, startAgyLogin } from "./agy-login.js";
 import { readBottleneck } from "./bottleneck.js";
 import { readBugReport } from "./bugs.js";
@@ -82,9 +90,11 @@ export function createStudioHandlers(): Record<string, DesktopCommandHandler> {
       return readBottleneck(parsed.id, parsed);
     },
     studio_list: () => {
-      const apps = listStudioApps();
+      const apps = [...listStudioApps(), ...listCloneFactoryJobs()];
       // Opening the studio resumes the log watch for apps that are already running.
-      for (const app of apps) startWatch(app.name, app.path);
+      for (const app of apps) {
+        if (!app.tag) startWatch(app.name, app.path);
+      }
       return { apps };
     },
     studio_team: () => ({ team: ensureTeam() }),
@@ -125,8 +135,10 @@ export function createStudioHandlers(): Record<string, DesktopCommandHandler> {
     },
     studio_show: (args) => {
       const parsed = NameSchema.parse(args ?? {});
-      const app = listStudioApps().find((item) => item.name === parsed.name);
-      if (app) startWatch(app.name, app.path);
+      const app =
+        listStudioApps().find((item) => item.name === parsed.name) ??
+        findCloneFactoryJob(parsed.name);
+      if (app && !app.tag) startWatch(app.name, app.path);
       return app ? { app } : { error: "That app is not on this machine." };
     },
     studio_bugs: async (args) => {
@@ -202,6 +214,31 @@ export function createStudioHandlers(): Record<string, DesktopCommandHandler> {
       } catch (error) {
         return { error: plain(error) };
       }
+    },
+    studio_clonefactory_state: async () => {
+      const model = await probeFactoryModel();
+      return {
+        ...readCloneFactoryWorker(),
+        running: cloneFactoryWorkerRunning(),
+        modelReady: model.ready,
+        modelMessage: model.message,
+      };
+    },
+    studio_clonefactory_save: (args) => {
+      const parsed = z
+        .object({
+          enabled: z.boolean(),
+          frontUrl: z.string(),
+          token: z.string(),
+        })
+        .parse(args ?? {});
+      writeCloneFactoryWorker({
+        enabled: parsed.enabled,
+        frontUrl: parsed.frontUrl.trim() || "http://127.0.0.1:8787",
+        token: parsed.token.trim(),
+      });
+      resumeCloneFactoryWorker();
+      return { ...readCloneFactoryWorker(), running: cloneFactoryWorkerRunning() };
     },
     studio_login_state: () => ({ openAtLogin: readLoginItem() }),
     studio_login_item: async (args) => {
