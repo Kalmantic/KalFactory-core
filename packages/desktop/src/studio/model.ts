@@ -13,10 +13,40 @@ function stripFence(text: string): string {
   return fenced?.[1]?.trim() ?? trimmed;
 }
 
+function firstNamed(list: unknown, key: "name" | "id"): string | null {
+  if (!Array.isArray(list) || list.length === 0) return null;
+  const first = list[0];
+  if (!first || typeof first !== "object" || !(key in first)) return null;
+  const value = first[key];
+  return typeof value === "string" ? value : null;
+}
+
+/** Ollama rejects the hosted default name. Use the model that is actually pulled. */
+async function localModelName(): Promise<string | null> {
+  const named = process.env.OPENAI_MODEL?.trim();
+  if (named) return named;
+  const base = process.env.OPENAI_BASE_URL?.trim() ?? "";
+  if (!base.includes("11434") && !base.includes("1234")) return null;
+  const tags = base.includes("11434")
+    ? "http://127.0.0.1:11434/api/tags"
+    : "http://127.0.0.1:1234/v1/models";
+  try {
+    const response = await fetch(tags);
+    if (!response.ok) return null;
+    const body: unknown = await response.json();
+    if (!body || typeof body !== "object") return null;
+    if ("models" in body) return firstNamed(body.models, "name");
+    if ("data" in body) return firstNamed(body.data, "id");
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 async function askOpenAi(prompt: string): Promise<string | null> {
   const base = process.env.OPENAI_BASE_URL?.trim();
   if (!base) return null;
-  const model = process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini";
+  const model = (await localModelName()) || "gpt-4o-mini";
   const headers: Record<string, string> = { "content-type": "application/json" };
   const key = process.env.OPENAI_API_KEY?.trim();
   if (key) headers.authorization = `Bearer ${key}`;

@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { classifyBlock } from "./block.js";
@@ -17,11 +17,14 @@ import {
 } from "./project.js";
 import type { CloneServer } from "./serve.js";
 import { readCloneRun, writeCloneRun } from "./store.js";
+import { writeBuildNotes, writeCheckNotes, writeOpeningNotes, writePlanNote } from "./notes.js";
 import { teamFor } from "./team.js";
 import { verifyClone } from "./verify.js";
+import { appsRoot } from "../studio/paths.js";
 
 const browsers = new Map<string, SiteBrowser>();
 const shots = new Map<string, Buffer>();
+const servers = new Map<string, CloneServer>();
 
 export interface CloneRuntime {
   root: string;
@@ -50,6 +53,7 @@ function blank(id: string, url: string, projectPath: string): CloneRun {
     bugUrl: null,
     compares: [],
     error: null,
+    localUrl: null,
   };
 }
 
@@ -79,6 +83,7 @@ function remember(
     buttons: page.buttons,
     loggedIn,
     screenshot,
+    text: page.text,
   };
 }
 
@@ -109,7 +114,7 @@ function pause(
   return run;
 }
 
-function propose(runtime: CloneRuntime, run: CloneRun): CloneRun {
+async function propose(runtime: CloneRuntime, run: CloneRun): Promise<CloneRun> {
   const design = chooseDesignChange(run.pages);
   const before = run.pages[0]?.screenshot ?? null;
   // Each pick gets its own After picture. The captured page stays the Before.
@@ -120,6 +125,8 @@ function propose(runtime: CloneRuntime, run: CloneRun): CloneRun {
   run.design = design;
   run.team = teamFor(run.url, run.pages, design);
   run.stage = "design";
+  writeCloneRun(runtime.root, run);
+  await writeOpeningNotes(run, () => writeCloneRun(runtime.root, run));
   return pause(runtime, run, "design", "Pick one change, edit it, or write your own.");
 }
 
@@ -131,13 +138,13 @@ async function collect(
   loggedIn: boolean,
 ): Promise<void> {
   run.stage = "capture";
+  const start = run.pages.length;
+  // Show the opened page before the linked pages finish, so Capture is visible.
+  run.pages.push(remember(runtime.root, run.id, page, loggedIn, start));
   writeCloneRun(runtime.root, run);
   const linked = await browser.captureLinked(page);
-  const seen = [page, ...linked];
-  const start = run.pages.length;
-  // Write each page as it lands so the working screen can show the thumbnails.
-  for (const [index, item] of seen.entries()) {
-    run.pages.push(remember(runtime.root, run.id, item, loggedIn, start + index));
+  for (const [index, item] of linked.entries()) {
+    run.pages.push(remember(runtime.root, run.id, item, loggedIn, start + 1 + index));
     writeCloneRun(runtime.root, run);
   }
 }
@@ -224,6 +231,33 @@ async function finishSignup(
   return propose(runtime, run);
 }
 
+function keepTeamNotes(prior: CloneRun["team"], next: CloneRun["team"]): CloneRun["team"] {
+  return next.map((role) => {
+    const before = prior.find((item) => item.id === role.id);
+    if (!before) return role;
+    return { ...role, artifact: before.artifact, doing: before.doing };
+  });
+}
+
+function keepCloneApp(run: CloneRun): void {
+  let host = "clone";
+  try {
+    host = new URL(run.url).hostname.replace(/^www\./, "").replaceAll(".", "-");
+  } catch {
+    host = "clone";
+  }
+  const dest = path.join(appsRoot(), host);
+  // A previous copy can leave git objects the next copy cannot overwrite.
+  rmSync(dest, { recursive: true, force: true });
+  cpSync(run.projectPath, dest, { recursive: true });
+}
+
+/** Stops clone servers so a new run can bind a local port. */
+export async function closeCloneServers(): Promise<void> {
+  for (const server of servers.values()) await server.close();
+  servers.clear();
+}
+
 export async function startCloneRun(url: string, runtime: CloneRuntime): Promise<CloneRun> {
   const id = randomBytes(4).toString("hex");
   const projectPath = path.join(runtime.root, id, "project");
@@ -267,46 +301,75 @@ async function buildAndVerify(runtime: CloneRuntime, run: CloneRun): Promise<Clo
   run.status = "running";
   run.checkpoint = null;
   writeCloneRun(runtime.root, run);
+  await writePlanNote(run);
+  writeCloneRun(runtime.root, run);
+  // The plan stays on screen before the pages are written.
+  if (!process.env.VITEST) await new Promise((resolve) => setTimeout(resolve, 2500));
+  writeBuildNotes(run);
+  writeCloneRun(runtime.root, run);
+  // Build stays visible while the pages and the local server come up.
+  if (!process.env.VITEST) await new Promise((resolve) => setTimeout(resolve, 2500));
   buildProject(run.projectPath, run.url, run.pages, run.design, run.team);
+  // Starting the local server is part of the build. Checking starts after it answers.
+  const prior = servers.get(run.id);
+  if (prior) await prior.close();
+  const server = await runtime.serve(run.projectPath);
+  servers.set(run.id, server);
+  if (!process.env.VITEST) await new Promise((resolve) => setTimeout(resolve, 1500));
   run.stage = "verify";
   writeCloneRun(runtime.root, run);
-  const server = await runtime.serve(run.projectPath);
-  try {
-    const browser = await browserFor(run, runtime);
-    const headings = run.pages.flatMap((page) => page.headings);
-    while (run.attempt < 3) {
-      const result = await verifyClone({
-        root: runtime.root,
-        id: run.id,
-        pages: run.pages,
-        design: run.design,
-        server,
-        browser,
-        originals: shots,
-      });
-      run.compares = result.compares;
-      run.report = result.report;
-      if (result.passed) {
-        run.status = "passed";
-        run.stage = "done";
-        run.checkpoint = null;
-        run.pause = null;
-        writeCloneRun(runtime.root, run);
-        await closeBrowser(run.id);
-        return run;
-      }
-      run.attempt += 1;
-      run.repair = result.report;
-      if (run.attempt < 3) repairProject(run.projectPath, run.design, headings);
-    }
-    run.bugUrl = await runtime.fileBug(
-      `Clone check failed for ${run.url}`,
-      run.report ?? "The check failed.",
+  const browser = await browserFor(run, runtime);
+  const headings = run.pages.flatMap((page) => page.headings);
+  while (run.attempt < 3) {
+    writeCheckNotes(
+      run,
+      "Tester is checking the pages and the run.",
+      "Verifier is waiting on the Tester.",
     );
-    return pause(runtime, run, "verify", run.report ?? "The check needs you.");
-  } finally {
-    await server.close();
+    writeCloneRun(runtime.root, run);
+    // Checking stays visible before the result replaces it.
+    if (!process.env.VITEST) await new Promise((resolve) => setTimeout(resolve, 2500));
+    const result = await verifyClone({
+      root: runtime.root,
+      id: run.id,
+      pages: run.pages,
+      design: run.design,
+      server,
+      browser,
+      originals: shots,
+    });
+    run.compares = result.compares;
+    run.report = result.report;
+    if (result.passed) {
+      writeCheckNotes(
+        run,
+        "Pass: the pages and the one change are present.",
+        "Verifier is checking the Tester result.",
+      );
+      writeCloneRun(runtime.root, run);
+      // The Verifier gate stays open until this hold ends. Done comes after it.
+      if (!process.env.VITEST) await new Promise((resolve) => setTimeout(resolve, 2500));
+      writeCheckNotes(run, "Pass: the pages and the one change are present.", result.report);
+      run.status = "passed";
+      run.stage = "done";
+      run.checkpoint = null;
+      run.pause = null;
+      run.localUrl = server.url;
+      keepCloneApp(run);
+      writeCloneRun(runtime.root, run);
+      await closeBrowser(run.id);
+      return run;
+    }
+    run.attempt += 1;
+    run.repair = result.report;
+    writeCheckNotes(run, result.report, "Verifier held Done until the check passes.");
+    if (run.attempt < 3) repairProject(run.projectPath, run.design, headings);
   }
+  run.bugUrl = await runtime.fileBug(
+    `Clone check failed for ${run.url}`,
+    run.report ?? "The check failed.",
+  );
+  return pause(runtime, run, "verify", run.report ?? "The check needs you.");
 }
 
 export async function continueCloneRun(runtime: CloneRuntime): Promise<CloneRun> {
@@ -323,7 +386,7 @@ export async function redirectCloneRun(text: string, runtime: CloneRuntime): Pro
   const run = requireRun(runtime);
   if (run.design && run.checkpoint === "design") {
     run.design = { ...run.design, detail: text, selectedId: "custom", title: "Your change" };
-    run.team = teamFor(run.url, run.pages, run.design);
+    run.team = keepTeamNotes(run.team, teamFor(run.url, run.pages, run.design));
     return pause(runtime, run, "design", text);
   }
   return pause(runtime, run, run.checkpoint, text);
@@ -350,7 +413,7 @@ export function chooseCloneOption(id: string, runtime: CloneRuntime): CloneRun {
     detail: picked.detail,
     selectedId: picked.id,
   };
-  run.team = teamFor(run.url, run.pages, run.design);
+  run.team = keepTeamNotes(run.team, teamFor(run.url, run.pages, run.design));
   return pause(runtime, run, "design", picked.detail);
 }
 

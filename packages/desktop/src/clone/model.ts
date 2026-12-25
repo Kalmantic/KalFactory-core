@@ -33,6 +33,8 @@ export interface TeamRole {
   name: string;
   role: string;
   prompt: string;
+  doing?: string;
+  artifact?: string;
 }
 
 export interface CapturedPage {
@@ -43,6 +45,7 @@ export interface CapturedPage {
   buttons: string[];
   loggedIn: boolean;
   screenshot: string | null;
+  text?: string;
 }
 
 export interface CloneCompare {
@@ -69,6 +72,7 @@ export interface CloneRun {
   bugUrl: string | null;
   compares: CloneCompare[];
   error: string | null;
+  localUrl: string | null;
 }
 
 export interface ObservedPage {

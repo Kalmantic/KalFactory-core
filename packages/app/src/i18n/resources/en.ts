@@ -1733,7 +1733,7 @@ export const en = {
     designing: "Designing",
     building: "Building",
     checking: "Checking",
-    capturedPages: "Captured {{count}} pages",
+    capturedPages: "Pages captured: {{count}}",
     openedSite: "Opened {{host}}",
     waitingYou: "Waiting for you",
     yourTurnBlock: "{{host}} wants to check you're human.",

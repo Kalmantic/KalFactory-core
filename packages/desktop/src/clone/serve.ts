@@ -22,11 +22,14 @@ async function waitForHealth(url: string): Promise<void> {
 /** Starts the project server on a local port. The process dies with close(). */
 export async function serveCloneProject(projectPath: string): Promise<CloneServer> {
   const port = 4400 + randomInt(1000);
+  // Keep the clone up after the window closes. close() still stops it.
   const child = spawn(process.execPath, ["backend/server.mjs"], {
     cwd: projectPath,
     env: { ...process.env, PORT: String(port) },
     stdio: "ignore",
+    detached: true,
   });
+  child.unref();
   const url = `http://127.0.0.1:${port}`;
   try {
     await waitForHealth(url);

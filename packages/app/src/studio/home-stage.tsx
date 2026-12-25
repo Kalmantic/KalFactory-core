@@ -93,7 +93,7 @@ export function StudioStage({
   onRename: (title: string) => void;
 }) {
   const { t } = useTranslation();
-  const cloneOpen = Boolean(cloneRun && cloneRun.stage !== "done");
+  const cloneOpen = Boolean(cloneRun);
   const examples = [t("studio.exampleHabit"), t("studio.exampleNotes"), t("studio.exampleClone")];
   return (
     <>

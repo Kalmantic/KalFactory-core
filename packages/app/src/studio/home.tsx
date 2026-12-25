@@ -103,7 +103,8 @@ export function StudioHome({
   }, []);
   const chooseDesign = useCallback(
     (id: string) => {
-      void line.choose(id).then(() => line.proceed());
+      // Keep the three picks on screen so the chosen one stays visible.
+      void line.choose(id);
     },
     [line],
   );
@@ -120,9 +121,12 @@ export function StudioHome({
     [line],
   );
   const startSelect = useCallback(() => setSelecting(true), []);
-  const startNew = useCallback(() => setComposing(true), []);
+  const startNew = useCallback(() => {
+    void line.reset();
+    setComposing(true);
+  }, [line]);
 
-  const cloneOpen = Boolean(line.run && line.run.stage !== "done");
+  const cloneOpen = Boolean(line.run);
   const flags = stageFlags({
     app,
     composing,
@@ -189,7 +193,7 @@ export function StudioHome({
         />
       ) : null}
       <View style={styles.quiet}>
-        {app && !showAsk ? (
+        {(app && !showAsk) || line.run?.stage === "done" ? (
           <Button variant="secondary" onPress={startNew} testID="studio-new">
             {t("studio.newApp")}
           </Button>

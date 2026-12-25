@@ -49,6 +49,8 @@ export function readBottleneck(
     error: string | null;
     now?: number;
     since?: number;
+    /** Clone waits are about the site. A leftover app crash must not rename them. */
+    ignoreLogHold?: boolean;
   },
 ): Bottleneck {
   const now = input.now ?? Date.now();
@@ -79,16 +81,22 @@ export function setLogHold(line: string | null): void {
 }
 
 function holdLine(
-  input: { checkpoint: string | null; stage: string; error: string | null },
+  input: {
+    checkpoint: string | null;
+    stage: string;
+    error: string | null;
+    ignoreLogHold?: boolean;
+  },
   elapsedMs: number,
 ): string {
   const elapsed = seconds(elapsedMs || 1000);
-  if (logHold) return logHold;
+  if (logHold && !input.ignoreLogHold) return logHold;
   if (input.checkpoint === "blocked") return `Waiting on you: captcha · ${elapsed}`;
   if (input.checkpoint === "login") return `Waiting on you: sign-in · ${elapsed}`;
   if (input.checkpoint === "design") return `Waiting on you: pick a direction · ${elapsed}`;
   const modelMs = averageModelMs();
-  if (modelMs !== null && modelMs >= 20_000) {
+  // A clone wait is about this site. A leftover slow model sample must not rename it.
+  if (!input.ignoreLogHold && modelMs !== null && modelMs >= 20_000) {
     return `Slow: model responses averaging ${Math.round(modelMs / 1000)}s`;
   }
   if (input.error) return `Stopped · ${elapsed}`;

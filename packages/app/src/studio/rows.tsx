@@ -13,6 +13,8 @@ export function DesignPick({
   beforeLabel,
   afterLabel,
   pickLabel,
+  selected,
+  compact,
   onPick,
 }: {
   option: LineDesignOption;
@@ -20,24 +22,37 @@ export function DesignPick({
   beforeLabel: string;
   afterLabel: string;
   pickLabel: string;
+  selected?: boolean;
+  compact?: boolean;
   onPick: (id: string) => void;
 }) {
   const press = useCallback(() => onPick(option.id), [onPick, option.id]);
   return (
-    <View style={styles.card} testID={`studio-design-${option.id}`}>
+    <View
+      style={[styles.card, compact ? styles.cardCompact : null, selected ? styles.chosen : null]}
+      testID={`studio-design-${option.id}`}
+    >
       <View style={styles.pair}>
         <View style={styles.shot}>
           <Text style={styles.body}>{beforeLabel}</Text>
-          {before ? <Thumb uri={before} wide /> : <View style={styles.blankWide} />}
+          {before ? (
+            <Thumb uri={before} wide compact={compact} />
+          ) : (
+            <View style={compact ? styles.blankCompact : styles.blankWide} />
+          )}
         </View>
         <View style={styles.shot}>
           <Text style={styles.body}>{afterLabel}</Text>
-          {option.after ? <Thumb uri={option.after} wide /> : <View style={styles.blankWide} />}
-          <Text style={styles.body}>{option.detail}</Text>
+          {option.after ? (
+            <Thumb uri={option.after} wide compact={compact} />
+          ) : (
+            <View style={compact ? styles.blankCompact : styles.blankWide} />
+          )}
+          {compact ? null : <Text style={styles.body}>{option.detail}</Text>}
         </View>
       </View>
-      <Text style={styles.title}>{option.title}</Text>
-      <Text style={styles.body}>{option.rationale}</Text>
+      <Text style={compact ? styles.pickTitle : styles.title}>{option.title}</Text>
+      <Text style={compact ? styles.pickBody : styles.body}>{option.rationale}</Text>
       <View style={styles.actions}>
         <Button variant="secondary" onPress={press} testID={`studio-pick-${option.id}`}>
           {pickLabel}
@@ -106,12 +121,17 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.lg,
     backgroundColor: theme.colors.surface1,
   },
+  cardCompact: { gap: theme.spacing[1], padding: theme.spacing[2] },
+  chosen: { borderWidth: 2, borderColor: theme.colors.accent },
   title: { color: theme.colors.foreground, fontSize: 18 },
+  pickTitle: { color: theme.colors.foreground, fontSize: 15 },
+  pickBody: { color: theme.colors.foreground, fontSize: 13 },
   body: { color: theme.colors.foreground, fontSize: 16 },
   version: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   copy: { flex: 1, gap: theme.spacing[1] },
   blank: { width: 148, height: 92, backgroundColor: theme.colors.surface2 },
   blankWide: { width: "100%", height: 120, backgroundColor: theme.colors.surface2 },
+  blankCompact: { width: "100%", height: 120, backgroundColor: theme.colors.surface2 },
   pair: { flexDirection: "row", gap: theme.spacing[2] },
   shot: { flex: 1, gap: theme.spacing[1] },
   actions: { alignItems: "flex-start" },

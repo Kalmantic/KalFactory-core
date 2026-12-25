@@ -10,6 +10,7 @@ import { launchChromeSite } from "./chrome-browser.js";
 import { launchElectronSite } from "./electron-browser.js";
 import {
   chooseCloneOption,
+  closeCloneServers,
   continueCloneRun,
   openCloneInChrome,
   redirectCloneRun,
@@ -23,7 +24,17 @@ import { clearCloneRun, readCloneRun, writeCloneRun } from "./store.js";
 const StartSchema = z.object({ url: z.string().url() });
 const RedirectSchema = z.object({ text: z.string().min(1) });
 const PromptSchema = z.object({
-  roleId: z.enum(["pm", "designer", "frontend", "backend"]),
+  roleId: z.enum([
+    "researcher",
+    "interviewer",
+    "pm",
+    "designer",
+    "architect",
+    "frontend",
+    "backend",
+    "tester",
+    "verifier",
+  ]),
   prompt: z.string().min(1),
 });
 const ImageSchema = z.object({ file: z.string().min(1) });
@@ -72,6 +83,7 @@ function snapshot(home: string) {
       stage: run.stage,
       error: run.error,
       since: savedAt(home),
+      ignoreLogHold: true,
     }),
   };
 }
@@ -88,7 +100,7 @@ async function guarded(home: string, work: () => Promise<{ run: unknown }>): Pro
   } catch (error) {
     const run = readCloneRun(cloneRoot(home));
     if (!run) return { error: friendly(error) };
-    run.pause = "The site did not open. Try another URL.";
+    run.pause = friendly(error);
     run.error = friendly(error);
     run.checkpoint = null;
     run.status = "failed";
@@ -97,37 +109,38 @@ async function guarded(home: string, work: () => Promise<{ run: unknown }>): Pro
   }
 }
 
+async function waitForRun(home: string): Promise<void> {
+  const started = Date.now();
+  while (!readCloneRun(cloneRoot(home)) && Date.now() - started < 4000) {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+}
+
+/** Return as soon as the run is on disk. Capture and build keep writing the snapshot. */
+function startInBackground(home: string, work: () => Promise<{ run: unknown }>): Promise<unknown> {
+  void guarded(home, work);
+  return waitForRun(home).then(() => snapshot(home));
+}
+
 export function createCloneHandlers(home: () => string): Record<string, DesktopCommandHandler> {
   return {
     clone_snapshot: () => snapshot(home()),
-    clone_start: (args) =>
-      guarded(home(), async () => {
-        const parsed = StartSchema.parse(args ?? {});
+    clone_start: (args) => {
+      const parsed = StartSchema.parse(args ?? {});
+      return startInBackground(home(), async () => {
         const run = await startCloneRun(parsed.url, runtimeFor(home()));
-        return {
-          run,
-          bottleneck: readBottleneck(run.id, {
-            checkpoint: run.checkpoint,
-            stage: run.stage,
-            error: run.error,
-          }),
-        };
-      }),
+        return { run };
+      });
+    },
     clone_continue: () =>
-      guarded(home(), async () => {
+      startInBackground(home(), async () => {
         const run = await continueCloneRun(runtimeFor(home()));
-        return {
-          run,
-          bottleneck: readBottleneck(run.id, {
-            checkpoint: run.checkpoint,
-            stage: run.stage,
-            error: run.error,
-          }),
-        };
+        return { run };
       }),
     clone_chrome: () =>
       guarded(home(), async () => ({ run: await openCloneInChrome(runtimeFor(home())) })),
-    clone_reset: () => {
+    clone_reset: async () => {
+      await closeCloneServers();
       clearCloneRun(cloneRoot(home()));
       return { run: null };
     },

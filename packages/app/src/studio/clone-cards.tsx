@@ -56,21 +56,25 @@ export function BlockedTurn({
 export function DesignTurn({
   picks,
   before,
+  selectedId,
   onOwn,
   onPick,
   onSend,
   onKeep,
+  onContinue,
 }: {
   picks: LineDesignOption[];
   before: string | null;
+  selectedId: string | null;
   onOwn: (value: string) => void;
   onPick: (id: string) => void;
   onSend: () => void;
   onKeep: () => void;
+  onContinue: () => void;
 }) {
   const { t } = useTranslation();
   return (
-    <ScrollView style={styles.turn} testID="clone-design-picks">
+    <ScrollView style={styles.picks} testID="clone-design-picks">
       {picks.map((option) => (
         <DesignPick
           key={option.id}
@@ -78,10 +82,17 @@ export function DesignTurn({
           before={before}
           beforeLabel={t("studio.before")}
           afterLabel={t("studio.after")}
-          pickLabel={t("studio.pick")}
+          pickLabel={selectedId === option.id ? "Chosen" : t("studio.pick")}
+          selected={selectedId === option.id}
+          compact
           onPick={onPick}
         />
       ))}
+      {selectedId ? (
+        <Button variant="default" onPress={onContinue} testID="clone-build-this">
+          Build this
+        </Button>
+      ) : null}
       <EditingTextInput
         initialValue=""
         onChangeText={onOwn}
@@ -145,6 +156,7 @@ export function FailedTurn({
 
 const styles = StyleSheet.create((theme) => ({
   turn: { gap: theme.spacing[3] },
+  picks: { gap: theme.spacing[2], width: "100%", flex: 1 },
   title: { color: theme.colors.foreground, fontSize: 28 },
   kicker: { color: theme.colors.foreground, fontSize: 13, letterSpacing: 1.2 },
   link: { color: theme.colors.foreground, fontSize: 16, paddingVertical: 8 },

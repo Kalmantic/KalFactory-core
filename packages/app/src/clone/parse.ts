@@ -44,28 +44,46 @@ function design(value: unknown): LineDesign | null {
   };
 }
 
+function roleId(value: string): LineRole["id"] | null {
+  if (
+    value === "researcher" ||
+    value === "interviewer" ||
+    value === "pm" ||
+    value === "designer" ||
+    value === "architect" ||
+    value === "frontend" ||
+    value === "backend" ||
+    value === "tester" ||
+    value === "verifier"
+  ) {
+    return value;
+  }
+  return null;
+}
+
 function team(value: unknown): LineRole[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((item) => {
     if (!item || typeof item !== "object") return [];
     if (!("id" in item) || typeof item.id !== "string") return [];
-    if (
-      item.id !== "researcher" &&
-      item.id !== "interviewer" &&
-      item.id !== "pm" &&
-      item.id !== "designer" &&
-      item.id !== "architect" &&
-      item.id !== "frontend" &&
-      item.id !== "backend" &&
-      item.id !== "tester" &&
-      item.id !== "verifier"
-    ) {
-      return [];
-    }
+    const id = roleId(item.id);
+    if (!id) return [];
     if (!("name" in item) || typeof item.name !== "string") return [];
     if (!("role" in item) || typeof item.role !== "string") return [];
     if (!("prompt" in item) || typeof item.prompt !== "string") return [];
-    return [{ id: item.id, name: item.name, role: item.role, prompt: item.prompt }];
+    const doing = "doing" in item && typeof item.doing === "string" ? item.doing : undefined;
+    const artifact =
+      "artifact" in item && typeof item.artifact === "string" ? item.artifact : undefined;
+    return [
+      {
+        id,
+        name: item.name,
+        role: item.role,
+        prompt: item.prompt,
+        doing,
+        artifact,
+      },
+    ];
   });
 }
 
@@ -119,5 +137,6 @@ export function parseLineRun(value: unknown): LineRun | null {
     report: text(read(run, "report")),
     error: text(read(run, "error")),
     bugUrl: text(read(run, "bugUrl")),
+    localUrl: text(read(run, "localUrl")),
   };
 }

@@ -19,6 +19,8 @@ export interface LineRole {
   name: string;
   role: string;
   prompt: string;
+  doing?: string;
+  artifact?: string;
 }
 
 export interface LineDesignOption {
@@ -58,6 +60,7 @@ export interface LineRun {
   report: string | null;
   error: string | null;
   bugUrl: string | null;
+  localUrl: string | null;
 }
 
 function frame(label: string, fill: string): string {
@@ -181,6 +184,7 @@ export function previewStart(url: string): LineRun {
     report: null,
     error: null,
     bugUrl: null,
+    localUrl: null,
   };
 }
 

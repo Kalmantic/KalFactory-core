@@ -6,24 +6,29 @@ export function AssemblyLine({
   steps,
   active,
   failed,
+  complete,
   outcome,
 }: {
   steps: string[];
   active: number;
   failed?: boolean;
+  complete?: boolean;
   outcome: string;
 }) {
   return (
     <View style={styles.line} testID="studio-line">
       <View style={styles.steps}>
-        {steps.map((step, index) => (
-          <View key={step} style={styles.step}>
-            <View style={index === active ? styles.dotOn : styles.dot}>
-              {failed && index === active ? <Text style={styles.bang}>!</Text> : null}
+        {steps.map((step, index) => {
+          const on = complete || index === active;
+          return (
+            <View key={step} style={styles.step}>
+              <View style={on ? styles.dotOn : styles.dot}>
+                {failed && index === active ? <Text style={styles.bang}>!</Text> : null}
+              </View>
+              <Text style={on ? styles.active : styles.label}>{step}</Text>
             </View>
-            <Text style={index === active ? styles.active : styles.label}>{step}</Text>
-          </View>
-        ))}
+          );
+        })}
       </View>
       <Text style={styles.outcome}>{outcome}</Text>
     </View>

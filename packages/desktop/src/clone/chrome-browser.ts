@@ -9,7 +9,7 @@ import type { ObservedPage, SiteBrowser } from "./model.js";
 const READ_DOM = `(() => {
   const textOf = (node) => (node.innerText || node.textContent || "").trim();
   const headings = [...document.querySelectorAll("h1,h2,h3")].map(textOf).filter(Boolean).slice(0, 8);
-  const buttons = [...document.querySelectorAll("button,input[type=submit],a")].map(textOf).filter(Boolean).slice(0, 8);
+  const buttons = [...document.querySelectorAll("button,input[type=submit],a")].map(textOf).filter(Boolean).slice(0, 24);
   const links = [...document.querySelectorAll("a[href]")].map((node) => node.href).slice(0, 6);
   return {
     title: document.title || "",

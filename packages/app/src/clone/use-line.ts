@@ -116,7 +116,8 @@ export function useCloneLine() {
     };
     load();
     // Keep the assembly line, artifacts, and elapsed time current while a run is open.
-    const timer = setInterval(load, 2000);
+    // Build and check can finish inside two seconds. A slower poll skips those stages.
+    const timer = setInterval(load, 400);
     return () => clearInterval(timer);
   }, [apply, invoke]);
 
@@ -129,6 +130,23 @@ export function useCloneLine() {
           setRun(previewStart(url));
           return;
         }
+        // Leave Ask at once. Capture can take a while, and the poll fills in the pages.
+        setRun({
+          id: "starting",
+          url,
+          stage: "setup",
+          status: "running",
+          checkpoint: null,
+          pause: null,
+          pages: [],
+          design: null,
+          team: [],
+          compares: [],
+          report: null,
+          error: null,
+          bugUrl: null,
+          localUrl: null,
+        });
         await apply(await invoke("clone_start", { url }));
       } catch (reason) {
         setError(message(reason));

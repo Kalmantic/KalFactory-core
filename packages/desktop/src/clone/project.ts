@@ -78,9 +78,23 @@ function pageHtml(pages: CapturedPage[], design: DesignChange): string {
     })
     .join("");
   const vague = design.title.startsWith("Say what");
-  const primary = vague ? "Create your account" : (pages[0]?.buttons[0] ?? "Continue");
-  const button = `<button>${escapeHtml(primary)}</button>`;
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Local clone</title></head><body><p>Local learning clone. Not for publishing.</p>${sections}${button}<p data-change="1">${escapeHtml(design.detail)}</p></body></html>\n`;
+  const buttons = pages[0]?.buttons ?? [];
+  const primary = vague
+    ? "Create your account"
+    : (buttons.find((label) => /request a demo|get started|sign up|upload/i.test(label)) ??
+      buttons.find(
+        (label) =>
+          !label.includes("\n") &&
+          label.trim().length > 0 &&
+          label.trim().length <= 32 &&
+          !/read more|solutions|resources|stories|company/i.test(label),
+      ) ??
+      "Continue");
+  const button = `<button>${escapeHtml(primary.split("\n")[0] ?? primary)}</button>`;
+  // Plain layout keeps the local page readable beside the original.
+  const style =
+    "<style>body{font:16px/1.45 sans-serif;margin:32px;max-width:960px;color:#161616;background:#fff}h1{font-size:28px}h2{font-size:20px;margin-top:28px}button{font:inherit;padding:8px 14px}</style>";
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Local clone</title>${style}</head><body><p>Local learning clone. Not for publishing.</p>${sections}${button}<p data-change="1">${escapeHtml(design.detail)}</p></body></html>\n`;
 }
 
 function serverSource(): string {
@@ -118,9 +132,11 @@ export function buildProject(
   writeFileSync(path.join(projectPath, "backend", "server.mjs"), serverSource());
   writeFileSync(path.join(projectPath, "SPEC.md"), specMarkdown(url, pages, design));
   for (const role of team) {
+    // Keep the note the role already wrote. The prompt alone is not the work.
+    const note = role.artifact?.trim() ? role.artifact : role.prompt;
     writeFileSync(
       path.join(projectPath, "team", `${role.id}.md`),
-      `# ${role.name}\n\n${role.role}\n\n${role.prompt}\n`,
+      `# ${role.name}\n\n${role.role}\n\n${note}\n`,
     );
   }
   git(projectPath, ["add", "."]);
