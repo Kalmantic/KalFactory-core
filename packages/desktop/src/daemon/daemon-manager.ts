@@ -55,6 +55,10 @@ import {
   type DaemonHealth,
   type DaemonRestartKind,
 } from "./daemon-watchdog.js";
+import { createCloneHandlers } from "../clone/commands.js";
+import { createPaneHandlers } from "../clone/pane-commands.js";
+import { createStudioHandlers } from "../studio/commands.js";
+import { createIntakeHandlers } from "../intake/commands.js";
 import {
   createDesktopSettingsCommandHandlers,
   type DesktopCommandHandler,
@@ -954,6 +958,10 @@ export function createDaemonCommandHandlers(): Record<string, DesktopCommandHand
     get_cli_install_status: () => getCliInstallStatus(),
     read_legacy_skill_selection: () => readLegacySkillSelection(),
     delete_legacy_skill_selection: () => deleteLegacySkillSelection(),
+    ...createIntakeHandlers(getopenKalsHome),
+    ...createCloneHandlers(getopenKalsHome),
+    ...createPaneHandlers(),
+    ...createStudioHandlers(),
   };
 }
 

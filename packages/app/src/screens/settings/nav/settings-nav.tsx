@@ -213,6 +213,8 @@ interface SettingsNavContentProps {
   sortedHosts: HostProfile[];
   supportAppResultItems: readonly AppNavItem[];
   translate: (key: string) => string;
+  factoryOnly: boolean;
+  onShowAdvanced: () => void;
 }
 
 function SettingsNavContent({
@@ -239,6 +241,8 @@ function SettingsNavContent({
   sortedHosts,
   supportAppResultItems,
   translate,
+  factoryOnly,
+  onShowAdvanced,
 }: SettingsNavContentProps): ReactElement {
   const appList = (items: readonly AppNavItem[], includeHeader = true) =>
     items.length > 0 ? (
@@ -267,6 +271,28 @@ function SettingsNavContent({
       enableBuiltInDaemonOption={enableBuiltInDaemonOption}
     />
   );
+
+  if (factoryOnly) {
+    const factoryItems = appResultItems.filter((item) => !item.group);
+    return (
+      <View
+        style={[styles.scrollContent, compact && styles.scrollContentCompact, bottomInsetStyle]}
+      >
+        {appList(factoryItems)}
+        <View style={styles.list}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={translate("settings.groups.advanced")}
+            onPress={onShowAdvanced}
+            testID="settings-advanced"
+            style={recoveryItemStyle}
+          >
+            <Text style={styles.recoveryLabel}>{translate("settings.groups.advanced")}</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
 
   if (activeQuery) {
     return (
@@ -402,6 +428,8 @@ export function SettingsNav({
 }: SettingsNavProps): ReactElement {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState("");
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const showAdvanced = useCallback(() => setAdvancedOpen(true), []);
   const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null);
   const inputRef = useRef<EditingTextInputHandle>(null);
   const scrollRef = useRef<ScrollView>(null);
@@ -716,6 +744,8 @@ export function SettingsNav({
         sortedHosts={sortedHosts}
         supportAppResultItems={supportAppResultItems}
         translate={translate}
+        factoryOnly={!advancedOpen && !activeQuery}
+        onShowAdvanced={showAdvanced}
       />
       {activeQuery ? (
         <View style={styles.filterStatus} testID="settings-nav-filter-status">

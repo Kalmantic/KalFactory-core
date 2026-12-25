@@ -60,7 +60,7 @@ To configure more than one preferred model or control the exact order, set `agen
 
 Each entry accepts:
 
-- `provider` (required) — the provider id. Built-in ids are `claude`, `codex`, `copilot`, `opencode`, `pi`, `omp`, and `agy`; custom providers use the id you gave them.
+- `provider` (required) — the provider id. Built-in ids are `claude`, `codex`, `copilot`, `opencode`, `pi`, `omp`, `agy`, and `open-models`; custom providers use the id you gave them.
 - `model` (optional) — a specific model id. Omit it to use that provider's default model.
 - `thinkingOptionId` (optional) — a reasoning/thinking level for models that support one. Falls back to the model's default if the value isn't valid for that model.
 

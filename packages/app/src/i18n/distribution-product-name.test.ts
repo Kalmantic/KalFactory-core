@@ -43,6 +43,15 @@ it.each([
   expect(applyDistributionProductName(`Update ${name}.`, "KalFactory")).toBe("Update KalFactory."),
 );
 
+it("renders the previous KalFactory name as KalFactory R Edition once", () => {
+  expect(applyDistributionProductName("Welcome to KalFactory", "KalFactory R Edition")).toBe(
+    "Welcome to KalFactory R Edition",
+  );
+  expect(applyDistributionProductName("KalFactory R Edition", "KalFactory R Edition")).toBe(
+    "KalFactory R Edition",
+  );
+});
+
 it("preserves publisher credits, Factory actions and technical identifiers", () => {
   const copy =
     "Open Factory AI; OpenFactoryAI; Open Factory; openfactory://auth; .openfactory/evidence; openfactory.pr-prepare.v1; openkals://agent/123; OPENKALS_HOME";

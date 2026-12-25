@@ -161,7 +161,7 @@ export function createReleaseBuildSteps(input) {
         "--verify",
         "--deep",
         "--strict",
-        path.join(input.outputDir, "mac-arm64", "KalFactory.app"),
+        path.join(input.outputDir, "mac-arm64", "KalFactory R Edition.app"),
       ],
     });
     steps.push({
@@ -198,7 +198,7 @@ export function createReleaseBuildSteps(input) {
       args: [
         path.join(repoRoot, "packages/desktop/e2e/packaged-app-smoke.js"),
         "--app",
-        path.join(input.outputDir, appDirectory, "KalFactory.app"),
+        path.join(input.outputDir, appDirectory, "KalFactory R Edition.app"),
       ],
     });
     steps.push({

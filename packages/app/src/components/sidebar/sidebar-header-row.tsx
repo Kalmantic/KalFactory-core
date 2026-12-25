@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import type { HealIcon } from "@/components/icons/heal-icon";
 import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -8,6 +8,7 @@ import { ICON_SIZE } from "@/styles/theme";
 import type { Theme } from "@/styles/theme";
 import { Shortcut } from "@/components/ui/shortcut";
 import type { ShortcutKey } from "@/utils/format-shortcut";
+import { isWeb } from "@/constants/platform";
 
 const foregroundColorMapping = (theme: Theme) => ({ color: theme.colors.foreground });
 const foregroundMutedColorMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
@@ -44,6 +45,19 @@ export function SidebarHeaderRow({
   shortcutKeys = null,
 }: SidebarHeaderRowProps) {
   const ThemedIcon = useMemo(() => withUnistyles(Icon), [Icon]);
+
+  // Mouse focus was drawing the browser's heavy black ring on the sidebar +.
+  // Keyboard focus keeps the theme outline.
+  useEffect(() => {
+    if (!isWeb || typeof document === "undefined") return;
+    const id = "sidebar-focus-visible";
+    if (document.getElementById(id)) return;
+    const style = document.createElement("style");
+    style.id = id;
+    style.textContent =
+      '[data-testid="sidebar-new-chat"]:focus{outline:none}[data-testid="sidebar-new-chat"]:focus-visible{outline:2px solid currentColor;outline-offset:2px}';
+    document.head.appendChild(style);
+  }, []);
 
   const containerStyle = useMemo(
     () => (variant === "compact" ? styles.containerCompact : styles.container),

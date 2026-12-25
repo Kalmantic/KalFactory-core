@@ -120,13 +120,14 @@ Detection reads the message and never overrides a manual choice.
 ## The empty copy
 
 The composer and the empty state follow the mode, because a mode is a different
-invitation.
+invitation. The desktop start screen leads with the clone line. Other work
+opens these modes. See [the design brief](ux/brief.md).
 
-| Mode      | The composer asks for                                        | The empty state names the path |
-| --------- | ------------------------------------------------------------ | ------------------------------ |
-| `Agent`   | "Ask the agent something"                                    | Message → Answer               |
-| `Factory` | "What should the Factory build?"                             | Goal → Team → Approve → Run    |
-| `PR`      | "Paste a pull request URL, or describe what it must satisfy" | PR → Team → Approve → Run      |
+| Mode      | The composer asks for                                        | The empty state names the path               |
+| --------- | ------------------------------------------------------------ | -------------------------------------------- |
+| `Agent`   | "Ask the agent something"                                    | Message → Answer                             |
+| `Factory` | "What should the Factory build?"                             | Say it → Plan → Build → Check → Pull request |
+| `PR`      | "Paste a pull request URL, or describe what it must satisfy" | PR → Team → Approve → Run                    |
 
 The empty state says what a message will start before the user types one, so
 "Build Something New" and "Work on a PR" are the same act of typing.

@@ -1,4 +1,9 @@
 import type { DaemonClient } from "@openkals/client/internal/daemon-client";
+import {
+  formatGoCommand,
+  formatTerminalPreview,
+  proposeTerminalCommand,
+} from "@openkals/protocol/terminal-intent";
 import type { ActiveTurnBehavior } from "@openkals/protocol/messages";
 import type { MessagePayload } from "@/composer/types";
 import type { MessageInputKeyboardActionKind } from "@/keyboard/actions";
@@ -64,10 +69,23 @@ interface DictationTranscriptContext {
   attachments: MessagePayload["attachments"];
   cwd: string;
   autoSend: boolean;
+  /** Factory and PR speech stays the goal. Agent speech may become /go. */
+  keepAsGoal?: boolean;
 }
 
 export function applyDictationTranscript(text: string, ctx: DictationTranscriptContext): void {
   if (!text) return;
+  if (!ctx.keepAsGoal) {
+    const proposal = proposeTerminalCommand(text);
+    if (proposal.command) {
+      // The first Enter only transcribes. A shell task stays in the composer
+      // until the next Enter confirms /go, including risky commands.
+      ctx.replaceText(
+        proposal.risky ? formatTerminalPreview(proposal) : formatGoCommand(proposal.command),
+      );
+      return;
+    }
+  }
   const shouldPad = ctx.value.length > 0 && !/\s$/.test(ctx.value);
   const nextValue = `${ctx.value}${shouldPad ? " " : ""}${text}`;
 

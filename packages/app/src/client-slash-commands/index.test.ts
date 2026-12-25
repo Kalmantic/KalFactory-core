@@ -68,6 +68,10 @@ describe("resolveClientSlashCommand", () => {
     ).toEqual([
       ["exit", ["quit", "q"], "immediate"],
       ["clear", ["new"], "immediate"],
+      ["run", ["sh"], "immediate"],
+      ["go", [], "immediate"],
+      ["again", ["rerun"], "immediate"],
+      ["explain", [], "immediate"],
     ]);
   });
 
@@ -97,6 +101,19 @@ describe("resolveClientSlashCommand", () => {
 
   it("leaves provider commands, arguments, ordinary messages, and attachment submits alone", () => {
     expect(resolveClientSlashCommand({ text: "/clear now", hasAttachments: false })).toBeNull();
+    expect(
+      resolveClientSlashCommand({ text: "/run the tests", hasAttachments: false }),
+    ).toMatchObject({ name: "run", kind: "preview-terminal", argument: "the tests" });
+    expect(
+      resolveClientSlashCommand({
+        text: "# Run npm test?\n/go npm test",
+        hasAttachments: false,
+      }),
+    ).toMatchObject({ name: "go", argument: "npm test" });
+    expect(resolveClientSlashCommand({ text: "/explain", hasAttachments: false })).toMatchObject({
+      name: "explain",
+      kind: "explain-error",
+    });
     expect(resolveClientSlashCommand({ text: "/quit now", hasAttachments: false })).toBeNull();
     expect(
       resolveClientSlashCommand({ text: "/provider-command", hasAttachments: false }),

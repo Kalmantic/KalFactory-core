@@ -141,9 +141,9 @@ describe("desktop packaging", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
 
     expect(config).toContain("appId: app.openfactory.desktop");
-    expect(config).toContain("productName: KalFactory");
+    expect(config).toContain("productName: KalFactory R Edition");
     expect(config).toContain("executableName: KalFactory");
-    expect(config).toContain("name: KalFactory agent link");
+    expect(config).toContain("name: KalFactory R Edition agent link");
     expect(config).toContain("name: KalFactory Google sign-in");
     expect(config).toContain('artifactName: "KalFactory-${version}-${arch}.${ext}"');
     expect(config).toContain('artifactName: "KalFactory-Setup-${version}-${arch}.${ext}"');

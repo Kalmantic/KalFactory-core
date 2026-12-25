@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { compareProvidersByPopularity, sortProvidersByPopularity } from "./provider-popularity";
 
 describe("compareProvidersByPopularity", () => {
-  it("orders Claude, Codex, Copilot, Antigravity, OpenCode, Pi, then ACP", () => {
+  it("orders Antigravity, open models, Codex, Copilot, OpenCode, Pi, Claude, then ACP", () => {
     expect(
-      ["pi", "zai", "agy", "copilot", "claude", "opencode", "codex"].sort(
+      ["pi", "zai", "agy", "copilot", "claude", "opencode", "codex", "open-models"].sort(
         compareProvidersByPopularity,
       ),
-    ).toEqual(["claude", "codex", "copilot", "agy", "opencode", "pi", "zai"]);
+    ).toEqual(["agy", "open-models", "codex", "copilot", "opencode", "pi", "claude", "zai"]);
   });
 });
 

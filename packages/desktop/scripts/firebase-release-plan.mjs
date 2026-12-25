@@ -12,7 +12,7 @@ import distributionContract from "../../../scripts/distribution.cjs";
 const { assertOfficialDistribution } = distributionContract;
 
 const OFFICIAL_DISTRIBUTION = "official";
-const OFFICIAL_PRODUCT_NAME = "KalFactory";
+const OFFICIAL_PRODUCT_NAME = "KalFactory R Edition";
 const OFFICIAL_RENDERER_DISTRIBUTION = Object.freeze({
   schemaVersion: 1,
   id: OFFICIAL_DISTRIBUTION,
@@ -396,7 +396,7 @@ async function inspectZip(filePath, version, arch) {
   const temp = await mkdtemp(path.join(os.tmpdir(), "openfactory-release-zip-"));
   try {
     await run("ditto", ["-x", "-k", filePath, temp]);
-    const appPath = path.join(temp, "KalFactory.app");
+    const appPath = path.join(temp, "KalFactory R Edition.app");
     await access(appPath);
     return await inspectAppBundle(appPath, version, arch);
   } finally {
@@ -426,7 +426,11 @@ async function inspectDmg(filePath, version, arch) {
     await mkdir(mountPoint);
     await run("hdiutil", ["attach", "-readonly", "-nobrowse", "-mountpoint", mountPoint, filePath]);
     mounted = true;
-    const app = await inspectAppBundle(path.join(mountPoint, "KalFactory.app"), version, arch);
+    const app = await inspectAppBundle(
+      path.join(mountPoint, "KalFactory R Edition.app"),
+      version,
+      arch,
+    );
     errors.push(...app.errors);
     result = { ...app, ok: errors.length === 0, errors };
   } catch (error) {

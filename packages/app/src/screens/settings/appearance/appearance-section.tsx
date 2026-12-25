@@ -586,6 +586,8 @@ function AppearanceSectionBase({ baseSize, smallSize }: AppearanceSectionBasePro
   const themeWritePendingRef = useRef(false);
   const themeWriteIdRef = useRef(0);
   const [themeWritePending, setThemeWritePending] = useState(false);
+  const [showTools, setShowTools] = useState(false);
+  const toggleTools = useCallback(() => setShowTools((open) => !open), []);
   const [themeWriteFailure, setThemeWriteFailure] = useState<{
     attempted: AppSettings["theme"];
     themeAtFailure: AppSettings["theme"];
@@ -895,148 +897,155 @@ function AppearanceSectionBase({ baseSize, smallSize }: AppearanceSectionBasePro
           </Alert>
         ) : null}
       </SettingsSection>
-      <SettingsSection
-        title={t("settings.appearance.chat.title")}
-        titleTextStyle={inlineUnistylesStyle({ fontSize: smallSize })}
-      >
-        <View style={settingsStyles.card}>
-          <AutoExpandReasoningRow
-            value={settings.autoExpandReasoning}
-            onChange={handleAutoExpandReasoningChange}
-            baseSize={baseSize}
-            smallSize={smallSize}
-          />
-          <ToolCallDetailRow
-            value={settings.toolCallDetailLevel}
-            onChange={handleToolCallDetailLevelChange}
-            baseSize={baseSize}
-            smallSize={smallSize}
-          />
-          {!isNative ? (
-            <ChatOutlineRow
-              value={settings.chatOutlineEnabled}
-              onChange={handleChatOutlineChange}
-              baseSize={baseSize}
-              smallSize={smallSize}
-            />
-          ) : null}
-        </View>
-      </SettingsSection>
-      <SettingsSection
-        title={t("settings.appearance.fonts.title")}
-        titleTextStyle={inlineUnistylesStyle({ fontSize: smallSize })}
-      >
-        <View style={settingsStyles.card}>
-          {showInterfaceFontFamilyRow ? (
-            <FontFamilyRow
-              title={t("settings.appearance.fonts.interfaceFont")}
-              hint={t("settings.appearance.fonts.interfaceFontHint")}
-              accessibilityLabel={t("settings.appearance.fonts.interfaceFontAccessibility")}
-              placeholder={uiFontPlaceholder}
-              value={settings.uiFontFamily}
-              draft={uiFontDraft}
-              compact={compact}
-              withBorder={false}
-              onChangeDraft={setUiFontDraft}
-              onCommit={commitUiFontFamily}
-              baseSize={baseSize}
-              smallSize={smallSize}
-            />
-          ) : null}
-          <FontSizeRow
-            inputRef={uiBaseSizeInputRef}
-            saving={fontSizePendingIds.uiBaseFontSize !== null}
-            savingTestID="appearance-size-saving-status"
-            title={t("settings.appearance.fonts.baseSize")}
-            accessibilityLabel={t("settings.appearance.fonts.baseSizeAccessibility")}
-            draft={uiBaseSizeDraft}
-            withBorder={showInterfaceFontFamilyRow}
-            onChangeDraft={handleUiBaseSizeChange}
-            onCommit={commitUiBaseSize}
-            baseSize={baseSize}
-            smallSize={smallSize}
-          />
-          {uiBaseSizeFailure ? (
-            <Alert
-              variant="default"
-              description={t("settings.appearance.fonts.saveFailed", {
-                field: t("settings.appearance.fonts.baseSize"),
-                size: uiBaseSizeFailure.value,
-              })}
-              testID="appearance-size-save-error"
-            >
-              <Button variant="outline" size="sm" onPress={retryUiBaseSize}>
-                {t("common.actions.retry")}
-              </Button>
-              <Button variant="outline" size="sm" onPress={dismissUiBaseSizeFailure}>
-                {t("common.actions.dismiss")}
-              </Button>
-            </Alert>
-          ) : null}
-        </View>
-      </SettingsSection>
-      <SettingsSection
-        title={t("settings.appearance.syntax.title")}
-        titleTextStyle={inlineUnistylesStyle({ fontSize: smallSize })}
-      >
-        <View style={settingsStyles.card}>
-          <FontFamilyRow
-            title={t("settings.appearance.fonts.codeFont")}
-            hint={t("settings.appearance.fonts.codeFontHint")}
-            accessibilityLabel={t("settings.appearance.fonts.codeFontAccessibility")}
-            placeholder={monoFontPlaceholder}
-            value={settings.monoFontFamily}
-            draft={monoFontDraft}
-            compact={compact}
-            withBorder={false}
-            onChangeDraft={setMonoFontDraft}
-            onCommit={commitMonoFontFamily}
-            baseSize={baseSize}
-            smallSize={smallSize}
-          />
-          <FontSizeRow
-            inputRef={codeSizeInputRef}
-            saving={fontSizePendingIds.codeFontSize !== null}
-            savingTestID="appearance-code-size-saving-status"
-            title={t("settings.appearance.fonts.codeSize")}
-            accessibilityLabel={t("settings.appearance.fonts.codeSizeAccessibility")}
-            draft={codeSizeDraft}
-            onChangeDraft={handleCodeSizeChange}
-            onCommit={commitCodeSize}
-            baseSize={baseSize}
-            smallSize={smallSize}
-          />
-          {codeSizeFailure ? (
-            <Alert
-              variant="default"
-              description={t("settings.appearance.fonts.saveFailed", {
-                field: t("settings.appearance.fonts.codeSize"),
-                size: codeSizeFailure.value,
-              })}
-              testID="appearance-code-size-save-error"
-            >
-              <Button variant="outline" size="sm" onPress={retryCodeSize}>
-                {t("common.actions.retry")}
-              </Button>
-              <Button variant="outline" size="sm" onPress={dismissCodeSizeFailure}>
-                {t("common.actions.dismiss")}
-              </Button>
-            </Alert>
-          ) : null}
-          <SyntaxRow
-            value={settings.syntaxTheme}
-            onChange={handleSyntaxThemeChange}
-            withBorder
-            baseSize={baseSize}
-            smallSize={smallSize}
-          />
-        </View>
-        <View style={styles.preview}>
-          <AppearanceStyleBoundary>
-            <AppearancePreview overrides={previewOverrides} />
-          </AppearanceStyleBoundary>
-        </View>
-      </SettingsSection>
+      <Button variant="secondary" onPress={toggleTools} testID="appearance-advanced">
+        {t("settings.groups.advanced")}
+      </Button>
+      {showTools ? (
+        <>
+          <SettingsSection
+            title={t("settings.appearance.chat.title")}
+            titleTextStyle={inlineUnistylesStyle({ fontSize: smallSize })}
+          >
+            <View style={settingsStyles.card}>
+              <AutoExpandReasoningRow
+                value={settings.autoExpandReasoning}
+                onChange={handleAutoExpandReasoningChange}
+                baseSize={baseSize}
+                smallSize={smallSize}
+              />
+              <ToolCallDetailRow
+                value={settings.toolCallDetailLevel}
+                onChange={handleToolCallDetailLevelChange}
+                baseSize={baseSize}
+                smallSize={smallSize}
+              />
+              {!isNative ? (
+                <ChatOutlineRow
+                  value={settings.chatOutlineEnabled}
+                  onChange={handleChatOutlineChange}
+                  baseSize={baseSize}
+                  smallSize={smallSize}
+                />
+              ) : null}
+            </View>
+          </SettingsSection>
+          <SettingsSection
+            title={t("settings.appearance.fonts.title")}
+            titleTextStyle={inlineUnistylesStyle({ fontSize: smallSize })}
+          >
+            <View style={settingsStyles.card}>
+              {showInterfaceFontFamilyRow ? (
+                <FontFamilyRow
+                  title={t("settings.appearance.fonts.interfaceFont")}
+                  hint={t("settings.appearance.fonts.interfaceFontHint")}
+                  accessibilityLabel={t("settings.appearance.fonts.interfaceFontAccessibility")}
+                  placeholder={uiFontPlaceholder}
+                  value={settings.uiFontFamily}
+                  draft={uiFontDraft}
+                  compact={compact}
+                  withBorder={false}
+                  onChangeDraft={setUiFontDraft}
+                  onCommit={commitUiFontFamily}
+                  baseSize={baseSize}
+                  smallSize={smallSize}
+                />
+              ) : null}
+              <FontSizeRow
+                inputRef={uiBaseSizeInputRef}
+                saving={fontSizePendingIds.uiBaseFontSize !== null}
+                savingTestID="appearance-size-saving-status"
+                title={t("settings.appearance.fonts.baseSize")}
+                accessibilityLabel={t("settings.appearance.fonts.baseSizeAccessibility")}
+                draft={uiBaseSizeDraft}
+                withBorder={showInterfaceFontFamilyRow}
+                onChangeDraft={handleUiBaseSizeChange}
+                onCommit={commitUiBaseSize}
+                baseSize={baseSize}
+                smallSize={smallSize}
+              />
+              {uiBaseSizeFailure ? (
+                <Alert
+                  variant="default"
+                  description={t("settings.appearance.fonts.saveFailed", {
+                    field: t("settings.appearance.fonts.baseSize"),
+                    size: uiBaseSizeFailure.value,
+                  })}
+                  testID="appearance-size-save-error"
+                >
+                  <Button variant="outline" size="sm" onPress={retryUiBaseSize}>
+                    {t("common.actions.retry")}
+                  </Button>
+                  <Button variant="outline" size="sm" onPress={dismissUiBaseSizeFailure}>
+                    {t("common.actions.dismiss")}
+                  </Button>
+                </Alert>
+              ) : null}
+            </View>
+          </SettingsSection>
+          <SettingsSection
+            title={t("settings.appearance.syntax.title")}
+            titleTextStyle={inlineUnistylesStyle({ fontSize: smallSize })}
+          >
+            <View style={settingsStyles.card}>
+              <FontFamilyRow
+                title={t("settings.appearance.fonts.codeFont")}
+                hint={t("settings.appearance.fonts.codeFontHint")}
+                accessibilityLabel={t("settings.appearance.fonts.codeFontAccessibility")}
+                placeholder={monoFontPlaceholder}
+                value={settings.monoFontFamily}
+                draft={monoFontDraft}
+                compact={compact}
+                withBorder={false}
+                onChangeDraft={setMonoFontDraft}
+                onCommit={commitMonoFontFamily}
+                baseSize={baseSize}
+                smallSize={smallSize}
+              />
+              <FontSizeRow
+                inputRef={codeSizeInputRef}
+                saving={fontSizePendingIds.codeFontSize !== null}
+                savingTestID="appearance-code-size-saving-status"
+                title={t("settings.appearance.fonts.codeSize")}
+                accessibilityLabel={t("settings.appearance.fonts.codeSizeAccessibility")}
+                draft={codeSizeDraft}
+                onChangeDraft={handleCodeSizeChange}
+                onCommit={commitCodeSize}
+                baseSize={baseSize}
+                smallSize={smallSize}
+              />
+              {codeSizeFailure ? (
+                <Alert
+                  variant="default"
+                  description={t("settings.appearance.fonts.saveFailed", {
+                    field: t("settings.appearance.fonts.codeSize"),
+                    size: codeSizeFailure.value,
+                  })}
+                  testID="appearance-code-size-save-error"
+                >
+                  <Button variant="outline" size="sm" onPress={retryCodeSize}>
+                    {t("common.actions.retry")}
+                  </Button>
+                  <Button variant="outline" size="sm" onPress={dismissCodeSizeFailure}>
+                    {t("common.actions.dismiss")}
+                  </Button>
+                </Alert>
+              ) : null}
+              <SyntaxRow
+                value={settings.syntaxTheme}
+                onChange={handleSyntaxThemeChange}
+                withBorder
+                baseSize={baseSize}
+                smallSize={smallSize}
+              />
+            </View>
+            <View style={styles.preview}>
+              <AppearanceStyleBoundary>
+                <AppearancePreview overrides={previewOverrides} />
+              </AppearanceStyleBoundary>
+            </View>
+          </SettingsSection>
+        </>
+      ) : null}
     </View>
   );
 }

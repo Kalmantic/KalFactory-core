@@ -39,6 +39,7 @@ import { ClaudeAgentClient } from "./providers/claude/agent.js";
 import { CodexAppServerAgentClient } from "./providers/codex-app-server-agent.js";
 import { CopilotACPAgentClient } from "./providers/copilot-acp-agent.js";
 import { AgyAgentClient } from "./providers/agy/agent.js";
+import { OpenModelsAgentClient } from "./providers/openai-compatible/client.js";
 import { CursorACPAgentClient } from "./providers/cursor-acp-agent.js";
 import { GenericACPAgentClient } from "./providers/generic-acp-agent.js";
 import { GooseAgentClient } from "./providers/goose-agent.js";
@@ -235,6 +236,11 @@ const PROVIDER_CLIENT_FACTORIES: Record<string, ProviderClientFactory> = {
     }),
   agy: (logger, runtimeSettings) =>
     new AgyAgentClient({
+      logger,
+      runtimeSettings,
+    }),
+  "open-models": (logger, runtimeSettings) =>
+    new OpenModelsAgentClient({
       logger,
       runtimeSettings,
     }),

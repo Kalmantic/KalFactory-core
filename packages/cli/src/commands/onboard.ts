@@ -118,15 +118,18 @@ async function resolveVoiceSelection(mode: OnboardOptions["voice"]): Promise<boo
   }
 
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
-    log.message("Non-interactive terminal detected; voice setup defaults to disabled.");
-    return false;
+    log.message(
+      "Non-interactive terminal detected; local voice stays on. Pass --voice disable to turn it off.",
+    );
+    return true;
   }
 
   const answer = await confirm({
-    message: "Enable voice features? (downloads local STT/TTS models in background)",
+    message:
+      "Enable local voice? Speech stays on this machine. Say a terminal task, then confirm before it runs.",
     active: "Yes",
     inactive: "No",
-    initialValue: false,
+    initialValue: true,
   });
 
   if (isCancel(answer)) {
@@ -268,12 +271,12 @@ function printNextSteps(pairingUrl: string | null, openkalsHome: string, richUi:
   const daemonLogPath = path.join(openkalsHome, "daemon.log");
   const nextStepsLines = [
     pairingUrl
-      ? "1. Open openKals and scan the QR code above, or paste the pairing link."
-      : "1. Open openKals and connect to your daemon.",
+      ? "1. Open KalFactory and scan the QR code above, or paste the pairing link."
+      : "1. Open KalFactory and connect to your daemon.",
     `2. Web app: ${DEFAULT_APP_BASE_URL}`,
-    "3. Desktop app: https://github.com/openkals/openkals/releases/latest",
-    "4. Docs: https://openkals.sh/docs",
-    '5. Example: openkals run --output-schema schema.json "extract fields"',
+    "3. Default provider is Antigravity (agy). An Anthropic key is not required.",
+    "4. Voice: press Ctrl/Cmd+D, speak, then Enter. A terminal task previews as /go.",
+    "5. Setup notes: docs/first-run.md",
   ];
   const quickReferenceLines = [
     "1. openkals --help",

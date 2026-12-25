@@ -24,6 +24,8 @@ import {
 } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { MAX_CONTENT_WIDTH, useIsCompactFormFactor } from "@/constants/layout";
+import { isWeb } from "@/constants/platform";
+import { permissionKeyDecision } from "@/agent-stream/permission-keys";
 import { useMutation } from "@tanstack/react-query";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { Check, ChevronDown, X } from "lucide-react-native";
@@ -106,7 +108,6 @@ import {
 import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { useForkAgent } from "@/hooks/use-fork-agent";
-import { isWeb } from "@/constants/platform";
 import type { Theme } from "@/styles/theme";
 import { recordRenderProfileReasons } from "@/utils/render-profiler";
 import { useRetainedPanelActive } from "@/components/retained-panel";
@@ -1482,6 +1483,28 @@ export function PermissionRequestCard({
     },
     [handleResponse],
   );
+
+  useEffect(() => {
+    if (!isWeb || request.kind === "question" || isResponding) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target;
+      const editable =
+        target instanceof HTMLElement &&
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+      const decision = permissionKeyDecision({
+        key: event.key,
+        altKey: event.altKey,
+        editableTarget: editable,
+      });
+      if (!decision) return;
+      const action = resolvedActions.find((entry) => entry.behavior === decision);
+      if (!action) return;
+      event.preventDefault();
+      handleActionPress(action);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleActionPress, isResponding, request.kind, resolvedActions]);
 
   const optionsContainerStyle = useMemo(
     () => [

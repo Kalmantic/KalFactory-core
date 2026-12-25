@@ -190,6 +190,7 @@ const BUILTIN_PROVIDER_IDS = [
   "pi",
   "omp",
   "agy",
+  "open-models",
 ] as const;
 
 function isLegacyProviderEntry(value: unknown): boolean {

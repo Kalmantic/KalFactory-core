@@ -66,33 +66,33 @@ function resolveResourceKey(resource: unknown, key: string): unknown {
 describe("settings navigation items", () => {
   it("keeps the declared app order and group registry order", () => {
     expect(APP_NAV_ITEMS.map((item) => item.id)).toEqual([
-      "account",
-      "integrations",
       "general",
       "appearance",
+      "about",
+      "account",
+      "integrations",
       "editor",
       "shortcuts",
       "notifications",
       "permissions",
       "diagnostics",
-      "about",
     ]);
-    expect(APP_NAV_GROUPS.map((group) => group.id)).toEqual(["desktop", "support"]);
+    expect(APP_NAV_GROUPS.map((group) => group.id)).toEqual(["desktop", "support", "advanced"]);
     expect(buildAppNavGroups("electron", { officialAccount: true })).toMatchObject({
-      ungrouped: [
-        { id: "account" },
-        { id: "integrations" },
-        { id: "general" },
-        { id: "appearance" },
-        { id: "editor" },
-        { id: "shortcuts" },
-      ],
+      ungrouped: [{ id: "general" }, { id: "appearance" }, { id: "about" }],
       groups: [
         {
-          group: { id: "desktop" },
-          items: [{ id: "notifications" }, { id: "permissions" }],
+          group: { id: "advanced" },
+          items: [
+            { id: "account" },
+            { id: "integrations" },
+            { id: "editor" },
+            { id: "shortcuts" },
+            { id: "notifications" },
+            { id: "permissions" },
+            { id: "diagnostics" },
+          ],
         },
-        { group: { id: "support" }, items: [{ id: "diagnostics" }, { id: "about" }] },
       ],
     });
   });
@@ -171,7 +171,7 @@ describe("settings navigation items", () => {
     const items = APP_NAV_ITEMS.filter((item) => item.id !== "diagnostics" && item.id !== "about");
     const grouped = groupNavItems(items, APP_NAV_GROUPS);
 
-    expect(grouped.groups.map(({ group }) => group.id)).toEqual(["desktop"]);
+    expect(grouped.groups.map(({ group }) => group.id)).toEqual(["advanced"]);
   });
 
   it("uses i18n keys for labels and search keywords", () => {

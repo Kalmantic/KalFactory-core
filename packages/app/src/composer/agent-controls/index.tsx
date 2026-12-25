@@ -28,6 +28,7 @@ import { getAgentFeatureIcon, ThinkingIcon } from "@/agent-controls/icons";
 import { formatThinkingOptionLabel } from "@/agent-controls/labels";
 import { ComboboxTrigger } from "@/components/ui/combobox-trigger";
 import { CombinedModelSelector } from "@/components/combined-model-selector";
+import { formatSessionStatus } from "@/composer/agent-controls/session-status";
 import {
   buildProviderSelectorProviders,
   buildSelectableProviderSelectorProviders,
@@ -947,7 +948,9 @@ function DesktopAgentControlsContent(props: DesktopAgentControlsContentProps) {
             accessibilityLabel={t("agentControls.provider.select")}
             testID="agent-provider-selector"
           >
-            <Text style={styles.modeBadgeText}>{displayProvider}</Text>
+            <Text style={styles.modeBadgeText} numberOfLines={1} testID="agent-session-status">
+              {formatSessionStatus({ providerLabel: displayProvider, modelId: selectedModelId })}
+            </Text>
           </ComboboxTrigger>
           <Combobox
             options={comboboxProviderOptions}

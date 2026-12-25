@@ -2,7 +2,8 @@ import { SETTINGS_DESKTOP_SPLIT_MIN_WIDTH } from "@/constants/layout";
 import { MAX_SIDEBAR_WIDTH, MIN_SIDEBAR_WIDTH } from "@/stores/panel-store";
 
 const MIN_DESKTOP_CENTER_WIDTH = 400;
-export const DESKTOP_MINI_SIDEBAR_WIDTH = 56;
+// Wide enough for the Apps and Settings labels under the icons.
+export const DESKTOP_MINI_SIDEBAR_WIDTH = 84;
 
 // Theme-free frame for the sidebar.
 export const DESKTOP_SIDEBAR_FRAME_STYLE = {

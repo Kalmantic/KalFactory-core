@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "KalFactory",
-  "short_name": "KalFactory",
+  "name": "KalFactory R Edition",
+  "short_name": "KalFactory R Edition",
   "description": "Monitor and control local AI coding agents from anywhere.",
   "start_url": "/",
   "scope": "/",
